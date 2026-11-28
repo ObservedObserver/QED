@@ -36,6 +36,12 @@ class PaperGate(LeanCase):
         self.assertEqual((r["ok"], r["stage"]), (False, "precheck"))
         self.assertIn("neither", r["problems"][0])
 
+    def test_multiple_markers_on_one_theorem_are_refused(self):
+        ws = self.workspace({"40-extra.tex": "\\begin{lemma}\\leanref{Fixture.main}\\unverified\nConflicting.\n\\end{lemma}\n"})
+        r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"]), (False, "precheck"))
+        self.assertIn("exactly one", r["problems"][0])
+
     def test_todo_markers_are_refused(self):
         ws = self.workspace({"40-extra.tex": "% TODO(qed): write me\n"})
         r = paper.build(ws, ws / "paper")
@@ -62,9 +68,10 @@ class PaperGate(LeanCase):
         r = paper.build(ws, ws / "paper")
         self.assertEqual((r["ok"], r["stage"]), (False, "audit"))
 
-    @unittest.skipUnless(which("tectonic") or which("xelatex"), "no Unicode LaTeX engine")
+    @unittest.skipUnless(which("tectonic") or (which("latexmk") and which("xelatex")), "no Unicode LaTeX engine")
     def test_verified_workspace_builds_pdf_with_generated_audit(self):
-        ws = self.workspace({"40-extra.tex": "\\begin{proposition}\\unverified\nA generalization we did not formalize.\n\\end{proposition}\n"})
+        ws = self.workspace({"40-extra.tex": "% \\leanstatement{Fixture.does_not_exist}\n"
+                             "\\begin{proposition}\\unverified\nA generalization we did not formalize.\n\\end{proposition}\n"})
         r = paper.build(ws, ws / "paper")
         self.assertTrue(r["ok"], r)
         self.assertEqual((r["verified_statements"], r["unverified_statements"]), (1, 1))

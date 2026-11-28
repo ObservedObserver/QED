@@ -33,20 +33,24 @@ AGENTS = {
 
 
 class Plan:
-    def __init__(self, dry_run: bool):
+    def __init__(self, dry_run: bool, quiet: bool = False):
         self.dry_run = dry_run
+        self.quiet = quiet
         self.steps: list[dict] = []
         self.stamp = time.strftime("%Y%m%d-%H%M%S")
 
     def note(self, area: str, action: str, detail: str, status: str = "planned") -> dict:
         step = {"area": area, "action": action, "detail": detail, "status": status}
         self.steps.append(step)
-        mark = {"planned": "→", "skipped": "-", "failed": "✗", "ok": "✓"}.get(status, "→")
-        prefix = "[dry-run] " if self.dry_run and status == "planned" else ""
-        print(f"  {mark} {prefix}{area}: {action} — {detail}", flush=True)
+        if not self.quiet:
+            mark = {"planned": "→", "skipped": "-", "failed": "✗", "ok": "✓"}.get(status, "→")
+            prefix = "[dry-run] " if self.dry_run and status == "planned" else ""
+            print(f"  {mark} {prefix}{area}: {action} — {detail}", flush=True)
         return step
 
     def summary(self) -> None:
+        if self.quiet:
+            return
         failed = [s for s in self.steps if s["status"] == "failed"]
         done = [s for s in self.steps if s["status"] == "done"]
         print(f"  {len(done)} action(s) applied, {len(failed)} failed"
@@ -127,7 +131,8 @@ def setup_lean(plan: Plan, mathlib_modules: list[str] | None) -> bool:
     else:
         step = plan.note("lean", "install elan (Lean version manager)", f"curl {ELAN_INIT_URL} | sh -s -- -y --default-toolchain none")
         if not plan.dry_run:
-            rc = stream(["sh", "-c", f"curl -sSfL {ELAN_INIT_URL} | sh -s -- -y --default-toolchain none"])
+            cmd = ["sh", "-c", f"curl -sSfL {ELAN_INIT_URL} | sh -s -- -y --default-toolchain none"]
+            rc = run(cmd, timeout=600).rc if plan.quiet else stream(cmd)
             step["status"] = "done" if rc == 0 else "failed"
             ok = ok and rc == 0
     base = paths.lean_base()
@@ -144,7 +149,8 @@ def setup_lean(plan: Plan, mathlib_modules: list[str] | None) -> bool:
     else:
         step = plan.note("lean", "resolve dependencies", "lake update (installs the pinned Lean toolchain, clones Mathlib)")
         if not plan.dry_run and ok:
-            rc = stream(["lake", "update"], cwd=base, env={"MATHLIB_NO_CACHE_ON_UPDATE": "1"})
+            env = {"MATHLIB_NO_CACHE_ON_UPDATE": "1"}
+            rc = run(["lake", "update"], cwd=base, env=env, timeout=1800).rc if plan.quiet else stream(["lake", "update"], cwd=base, env=env)
             step["status"] = "done" if rc == 0 else "failed"
             ok = ok and rc == 0
     scope = " ".join(mathlib_modules) if mathlib_modules else "(all of Mathlib)"
@@ -152,12 +158,14 @@ def setup_lean(plan: Plan, mathlib_modules: list[str] | None) -> bool:
     if not plan.dry_run and ok:
         # The cache tool prints thousands of progress updates; keep them in a log file.
         log = paths.qed_home() / "mathlib-cache.log"
-        print(f"    downloading… (progress in {log}; several GB for all of Mathlib)", flush=True)
+        if not plan.quiet:
+            print(f"    downloading… (progress in {log}; several GB for all of Mathlib)", flush=True)
         r = run(["lake", "exe", "cache", "get", *(mathlib_modules or [])], cwd=base, timeout=4 * 3600)
         log.write_text(r.text.replace("\r", "\n"))
         rc = r.rc
-        tail = [ln for ln in r.text.replace("\r", "\n").splitlines() if ln.strip()][-2:]
-        print("    " + "\n    ".join(tail), flush=True)
+        if not plan.quiet:
+            tail = [ln for ln in r.text.replace("\r", "\n").splitlines() if ln.strip()][-2:]
+            print("    " + "\n    ".join(tail), flush=True)
         step["status"] = "done" if rc == 0 else "failed"
         ok = ok and rc == 0
         if rc == 0:
@@ -185,7 +193,7 @@ def setup_python(plan: Plan) -> bool:
     if r.ok:
         r = run([py, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", *PY_PACKAGES], timeout=900)
     step["status"] = "done" if r.ok else "failed"
-    if not r.ok:
+    if not r.ok and not plan.quiet:
         print(r.text[-2000:])
     return r.ok
 
@@ -203,10 +211,12 @@ def _tectonic_asset() -> str | None:
 
 
 def setup_latex(plan: Plan) -> bool:
-    for tool in ("tectonic", "latexmk", "pdflatex"):
-        if which(tool):
-            plan.note("latex", f"{tool} present", which(tool), "ok")
-            return True
+    if which("tectonic"):
+        plan.note("latex", "tectonic present", which("tectonic"), "ok")
+        return True
+    if which("latexmk") and which("xelatex"):
+        plan.note("latex", "latexmk + xelatex present", f"{which('latexmk')}, {which('xelatex')}", "ok")
+        return True
     suffix = _tectonic_asset()
     if not suffix:
         plan.note("latex", "unsupported platform for auto-install", "install tectonic or TeX Live manually", "failed")
@@ -233,21 +243,23 @@ def setup_latex(plan: Plan) -> bool:
         return True
     except Exception as e:  # network or archive layout problems
         step["status"] = "failed"
-        print(f"    tectonic install failed: {e}\n    install it manually: https://tectonic-typesetting.github.io/")
+        if not plan.quiet:
+            print(f"    tectonic install failed: {e}\n    install it manually: https://tectonic-typesetting.github.io/")
         return False
 
 
 def cmd_setup(args) -> int:
-    plan = Plan(args.dry_run)
+    plan = Plan(args.dry_run, quiet=bool(args.json))
     skip = set(filter(None, (args.skip or "").split(",")))
     unknown = skip - {"agents", "cli", "lean", "python", "latex", "doctor"}
     if unknown:
         print(f"qed setup: unknown --skip value(s): {', '.join(sorted(unknown))}")
         return 2
     detected = detect_agents()
-    print(f"QED setup{' (dry run — nothing will be changed)' if args.dry_run else ''}")
-    print(f"  home: {paths.qed_home()}")
-    print("  detected agents: " + (", ".join(v["label"] for v in detected.values()) or "none"))
+    if not args.json:
+        print(f"QED setup{' (dry run — nothing will be changed)' if args.dry_run else ''}")
+        print(f"  home: {paths.qed_home()}")
+        print("  detected agents: " + (", ".join(v["label"] for v in detected.values()) or "none"))
     ok = True
     if "agents" not in skip:
         if args.agents in (None, "auto"):
@@ -277,7 +289,14 @@ def cmd_setup(args) -> int:
         (paths.qed_home() / "setup-log.json").write_text(json.dumps(
             {"time": plan.stamp, "repo": str(paths.REPO_ROOT), "steps": plan.steps}, indent=2))
     if args.json:
-        print(json.dumps({"ok": ok, "dry_run": args.dry_run, "agents": detected, "steps": plan.steps}, indent=2))
+        payload = {"ok": ok, "dry_run": args.dry_run, "agents": detected, "steps": plan.steps}
+        if not args.dry_run and ok and "doctor" not in skip:
+            from .doctor import collect
+            doc = collect(quick=False)
+            payload["doctor"] = doc
+            payload["ok"] = ok = ok and doc["ok"]
+        print(json.dumps(payload, indent=2))
+        return 0 if (args.dry_run or ok) else 1
     if args.dry_run:
         print("Dry run complete. Re-run without --dry-run to apply.")
         return 0

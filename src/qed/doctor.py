@@ -63,8 +63,13 @@ def collect(quick: bool = False) -> dict:
     else:
         _check(checks, "python:falsify_env", False, f"{py} missing", "qed setup")
 
-    tex = next((t for t in ("tectonic", "latexmk", "pdflatex") if which(t)), None)
-    _check(checks, "latex:engine", bool(tex), f"{tex}: {which(tex)}" if tex else "no LaTeX engine found", "qed setup")
+    if which("tectonic"):
+        tex_ok, tex_detail = True, f"tectonic: {which('tectonic')}"
+    elif which("latexmk") and which("xelatex"):
+        tex_ok, tex_detail = True, f"latexmk + xelatex: {which('latexmk')}, {which('xelatex')}"
+    else:
+        tex_ok, tex_detail = False, "no Unicode LaTeX engine found (need tectonic, or latexmk + xelatex)"
+    _check(checks, "latex:engine", tex_ok, tex_detail, "qed setup")
 
     detected = detect_agents()
     skills = sorted(d.name for d in paths.SKILLS.iterdir() if (d / "SKILL.md").exists())

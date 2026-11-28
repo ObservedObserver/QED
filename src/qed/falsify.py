@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from . import paths
-from .proc import run
+from .proc import file_lock, run
 
 MARK = "QED_FALSIFY_RESULT "
 
@@ -104,10 +104,12 @@ def cmd_falsify(args) -> int:
     if ws and args.label:
         d = ws / "falsify"
         d.mkdir(exist_ok=True)
-        n = len(list(d.glob("*.json"))) + 1
-        slug = re.sub(r"[^a-zA-Z0-9]+", "-", args.label).strip("-").lower()[:40]
-        (d / f"{n:03d}-{slug}.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-        report["logged_to"] = str(d / f"{n:03d}-{slug}.json")
+        with file_lock(d / ".falsify.lock"):
+            n = len(list(d.glob("*.json"))) + 1
+            slug = re.sub(r"[^a-zA-Z0-9]+", "-", args.label).strip("-").lower()[:40]
+            log_path = d / f"{n:03d}-{slug}.json"
+            log_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+            report["logged_to"] = str(log_path)
 
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))

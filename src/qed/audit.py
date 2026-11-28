@@ -215,6 +215,11 @@ def cmd_lock(args) -> int:
     if not project or not args.theorem:
         print("qed lock: need a Lake project (--project) and at least one --theorem NAME")
         return 2
+    with file_lock(project / ".lake" / "qed-audit.lock"):
+        return _cmd_lock(project, args)
+
+
+def _cmd_lock(project: Path, args) -> int:
     mods = project_modules(project)
     pre = uncached_imports(project, mods)
     b = run(["lake", "build", *mods], cwd=project, timeout=args.timeout) if not pre else None
@@ -411,15 +416,18 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
             crashed.append(m)
         else:
             rejected[m] = rp.text[-1500:]
-    if missing:
+    if not with_decls:
+        _check(checks, "kernel_replay", "skip", "no modules with declarations to replay")
+    elif missing:
         _check(checks, "kernel_replay", "skip", "leanchecker is not available in this toolchain")
     elif rejected:
         _check(checks, "kernel_replay", "fail", "leanchecker rejected: " + ", ".join(rejected), raw_tail=rejected)
-    elif crashed and not passed:
-        _check(checks, "kernel_replay", "skip", "leanchecker crashed on every module; replay unavailable", crashed=crashed)
+    elif crashed:
+        detail = (f"leanchecker replayed {len(passed)} module(s), crashed on {', '.join(crashed)}; replay incomplete"
+                  if passed else "leanchecker crashed on every module; replay unavailable")
+        _check(checks, "kernel_replay", "skip", detail, passed=passed, crashed=crashed)
     else:
-        _check(checks, "kernel_replay", "pass", f"leanchecker replayed {len(passed)} module(s) in a fresh kernel"
-               + (f"; checker crashed on {', '.join(crashed)}" if crashed else ""), crashed=crashed)
+        _check(checks, "kernel_replay", "pass", f"leanchecker replayed {len(passed)} module(s) in a fresh kernel", crashed=crashed)
 
     if targets_only:
         # Judge the textual scan only on modules the targets actually live in or import.
@@ -441,7 +449,7 @@ def _import_closure(start: set, mods: dict) -> set:
             continue
         seen.add(m)
         for line in lexer.strip_comments_and_strings(mods[m].read_text(errors="replace")).splitlines():
-            mm = re.match(r"\s*(?:public\s+|meta\s+)*import\s+(?:all\s+)?([\w.«»']+)", line)
+            mm = re.match(r"\s*(?:(?:public|meta|private)\s+)*import\s+(?:all\s+)?([\w.«»']+)", line)
             if mm:
                 todo.append(mm.group(1))
     return seen

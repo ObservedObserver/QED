@@ -122,7 +122,13 @@ def _ledger(args, ws: Path) -> int:
         return 0
     if args.action == "exclude":
         # A dead end enters the ledger only with a reproducible counterexample on file.
-        ev = Path(args.evidence).resolve() if args.evidence else None
+        ev = None
+        if args.evidence:
+            cand = Path(args.evidence)
+            if cand.exists():
+                ev = cand.resolve()
+            elif not cand.is_absolute() and (ws / cand).exists():
+                ev = (ws / cand).resolve()
         if not args.claim or not ev or not ev.exists():
             print("qed ledger exclude: need --claim TEXT and --evidence <falsify log .json>")
             return 2

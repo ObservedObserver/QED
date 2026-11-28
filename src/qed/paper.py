@@ -272,6 +272,23 @@ def _latex_errors(text: str) -> list[dict]:
     return out
 
 
+def _split_comment(line: str) -> tuple[str, str]:
+    """Split a LaTeX line into (code, comment), handling escaped `\\%` and `\\\\`."""
+    i, n = 0, len(line)
+    while i < n:
+        if line[i] == "\\":
+            i += 2
+            continue
+        if line[i] == "%":
+            return line[:i], line[i:]
+        i += 1
+    return line, ""
+
+
+def _strip_comments(text: str) -> str:
+    return "\n".join(_split_comment(ln)[0] for ln in text.splitlines()) + ("\n" if text.endswith("\n") else "")
+
+
 def build(ws: Path, out: Path, reuse_audit: bool = False) -> dict:
     project = ws / "lean"
     problems: list[str] = []
@@ -282,17 +299,22 @@ def build(ws: Path, out: Path, reuse_audit: bool = False) -> dict:
     texts = {f: f.read_text() for f in sections}
 
     # --- honesty pre-checks on the prose ------------------------------------------------------
+    stripped = {f: _strip_comments(t) for f, t in texts.items()}
     for f, text in texts.items():
         if TODO in text:
             problems.append(f"{f.name}: unresolved {TODO} marker(s)")
-        clean = re.sub(r"(?<!\\)%.*", "", text)
+        clean = stripped[f]
         for m in re.finditer(r"\\begin\{(%s)\}(.*?)\\end\{\1\}" % "|".join(THEOREM_ENVS), clean, re.S):
-            if "\\leanref{" not in m.group(2) and "\\unverified" not in m.group(2):
+            body_m = m.group(2)
+            n_markers = len(re.findall(r"\\leanref\{[^}]+\}", body_m)) + len(re.findall(r"\\unverified(?![A-Za-z])", body_m))
+            if n_markers == 0:
                 line = clean[:m.start()].count("\n") + 1
                 problems.append(f"{f.name}:{line}: {m.group(1)} is marked neither \\leanref{{...}} nor \\unverified")
+            elif n_markers > 1:
+                line = clean[:m.start()].count("\n") + 1
+                problems.append(f"{f.name}:{line}: {m.group(1)} must carry exactly one marker (\\leanref{{...}} or \\unverified), found {n_markers}")
     if TODO in json.dumps(meta):
         problems.append(f"meta.json: unresolved {TODO} marker(s)")
-    stripped = {f: re.sub(r"(?<!\\)%.*", "", t) for f, t in texts.items()}
     names = list(dict.fromkeys(n for t in stripped.values() for n in re.findall(r"\\leanref\{([^}]+)\}", t)))
     stmt_names = [n for t in stripped.values() for n in re.findall(r"\\leanstatement\{([^}]+)\}", t)]
     lock = load_lock(project)["targets"]
@@ -324,7 +346,12 @@ def build(ws: Path, out: Path, reuse_audit: bool = False) -> dict:
 
     # --- assemble ------------------------------------------------------------------------------
     def expand(text: str) -> str:
-        return re.sub(r"\\leanstatement\{([^}]+)\}", lambda m: _verbatim("leancode", by[m.group(1)]["statement"]), text)
+        out_lines = []
+        for ln in text.splitlines():
+            code, comment = _split_comment(ln)
+            code = re.sub(r"\\leanstatement\{([^}]+)\}", lambda m: _verbatim("leancode", by[m.group(1)]["statement"]), code)
+            out_lines.append(code + comment)
+        return "\n".join(out_lines) + ("\n" if text.endswith("\n") else "")
 
     abstract = "\n".join(expand(t) for f, t in texts.items() if "abstract" in f.name)
     body = "\n\n".join(f"% --- {f.name}\n{expand(t)}" for f, t in texts.items() if "abstract" not in f.name)

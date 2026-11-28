@@ -8,13 +8,14 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import tempfile
 import urllib.parse
 from pathlib import Path
 
 from . import paths
-from .proc import run
+from .proc import file_lock, run
 
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|unsafe|partial)\s+)*"
                   r"(theorem|lemma|def|abbrev|instance|structure|class|inductive|alias)\s+([^\s:({\[⦃]+)")
@@ -35,48 +36,51 @@ def _index_path(base: Path) -> Path:
 def build_index(base: Path) -> Path:
     out = _index_path(base)
     out.parent.mkdir(parents=True, exist_ok=True)
-    n = 0
-    with out.open("w") as fh:
-        for pkg in PACKAGES:
-            root = base / ".lake" / "packages" / pkg
-            if not root.is_dir():
-                continue
-            for f in sorted(root.rglob("*.lean")):
-                rel = f.relative_to(root)
-                if rel.parts[0] in (".lake", "test", "MathlibTest", "BatteriesTest", "scripts", "Archive", "Counterexamples", "docs", "Cache", "LongestPole", "DownstreamTest"):
+    with file_lock(out.parent / ".index.lock"):
+        tmp = out.with_suffix(".jsonl.tmp")
+        n = 0
+        with tmp.open("w") as fh:
+            for pkg in PACKAGES:
+                root = base / ".lake" / "packages" / pkg
+                if not root.is_dir():
                     continue
-                module = ".".join(rel.with_suffix("").parts)
-                ns: list[str] = []
-                try:
-                    lines = f.read_text(errors="replace").split("\n")
-                except OSError:
-                    continue
-                for i, line in enumerate(lines):
-                    if line.startswith("namespace "):
-                        ns.append(line.split()[1])
+                for f in sorted(root.rglob("*.lean")):
+                    rel = f.relative_to(root)
+                    if rel.parts[0] in (".lake", "test", "MathlibTest", "BatteriesTest", "scripts", "Archive", "Counterexamples", "docs", "Cache", "LongestPole", "DownstreamTest"):
                         continue
-                    if line.startswith("end ") and ns and line.split()[1:2] == [ns[-1]]:
-                        ns.pop()
+                    module = ".".join(rel.with_suffix("").parts)
+                    ns: list[str] = []
+                    try:
+                        lines = f.read_text(errors="replace").split("\n")
+                    except OSError:
                         continue
-                    if line[:1] in (" ", "\t", "-", "/", ""):
-                        continue
-                    m = DECL.match(line)
-                    if not m or (m.group(2).startswith("_") and not m.group(2).startswith("_root_.")):
-                        continue
-                    name = m.group(2)
-                    if name.startswith("_root_."):
-                        full = name[7:]
-                    else:
-                        full = ".".join([*ns, name]) if ns else name
-                    sig = line
-                    j = i + 1
-                    while ":=" not in sig and " where" not in sig and j < len(lines) and j < i + 8 and lines[j].strip():
-                        sig += " " + lines[j].strip()
-                        j += 1
-                    sig = re.split(r":=|\bwhere\b|\s\|\s", sig)[0]
-                    fh.write(json.dumps({"n": full, "k": m.group(1), "m": module, "l": i + 1,
-                                         "s": " ".join(sig.split())[:400]}, ensure_ascii=False) + "\n")
-                    n += 1
+                    for i, line in enumerate(lines):
+                        if line.startswith("namespace "):
+                            ns.append(line.split()[1])
+                            continue
+                        if line.startswith("end ") and ns and line.split()[1:2] == [ns[-1]]:
+                            ns.pop()
+                            continue
+                        if line[:1] in (" ", "\t", "-", "/", ""):
+                            continue
+                        m = DECL.match(line)
+                        if not m or (m.group(2).startswith("_") and not m.group(2).startswith("_root_.")):
+                            continue
+                        name = m.group(2)
+                        if name.startswith("_root_."):
+                            full = name[7:]
+                        else:
+                            full = ".".join([*ns, name]) if ns else name
+                        sig = line
+                        j = i + 1
+                        while ":=" not in sig and " where" not in sig and j < len(lines) and j < i + 8 and lines[j].strip():
+                            sig += " " + lines[j].strip()
+                            j += 1
+                        sig = re.split(r":=|\bwhere\b|\s\|\s", sig)[0]
+                        fh.write(json.dumps({"n": full, "k": m.group(1), "m": module, "l": i + 1,
+                                             "s": " ".join(sig.split())[:400]}, ensure_ascii=False) + "\n")
+                        n += 1
+        os.replace(tmp, out)
     return out
 
 

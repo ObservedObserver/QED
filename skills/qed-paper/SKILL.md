@@ -66,7 +66,7 @@ build refuses:
   and Mathlib versions, not peer reviewed) — it cannot be removed or reworded;
 - Appendix A: audit check table, each theorem's Lean statement, lock status, and the raw
   `#print axioms` output;
-- the dependency graph of the project's theorems and definitions;
+- the dependency graph of the project's theorems;
 - the table of numerical experiments from `falsify/*.json`;
 - the full audited Lean sources (disable with `"include_lean_sources": false` in `meta.json`).
 

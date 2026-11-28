@@ -1,5 +1,6 @@
 """`qed setup` must be safe: dry-run changes nothing, real runs back up what they replace."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -62,6 +63,34 @@ class SetupPlanning(unittest.TestCase):
             self.assertTrue((home / ".codex/skills/qed-research/SKILL.md").exists())
             self.assertFalse((home / ".claude").exists())
             self.assertFalse((home / ".cursor").exists())
+
+    def test_json_output_is_valid_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            (home / ".claude").mkdir()
+            for extra in (("--dry-run", "--agents", "claude", "--json"), ("--agents", "claude", "--json")):
+                rc, out, err = self.run_setup(home, *extra)
+                self.assertEqual(rc, 0, out + err)
+                data = json.loads(out)
+                self.assertTrue(data["ok"])
+                self.assertEqual(data["dry_run"], "--dry-run" in extra)
+                self.assertIsInstance(data["steps"], list)
+
+    def test_pdflatex_only_does_not_skip_tectonic(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d)
+            fakebin = home / "fakebin"
+            fakebin.mkdir()
+            for tool in ("pdflatex", "latexmk"):
+                p = fakebin / tool
+                p.write_text("#!/bin/sh\nexit 0\n")
+                p.chmod(0o755)
+            env = {"HOME": str(home), "QED_HOME": str(home / ".qed"), "QED_BIN_DIR": str(home / "bin"),
+                   "PATH": f"{fakebin}:/usr/bin:/bin"}
+            rc, out, err = qed("setup", "--dry-run", "--skip", "agents,cli,lean,python,doctor", "--json", env=env)
+            self.assertEqual(rc, 0, out + err)
+            data = json.loads(out)
+            self.assertTrue(any(s["area"] == "latex" and s["action"] == "download tectonic" for s in data["steps"]), data["steps"])
 
 
 if __name__ == "__main__":

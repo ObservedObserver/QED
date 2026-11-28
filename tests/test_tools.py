@@ -39,6 +39,10 @@ class Lexer(unittest.TestCase):
     def test_identifiers_containing_keywords_are_not_flagged(self):
         self.assertEqual(self.rules("theorem axiom_of_choice' : True := trivial\ndef x := Foo.sorry.bar\n"), [])
 
+    def test_combined_extern_attribute_and_eol_axiom_are_flagged(self):
+        src = '@[inline, extern "c_fn"] opaque f : Nat\naxiom\n  bad : False\n'
+        self.assertEqual(self.rules(src), [("implemented_by", 1), ("axiom", 2)])
+
 
 class Falsify(unittest.TestCase):
     def test_finds_counterexample(self):
@@ -123,7 +127,8 @@ class Ledger(LeanCase):
         good, bad = ws / "falsify" / "001-x.json", ws / "falsify" / "002-y.json"
         good.write_text(json.dumps({"verdict": "counterexample_found", "counterexamples": [{"n": 2}]}))
         bad.write_text(json.dumps({"verdict": "no_counterexample", "counterexamples": []}))
-        rc, out, _ = qed("ledger", "exclude", "--claim", "n! < n^n / 2 for all n", "--evidence", str(good), "--workspace", str(ws))
+        rc, out, _ = qed("ledger", "exclude", "--claim", "n! < n^n / 2 for all n", "--evidence", "falsify/001-x.json",
+                         "--workspace", str(ws), cwd=str(ws.parent))
         self.assertEqual(rc, 0, out)
         rc, out, _ = qed("ledger", "exclude", "--claim", "something true", "--evidence", str(bad), "--workspace", str(ws))
         self.assertEqual(rc, 1)

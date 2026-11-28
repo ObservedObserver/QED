@@ -70,7 +70,8 @@ raw compiler output.
 - It trusts the Lean kernel, the pinned toolchain, and Mathlib.
 - Custom elaborators, `run_cmd` and local notation are reported as warnings for human
   review rather than rejected; `kernel_replay` is the defence against environment
-  manipulation, and it is skipped (and reported as skipped) if the checker is unavailable.
+  manipulation, and it is skipped (and reported as skipped) if the checker is unavailable
+  or crashes on a module.
 
 ## Adversarial tests
 
