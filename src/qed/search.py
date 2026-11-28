@@ -73,7 +73,7 @@ def build_index(base: Path) -> Path:
                     while ":=" not in sig and " where" not in sig and j < len(lines) and j < i + 8 and lines[j].strip():
                         sig += " " + lines[j].strip()
                         j += 1
-                    sig = re.split(r":=|\bwhere\b", sig)[0]
+                    sig = re.split(r":=|\bwhere\b|\s\|\s", sig)[0]
                     fh.write(json.dumps({"n": full, "k": m.group(1), "m": module, "l": i + 1,
                                          "s": " ".join(sig.split())[:400]}, ensure_ascii=False) + "\n")
                     n += 1
