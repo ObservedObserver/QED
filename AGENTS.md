@@ -14,7 +14,7 @@ The workflow is inspired by the disk-backed multi-agent prove–verify architect
 4. **Zero-cheating verification**: Never treat `lake build` exit code 0 alone as sufficient proof. Always enforce zero `sorryAx`, standard-axiom-only `#print axioms` checks, and statement-integrity locks, and normalize compiler failures into structured error categories.
 5. **Honest scientific disclosure**: Generated papers must clearly separate machine-verified theorems from natural-language exposition and include the raw axiom audit output.
 
-## Planned Repository Structure
+## Repository Structure
 
 ```text
 QED/
@@ -24,17 +24,19 @@ QED/
 │   ├── qed-research/SKILL.md  # Orchestrated prove–verify–ledger research loop
 │   ├── qed-setup/SKILL.md     # Local Lean 4 / Mathlib bootstrap and diagnostics
 │   └── qed-paper/SKILL.md     # Verified report + Lean tree -> LaTeX PDF pipeline
-├── src/                       # CLI entrypoints and orchestration helpers (qed setup/doctor/...)
-├── scripts/                   # Standalone Python/Shell backends (audit, search, falsify, paper build)
+├── bin/                       # `qed` launcher (bash) and `qed.js` (npx)
+├── src/qed/                   # Stdlib-only Python CLI: setup, doctor, audit, falsify, search, lit, ledger, paper
+├── scripts/                   # Developer scripts (test runner)
+├── tests/                     # Unit tests and adversarial audit tests (Lean fixture without Mathlib)
 ├── templates/
 │   ├── lean-project/          # Preconfigured Lean 4 + Mathlib lakefile template
 │   ├── workspace/             # .math-research/ ledger, record, and standing instruction templates
 │   └── latex-arxiv/           # Clean arXiv/AMS LaTeX template with audit appendix macros
-├── examples/                  # Reproducible end-to-end benchmark cases (Lean sources, audit logs, PDFs)
+├── examples/                  # Real end-to-end runs with all artifacts (Lean sources, audit reports, PDFs)
 └── docs/                      # Public technical documentation
 ```
 
-## Planned Modules
+## Modules
 
 1. **`setup` & `doctor`**
    - Detect installed coding agents (Claude Code, Codex, Antigravity, Cursor), support `--dry-run`, back up existing configs, and register `QED` skills and CLI paths.
@@ -64,5 +66,8 @@ QED/
 ## Engineering Guidelines
 
 - Keep all public docs, skills, scripts, and examples portable (no hardcoded machine-specific absolute paths or secrets).
-- Back `audit` with adversarial unit tests covering intentional `sorry`, custom `axiom` injection, and altered theorem statements.
+- Back `audit` with adversarial unit tests covering intentional `sorry`, custom `axiom` injection, and altered theorem statements. Every new way of cheating that is discovered gets a test in `tests/test_audit_adversarial.py`.
+- Run `scripts/test.sh` before committing; it needs the Lean toolchain but not Mathlib.
+- Never let a QED command trigger a from-source build of Mathlib (check for cached `.olean` files first and refuse with a hint).
+- QED commands that read-modify-write shared state (audits of one project, the ledger) must hold the file lock in `src/qed/proc.py`: provers run in parallel.
 - Prefer clean, modular, zero-magic CLI interfaces with machine-readable `--json` output where helpful for agent consumption.
