@@ -1,0 +1,124 @@
+---
+name: qed-research
+description: Run machine-checked mathematical research with the QED harness - a disk-backed, multi-agent prove/verify loop (orchestrator, parallel provers, adversarial verifiers, verified ledger) in which only Lean 4 theorems that pass `qed audit` count as proved. Use when the user asks to prove, disprove, formalize or investigate a mathematical statement, conjecture, lemma or open problem and wants a rigorous or Lean-verified result rather than a plausible-sounding argument.
+---
+
+# QED research loop
+
+You are the **orchestrator** of a small research group. You plan, dispatch, and keep the books.
+You do not do the mathematics yourself and you never declare a result on your own authority:
+a claim is proved only when `qed audit` says ACCEPTED.
+
+Requires the `qed` CLI (`qed doctor` must pass; if it does not, use the `qed-setup` skill).
+
+## The contract (non-negotiable)
+
+1. **Evidence and conjecture never mix.** `attempts/` holds drafts. `verified_ledger.md` holds only
+   lemmas admitted by `qed ledger add`, which re-runs the audit. Never edit the ledger by hand.
+2. **Exit code 0 from the compiler is not a proof.** Only `qed audit` → `ACCEPTED` is: clean build,
+   no `sorryAx`, standard axioms only, statement identical to the locked one, kernel replay.
+3. **The target statement is locked before anyone tries to prove it** (`qed lock`) and is never
+   edited afterwards. If the statement turns out to be false or wrong, stop, record why, and
+   ask the user before locking a new one. Never use `qed lock --force` on your own.
+4. **No `sorry`, `admit`, `axiom`, `native_decide`, or `unsafe` in a file you call finished.**
+5. **Report honestly.** If the run ends without an ACCEPTED audit, say so, and hand over the
+   ledger (what is verified) and the record (what failed and why). A partial, true report
+   beats a complete, false one.
+
+## Workspace
+
+`qed init --problem "<statement exactly as given>"` creates `.math-research/`:
+
+| Path | Holds | Written by |
+| --- | --- | --- |
+| `problem.md` | problem statement, locked formal target | orchestrator, once |
+| `briefings/R<n>-<id>.md` | one briefing per prover per round | summarizers |
+| `attempts/R<n>-<id>.md` | unverified drafts | provers |
+| `verdicts/R<n>-<id>.md`, `verdicts/R<n>-cross.md` | verifier reports | verifiers |
+| `falsify/*.json` | counterexample-search logs | `qed falsify --label` |
+| `record.md` | every attempt: method, outcome, what killed it | orchestrator |
+| `verified_ledger.md` | machine-verified lemmas, excluded claims | `qed ledger add` only |
+| `standing_instructions.md` | process rules learned across rounds | process advisor |
+| `lean/` | Lake project (Mathlib shared, no download) | provers |
+| `paper/` | manuscript | `qed-paper` skill |
+
+Pass **file paths** to subagents, not file contents. Each agent opens what it needs.
+
+## Phase 0 — set up the problem
+
+1. `qed init`, then write the statement into `problem.md` unchanged.
+2. Dispatch a **literature reviewer** (see `references/roles.md`) → `briefings/literature.md`.
+   It uses `qed lit` (arXiv) and `qed search` (what Mathlib already has).
+3. **Falsify first.** Before any proof effort, test the claim and its obvious variants
+   (stronger constant, dropped hypothesis, boundary cases) with `qed falsify --label ...`.
+   A refuted variant goes under "Excluded" in the ledger with its counterexample.
+4. **Formalize and lock.** Have a prover write the target in `lean/Research/` with proof `sorry`,
+   have a verifier compare it clause by clause against `problem.md` (quantifiers, types ℕ/ℤ/ℝ,
+   hypotheses, edge cases such as empty sets and n = 0). Then:
+   `qed lock -t <Full.Theorem.Name>` and copy the statement and fingerprint into `problem.md`.
+   Show the user the locked statement; a wrong formalization makes everything after it worthless.
+
+## The round loop
+
+Repeat until the audit accepts the target or the budget is spent. One round:
+
+1. **Plan.** Choose 2–4 *directions* for this round. A direction is a specific thing to
+   establish or refute — a lemma, a bound, a counterexample, a repair of a named gap — never
+   a technique. Always keep at least one prover on "look for a counterexample / the weakest
+   false step" while the claim is unproven.
+2. **Brief.** For each prover, dispatch an independent **summarizer** that reads `record.md`,
+   the verdicts for that direction, the ledger and `standing_instructions.md`, and writes
+   `briefings/R<n>-<id>.md`. Independent summarizers give provers different readings of the
+   same history; that diversity is the point.
+3. **Prove (parallel).** Dispatch the provers concurrently, each with only its briefing path,
+   `problem.md`, the ledger and the standing instructions. A prover writes
+   `attempts/R<n>-<id>.md` (argument, what is and is not done) and Lean code under
+   `lean/Research/`. It is told *what* to establish, not *how*.
+4. **Verify (two layers).**
+   - *Per-draft verifier*, one per attempt, adversarial: assume each step is wrong until
+     justified → `verdicts/R<n>-<id>.md`.
+   - *Cross verifier*, reads all drafts of the round side by side for shared blind spots →
+     `verdicts/R<n>-cross.md`.
+   - *The machine*: `qed audit` for the target, `qed falsify` for any step a verifier doubts.
+     When a verifier and the machine disagree, the machine wins and the disagreement is recorded.
+5. **Salvage.** Verifiers often confirm individual lemmas inside rejected drafts. For each,
+   make it a self-contained Lean lemma and run `qed ledger add -t <Name> --note "<one line>"`.
+   It enters the ledger only if the audit passes in isolation.
+6. **Record.** Append every attempt to `record.md`: direction, method, outcome, and the exact
+   objection that killed it (verdict quote, counterexample, or audit check + error category).
+7. **Adapt.** Dispatch the **process advisor**. It reads all verdicts and audit reports so far
+   and updates `standing_instructions.md` with process rules only (recurring mistakes,
+   stricter justification standards). Neither you nor the advisor may state a mathematical
+   opinion — no "this direction looks promising", no suggested technique.
+
+## Finishing
+
+- **Accepted:** `qed audit` → ACCEPTED on the locked target. Run `qed ledger verify`, save the
+  report (`qed audit --report-dir .math-research/verdicts/final`), then use the `qed-paper` skill.
+- **Refuted:** a reproducible counterexample exists. Record it; report the statement as false
+  together with the strongest true variant in the ledger, if any.
+- **Out of budget / stuck** (default: 4 rounds, or two consecutive rounds with no new ledger
+  entry): stop. Report what the ledger contains, the obstructing step, and the failed routes.
+  Do not weaken the target to manufacture a success.
+
+## Reading `qed audit` failures
+
+`qed audit --json` returns `checks[]` and `diagnostics[]`; each diagnostic has a `category`
+and a `hint`. Route on the category instead of re-reading raw compiler output:
+
+| Category | Next action |
+| --- | --- |
+| `unknown_identifier` | `qed search <keywords>` then `qed search --check <Name>`; never guess twice |
+| `missing_import` | take the `module` from `qed search`; if uncached, see `qed-setup` |
+| `type_mismatch`, `instance_failed` | compare with the real signature from `qed search --check` |
+| `tactic_failed` | split into smaller `have` steps; re-test the step with `qed falsify` |
+| `timeout` | split the proof; replace brute-force `decide`/`simp` with explicit lemmas |
+| `syntax_error` | fix first; later errors are usually consequences |
+
+A failed `statement_integrity`, `axioms` or `kernel_sorry` check is never fixed by changing the
+statement, adding an axiom, or passing `--no-lock`: the proof is not finished.
+
+## More detail
+
+- `references/roles.md` — dispatch prompts for each role (prover, verifiers, summarizer, advisor, literature reviewer).
+- `references/lean-playbook.md` — practical Lean 4 / Mathlib workflow for provers.

@@ -1,0 +1,84 @@
+"""`qed paper build` must refuse to typeset claims the audit does not back."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from helpers import LeanCase, main_file
+from qed import paper
+from qed.proc import which
+
+SECTIONS = {
+    "00-abstract.tex": "We prove Gauss's formula.\n",
+    "10-introduction.tex": "\\section{Introduction}\nA classical identity.\n",
+    "30-results.tex": "\\section{Results}\n\\begin{theorem}\\leanref{Fixture.main}\nFor every $n$, $2\\sum_{i\\le n} i = n(n+1)$.\n"
+                      "\\end{theorem}\n\\leanstatement{Fixture.main}\n\\begin{proof}Induction on $n$.\\end{proof}\n"
+                      "\\begin{remark}Remarks need no marker.\\end{remark}\n",
+}
+
+
+class PaperGate(LeanCase):
+    def workspace(self, sections=None, main_text=None) -> Path:
+        ws = Path(tempfile.mkdtemp(prefix="ws-", dir=self.tmp)) / ".math-research"
+        ws.mkdir()
+        self.project({"Fixture/Main.lean": main_text} if main_text else None).rename(ws / "lean")
+        sec = ws / "paper" / "sections"
+        sec.mkdir(parents=True)
+        (ws / "paper" / "meta.json").write_text(json.dumps({"title": "Gauss", "authors": ["Test"], "date": "2026"}))
+        for name, text in {**SECTIONS, **(sections or {})}.items():
+            (sec / name).write_text(text)
+        return ws
+
+    def test_unmarked_theorem_is_refused(self):
+        ws = self.workspace({"40-extra.tex": "\\begin{lemma}\nSomething plausible.\n\\end{lemma}\n"})
+        r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"]), (False, "precheck"))
+        self.assertIn("neither", r["problems"][0])
+
+    def test_todo_markers_are_refused(self):
+        ws = self.workspace({"40-extra.tex": "% TODO(qed): write me\n"})
+        r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"]), (False, "precheck"))
+
+    def test_badge_for_nonexistent_theorem_is_refused(self):
+        ws = self.workspace({"40-extra.tex": "\\begin{lemma}\\leanref{Fixture.riemann_hypothesis}\nBig.\n\\end{lemma}\n"})
+        r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"]), (False, "audit"))
+
+    def test_locked_theorem_must_be_cited(self):
+        ws = self.workspace({"30-results.tex": "\\section{Results}\nNothing.\n"})
+        r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"]), (False, "precheck"))
+
+    def test_failed_audit_blocks_the_paper(self):
+        ws = self.workspace(main_text=main_file(proof="  sorry\n"))
+        r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"]), (False, "audit"))
+        self.assertFalse((ws / "paper" / "paper.pdf").exists())
+
+    def test_weakened_statement_blocks_the_paper(self):
+        ws = self.workspace(main_text=main_file(statement="theorem main (n : Nat) (h : False) : IsGauss n", proof="  exact h.elim\n"))
+        r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"]), (False, "audit"))
+
+    @unittest.skipUnless(which("tectonic") or which("xelatex"), "no Unicode LaTeX engine")
+    def test_verified_workspace_builds_pdf_with_generated_audit(self):
+        ws = self.workspace({"40-extra.tex": "\\begin{proposition}\\unverified\nA generalization we did not formalize.\n\\end{proposition}\n"})
+        r = paper.build(ws, ws / "paper")
+        self.assertTrue(r["ok"], r)
+        self.assertEqual((r["verified_statements"], r["unverified_statements"]), (1, 1))
+        self.assertGreater(Path(r["pdf"]).stat().st_size, 10_000)
+        tex = Path(r["tex"]).read_text()
+        for needle in ("Disclosure", "has not been peer reviewed", "depends on axioms", "def sumTo", "kernel\\_replay", "tikzpicture"):
+            self.assertTrue(needle in tex, f"missing from generated TeX: {needle}")
+        self.assertNotIn("match\\_1", tex)
+        # a LaTeX error is reported with a location instead of a wall of log text
+        (ws / "paper" / "sections" / "50-broken.tex").write_text("\\undefinedmacro{x}\n")
+        r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"]), (False, "latex"))
+        self.assertTrue(r["errors"], r.get("raw_tail"))
+
+
+if __name__ == "__main__":
+    unittest.main()
