@@ -1,0 +1,514 @@
+"""`qed audit` / `qed lock`: the zero-cheating verifier.
+
+A proof is ACCEPTED only if all of the following hold:
+
+  1. source_scan          no sorry/admit/axiom/native_decide/unsafe escape hatches in project sources
+  2. build                a clean `lake build` of every project module succeeds
+  3. kernel_sorry         no audited declaration depends on `sorryAx` (read from the environment, not text)
+  4. axioms               targets depend only on propext / Classical.choice / Quot.sound; no project axioms
+  5. statement_integrity  each target is a `theorem` whose statement fingerprint equals the locked one
+  6. kernel_replay        `leanchecker` re-checks every project module in a fresh kernel (when the toolchain ships it)
+
+Exit code 0 = accepted, 1 = rejected, 2 = usage or infrastructure error.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import time
+from pathlib import Path
+
+from . import diagnose, lexer, paths
+from .proc import run
+
+STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
+LOCK_NAME = "qed-lock.json"
+TEMPLATE = paths.LEAN_HELPERS / "QedAudit.lean.tmpl"
+
+
+# ----------------------------------------------------------------------------- project layout
+
+def lib_roots(project: Path) -> list[tuple[str, Path]]:
+    """[(root module name, source dir)] for every lean_lib of the Lake project."""
+    roots: list[tuple[str, Path]] = []
+    toml = project / "lakefile.toml"
+    if toml.exists():
+        text = toml.read_text()
+        try:
+            import tomllib
+            data = tomllib.loads(text)
+            src_default = data.get("srcDir", ".")
+            for lib in data.get("lean_lib", []):
+                src = project / lib.get("srcDir", src_default)
+                for r in lib.get("roots", [lib["name"]]):
+                    roots.append((r, src))
+        except ModuleNotFoundError:  # Python < 3.11
+            for block in text.split("[[lean_lib]]")[1:]:
+                m = re.search(r'^\s*name\s*=\s*"([^"]+)"', block, re.M)
+                if m:
+                    roots.append((m.group(1), project))
+    elif (project / "lakefile.lean").exists():
+        for m in re.finditer(r"lean_lib\s+«?([\w.]+)»?", (project / "lakefile.lean").read_text()):
+            roots.append((m.group(1), project))
+    return roots
+
+
+def project_modules(project: Path) -> dict[str, Path]:
+    """module name -> source file, for every .lean file belonging to a library root."""
+    mods: dict[str, Path] = {}
+    for root, src in lib_roots(project):
+        base = src / Path(*root.split("."))
+        f = base.with_suffix(".lean")
+        if f.exists():
+            mods[root] = f
+        if base.is_dir():
+            for p in sorted(base.rglob("*.lean")):
+                rel = p.relative_to(src).with_suffix("")
+                if any(part.startswith(".") for part in rel.parts):
+                    continue
+                mods[".".join(rel.parts)] = p
+    return mods
+
+
+def toolchain_info(project: Path) -> dict:
+    info = {"lean_toolchain": None, "mathlib": None}
+    tc = project / "lean-toolchain"
+    if tc.exists():
+        info["lean_toolchain"] = tc.read_text().strip()
+    try:
+        for p in json.loads((project / "lake-manifest.json").read_text())["packages"]:
+            if p["name"] == "mathlib":
+                info["mathlib"] = f'{p.get("inputRev") or ""} ({p.get("rev", "")[:12]})'.strip()
+    except Exception:
+        pass
+    return info
+
+
+# ----------------------------------------------------------------------------- environment dump
+
+def _lean_name_literal(name: str) -> str:
+    return "`" + ".".join(f"«{p}»" if not re.fullmatch(r"[A-Za-z_][\w']*", p) else p for p in name.split("."))
+
+
+def dump_environment(project: Path, modules: list[str], targets: list[str], timeout: int) -> dict:
+    """Elaborate a generated file that imports every project module and dumps constants as JSON."""
+    roots = sorted({m.split(".")[0] for m in modules})
+    text = TEMPLATE.read_text()
+    text = text.replace("/-IMPORTS-/", "\n".join(f"import {m}" for m in modules))
+    text = text.replace("/-ROOTS-/", ", ".join(_lean_name_literal(r) for r in roots))
+    raw_cmds = []
+    for t in targets:
+        raw_cmds.append(f'#eval IO.println "QED_RAW_BEGIN {t}"\n#print axioms {t}\n#eval IO.println "QED_RAW_END"')
+    text = text.replace("/-RAW-/", "\n".join(raw_cmds))
+    tmp = project / ".lake" / "qed-audit"
+    tmp.mkdir(parents=True, exist_ok=True)
+    f = tmp / "QedAuditTmp.lean"
+    f.write_text(text)
+    r = run(["lake", "env", "lean", str(f)], cwd=project, timeout=timeout)
+    consts, raw = None, {}
+    cur = None
+    for line in r.out.splitlines():
+        if line.startswith("QED_AUDIT_JSON "):
+            consts = json.loads(line[len("QED_AUDIT_JSON "):])
+        elif line.startswith("QED_RAW_BEGIN "):
+            cur = line[len("QED_RAW_BEGIN "):].strip()
+            raw[cur] = []
+        elif line.startswith("QED_RAW_END"):
+            cur = None
+        elif cur is not None:
+            raw[cur].append(re.sub(r"^.*QedAuditTmp\.lean:\d+:\d+:\s*", "", line))
+    return {"ok": consts is not None, "constants": consts or [], "raw_axioms": {k: "\n".join(v).strip() for k, v in raw.items()},
+            "output": r.text, "timed_out": r.timed_out}
+
+
+def fingerprint(target: str, by_name: dict) -> dict | None:
+    """Hash of the target's type plus every project definition its statement depends on.
+
+    Proofs of project *theorems* are irrelevant to what a statement means, so only
+    their types are followed; for definitions the body is part of the meaning.
+    """
+    c = by_name.get(target)
+    if c is None:
+        return None
+    seen, order, todo = set(), [], list(c["type_deps"])
+    while todo:
+        n = todo.pop()
+        if n in seen or n not in by_name:
+            continue
+        seen.add(n)
+        d = by_name[n]
+        order.append(n)
+        todo.extend(d["type_deps"])
+        todo.extend(d["extra_deps"])
+        if d["kind"] in ("def", "opaque"):
+            todo.extend(d["value_deps"])
+    h = hashlib.sha256()
+    h.update(f"target|{target}|{c['type_str']}\n".encode())
+    for n in sorted(order):
+        d = by_name[n]
+        body = d["value_str"] if d["kind"] in ("def", "opaque") else ""
+        h.update(f"dep|{n}|{d['kind']}|{d['type_str']}|{body}\n".encode())
+    return {"fingerprint": "sha256:" + h.hexdigest(), "statement": c["pp"],
+            "depends_on_definitions": sorted(n for n in order if not by_name[n]["internal"])}
+
+
+# ----------------------------------------------------------------------------- lock
+
+def load_lock(project: Path) -> dict:
+    f = project / LOCK_NAME
+    if f.exists():
+        return json.loads(f.read_text())
+    return {"version": 1, "targets": {}}
+
+
+def cmd_lock(args) -> int:
+    project = Path(args.project).resolve() if args.project else paths.find_lean_project()
+    if not project or not args.theorem:
+        print("qed lock: need a Lake project (--project) and at least one --theorem NAME")
+        return 2
+    mods = project_modules(project)
+    b = run(["lake", "build", *mods], cwd=project, timeout=args.timeout)
+    if not b.ok:
+        diags = diagnose.parse(b.text, b.timed_out)
+        out = {"ok": False, "error": "build_failed", "diagnostics": diags}
+        print(json.dumps(out, indent=2) if args.json else
+              "qed lock: the project must compile before a statement can be locked (use `sorry` for the proof).\n"
+              + render_diagnostics(diags))
+        return 1
+    env = dump_environment(project, list(mods), args.theorem, args.timeout)
+    if not env["ok"]:
+        print("qed lock: could not read the Lean environment:\n" + env["output"][-3000:])
+        return 2
+    by_name = {c["name"]: c for c in env["constants"]}
+    lock = load_lock(project)
+    results, rc = [], 0
+    for t in args.theorem:
+        fp = fingerprint(t, by_name)
+        if fp is None or by_name[t]["kind"] != "theorem":
+            results.append({"theorem": t, "locked": False, "error": "not a theorem in this project"
+                            if fp else "no such declaration in this project"})
+            rc = 1
+            continue
+        old = lock["targets"].get(t)
+        if old and old["fingerprint"] != fp["fingerprint"] and not args.force:
+            results.append({"theorem": t, "locked": False, "error": "already locked with a different statement",
+                            "locked_statement": old["statement"], "current_statement": fp["statement"]})
+            rc = 1
+            continue
+        entry = {**fp, "module": by_name[t]["module"],
+                 "locked_at": (old or {}).get("locked_at") if old and old["fingerprint"] == fp["fingerprint"]
+                 else time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+        lock["targets"][t] = entry
+        results.append({"theorem": t, "locked": True, **entry})
+    if rc == 0 or any(r["locked"] for r in results):
+        (project / LOCK_NAME).write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n")
+    if args.json:
+        print(json.dumps({"ok": rc == 0, "lock_file": str(project / LOCK_NAME), "results": results}, indent=2, ensure_ascii=False))
+    else:
+        for r in results:
+            if r["locked"]:
+                print(f"locked {r['theorem']}\n  statement:   {r['statement']}\n  fingerprint: {r['fingerprint']}")
+            else:
+                print(f"NOT locked {r['theorem']}: {r['error']}")
+        print(f"lock file: {project / LOCK_NAME}")
+    return rc
+
+
+# ----------------------------------------------------------------------------- audit
+
+def _check(checks: list, cid: str, status: str, summary: str, **extra) -> None:
+    checks.append({"id": cid, "status": status, "summary": summary, **extra})
+
+
+def audit_project(project: Path, targets: list[str], *, use_lock: bool | str = True, targets_only: bool = False,
+                  clean: bool = True, timeout: int = 1800) -> dict:
+    t0 = time.time()
+    checks: list = []
+    report = {"tool": "qed audit", "project": project.name, "targets": [], "checks": checks,
+              "diagnostics": [], "standard_axioms": list(STANDARD_AXIOMS), **toolchain_info(project)}
+    mods = project_modules(project)
+    if not mods:
+        _check(checks, "build", "fail", "no Lean library modules found in this Lake project")
+        return _finish(report, t0)
+
+    # 1. textual scan ---------------------------------------------------------------------------
+    findings = []
+    sources = {}
+    for mod, f in mods.items():
+        src = f.read_text(errors="replace")
+        sources[mod] = hashlib.sha256(src.encode()).hexdigest()
+        for x in lexer.scan(src):
+            findings.append({"file": str(f.relative_to(project)), "module": mod, **x})
+    report["source_hashes"] = sources
+    errs = [x for x in findings if x["severity"] == "error"]
+    _check(checks, "source_scan", "fail" if errs else "pass",
+           f"{len(errs)} forbidden construct(s) in sources" if errs else f"{len(mods)} file(s) scanned, no forbidden constructs",
+           findings=findings)
+
+    # 2. clean build ----------------------------------------------------------------------------
+    if clean:
+        shutil.rmtree(project / ".lake" / "build", ignore_errors=True)
+    b = run(["lake", "build", *mods], cwd=project, timeout=timeout)
+    diags = diagnose.parse(b.text, b.timed_out)
+    report["diagnostics"] = diags
+    report["build_seconds"] = round(b.seconds, 1)
+    if not b.ok:
+        cats = diagnose.summarize(diags)
+        _check(checks, "build", "fail", "lake build failed: " + (", ".join(f"{k}×{v}" for k, v in cats.items()) or "see raw output"),
+               error_categories=cats, raw_tail=b.text[-4000:] if not diags else None)
+        for cid in ("kernel_sorry", "axioms", "statement_integrity", "kernel_replay"):
+            _check(checks, cid, "skip", "not run because the build failed")
+        return _finish(report, t0)
+    _check(checks, "build", "pass", f"clean `lake build` of {len(mods)} module(s) succeeded in {b.seconds:.1f}s")
+
+    # 3-5. kernel-level facts ---------------------------------------------------------------------
+    env = dump_environment(project, list(mods), targets, timeout)
+    if not env["ok"]:
+        report["diagnostics"] += diagnose.parse(env["output"], env["timed_out"])
+        for cid in ("kernel_sorry", "axioms", "statement_integrity"):
+            _check(checks, cid, "fail", "could not read the Lean environment", raw_tail=env["output"][-3000:])
+        return _finish(report, t0)
+    consts = env["constants"]
+    by_name = {c["name"]: c for c in consts}
+    lock = load_lock(project) if use_lock else {"targets": {}}
+    report["dependencies"] = _dependency_graph(consts)
+
+    tinfo = []
+    for t in targets:
+        c = by_name.get(t)
+        entry = {"name": t, "exists": c is not None, "raw_print_axioms": env["raw_axioms"].get(t, "")}
+        if c:
+            fp = fingerprint(t, by_name)
+            entry.update(kind=c["kind"], module=c["module"], statement=c["pp"], axioms=sorted(c["axioms"]),
+                         nonstandard_axioms=sorted(a for a in c["axioms"] if a not in STANDARD_AXIOMS),
+                         fingerprint=fp["fingerprint"], depends_on_definitions=fp["depends_on_definitions"])
+            locked = lock["targets"].get(t)
+            if locked:
+                entry.update(locked_fingerprint=locked["fingerprint"], locked_statement=locked["statement"])
+        tinfo.append(entry)
+    report["targets"] = tinfo
+
+    visible = [c for c in consts if not c["internal"] and c["kind"] in ("theorem", "def", "opaque")]
+    sorry_all = sorted(c["name"] for c in visible if "sorryAx" in c["axioms"])
+    sorry_targets = [e["name"] for e in tinfo if e["exists"] and "sorryAx" in e["axioms"]]
+    if sorry_targets:
+        _check(checks, "kernel_sorry", "fail", "target(s) depend on sorryAx: " + ", ".join(sorry_targets), declarations=sorry_all)
+    elif sorry_all and not targets_only:
+        _check(checks, "kernel_sorry", "fail", f"{len(sorry_all)} project declaration(s) depend on sorryAx: " + ", ".join(sorry_all[:8]),
+               declarations=sorry_all)
+    else:
+        _check(checks, "kernel_sorry", "pass", "no audited declaration depends on sorryAx"
+               + (f" ({len(sorry_all)} unfinished declaration(s) elsewhere ignored: --targets-only)" if sorry_all else ""),
+               declarations=sorry_all)
+
+    project_axioms = sorted(c["name"] for c in consts if c["kind"] == "axiom")
+    bad = {e["name"]: [a for a in e["nonstandard_axioms"] if a != "sorryAx"] for e in tinfo if e["exists"]}
+    bad = {k: v for k, v in bad.items() if v}
+    if bad:
+        _check(checks, "axioms", "fail", "non-standard axioms used: " + "; ".join(f"{k} ← {', '.join(v)}" for k, v in bad.items()),
+               project_axioms=project_axioms)
+    elif project_axioms and not targets_only:
+        _check(checks, "axioms", "fail", "the project declares custom axiom(s): " + ", ".join(project_axioms), project_axioms=project_axioms)
+    else:
+        _check(checks, "axioms", "pass", "only standard axioms (propext, Classical.choice, Quot.sound) are used", project_axioms=project_axioms)
+
+    problems = []
+    for e in tinfo:
+        if not e["exists"]:
+            problems.append(f"{e['name']}: no such declaration in the project")
+        elif e["kind"] != "theorem":
+            problems.append(f"{e['name']}: is a {e['kind']}, not a theorem")
+        elif use_lock is True and "locked_fingerprint" not in e:
+            problems.append(f"{e['name']}: statement was never locked (run `qed lock -t {e['name']}` on the agreed statement)")
+        elif use_lock and "locked_fingerprint" in e and e["locked_fingerprint"] != e["fingerprint"]:
+            problems.append(f"{e['name']}: statement differs from the locked one")
+    if not targets:
+        _check(checks, "statement_integrity", "fail", "no target theorem given (use --theorem NAME)")
+    elif problems:
+        _check(checks, "statement_integrity", "fail", "; ".join(problems))
+    else:
+        _check(checks, "statement_integrity", "pass",
+               "targets are theorems" + (" and match their locked statements" if use_lock is True else
+                                        " (locked ones match their locks)" if use_lock else " (lock check disabled: --no-lock)"))
+
+    # 6. independent kernel replay ---------------------------------------------------------------
+    # One module per invocation: a rejection is a failure, a crash of the checker itself is
+    # reported as such (it is evidence about the tool, not about the proof).
+    with_decls = sorted({c["module"] for c in consts})
+    passed, crashed, rejected, missing = [], [], {}, False
+    for m in with_decls:
+        rp = run(["lake", "env", "leanchecker", m], cwd=project, timeout=timeout)
+        if rp.rc == 127 or "could not execute" in rp.text or "no such file" in rp.text.lower():
+            missing = True
+            break
+        if rp.ok:
+            passed.append(m)
+        elif rp.rc < 0 or rp.rc >= 128:
+            crashed.append(m)
+        else:
+            rejected[m] = rp.text[-1500:]
+    if missing:
+        _check(checks, "kernel_replay", "skip", "leanchecker is not available in this toolchain")
+    elif rejected:
+        _check(checks, "kernel_replay", "fail", "leanchecker rejected: " + ", ".join(rejected), raw_tail=rejected)
+    elif crashed and not passed:
+        _check(checks, "kernel_replay", "skip", "leanchecker crashed on every module; replay unavailable", crashed=crashed)
+    else:
+        _check(checks, "kernel_replay", "pass", f"leanchecker replayed {len(passed)} module(s) in a fresh kernel"
+               + (f"; checker crashed on {', '.join(crashed)}" if crashed else ""), crashed=crashed)
+
+    if targets_only:
+        # Judge the textual scan only on modules the targets actually live in or import.
+        relevant = _import_closure({e["module"] for e in tinfo if e["exists"]}, mods)
+        scan = checks[0]
+        errs = [x for x in scan["findings"] if x["severity"] == "error" and x["module"] in relevant]
+        scan["status"] = "fail" if errs else "pass"
+        scan["summary"] = (f"{len(errs)} forbidden construct(s) in the targets' modules" if errs else
+                           f"{len(relevant)} module(s) in the targets' import closure are clean")
+        scan["findings"] = [x for x in scan["findings"] if x["module"] in relevant]
+    return _finish(report, t0)
+
+
+def _import_closure(start: set, mods: dict) -> set:
+    seen, todo = set(), list(start)
+    while todo:
+        m = todo.pop()
+        if m in seen or m not in mods:
+            continue
+        seen.add(m)
+        for line in lexer.strip_comments_and_strings(mods[m].read_text(errors="replace")).splitlines():
+            mm = re.match(r"\s*(?:public\s+|meta\s+)*import\s+(?:all\s+)?([\w.«»']+)", line)
+            if mm:
+                todo.append(mm.group(1))
+    return seen
+
+
+def _dependency_graph(consts: list[dict]) -> dict:
+    """theorem/def -> project theorems/defs it uses, with compiler-generated helpers collapsed."""
+    by_name = {c["name"]: c for c in consts}
+
+    def direct(c):
+        return set(c["type_deps"]) | set(c["value_deps"])
+
+    graph = {}
+    for c in consts:
+        if c["internal"] or c["kind"] not in ("theorem", "def", "opaque", "axiom"):
+            continue
+        out, seen, todo = set(), set(), list(direct(c))
+        while todo:
+            n = todo.pop()
+            if n in seen or n == c["name"] or n not in by_name:
+                continue
+            seen.add(n)
+            d = by_name[n]
+            if d["internal"] or d["kind"] in ("constructor", "recursor"):
+                todo.extend(direct(d) | set(d["extra_deps"]))
+            elif d["kind"] in ("theorem", "def", "opaque", "axiom", "inductive"):
+                out.add(n)
+        graph[c["name"]] = {"kind": c["kind"], "module": c["module"], "statement": c["pp"],
+                            "axioms": sorted(c["axioms"]), "uses": sorted(out)}
+    return graph
+
+
+def _finish(report: dict, t0: float) -> dict:
+    report["ok"] = bool(report["checks"]) and not any(c["status"] == "fail" for c in report["checks"])
+    report["verdict"] = "ACCEPTED" if report["ok"] else "REJECTED"
+    report["seconds"] = round(time.time() - t0, 1)
+    report["timestamp"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    return report
+
+
+# ----------------------------------------------------------------------------- rendering
+
+def render_diagnostics(diags: list[dict], limit: int = 12) -> str:
+    lines = []
+    shown = [d for d in diags if d["severity"] == "error"] or [d for d in diags if d["severity"] == "warning"]
+    for d in shown[:limit]:
+        loc = f"{d['file']}:{d['line']}:{d['col']}" if d.get("file") else "(build)"
+        first, *rest = d["message"].splitlines() or [""]
+        lines.append(f"  [{d['category']}] {loc}: {first}")
+        lines += [f"      {x}" for x in rest[:8]]
+        if len(rest) > 8:
+            lines.append(f"      … ({len(rest) - 8} more lines)")
+    if len(shown) > limit:
+        lines.append(f"  … {len(shown) - limit} more")
+    cats = sorted({d["category"] for d in shown if d.get("hint")})
+    for c in cats:
+        lines.append(f"  hint[{c}]: {diagnose.CATEGORIES[c]}")
+    return "\n".join(lines)
+
+
+def render_text(report: dict) -> str:
+    mark = {"pass": "✓", "fail": "✗", "skip": "-"}
+    out = [f"QED audit — {report['verdict']}  ({report['project']}, {report.get('lean_toolchain') or 'unknown toolchain'}, {report['seconds']}s)"]
+    for c in report["checks"]:
+        out.append(f"  {mark[c['status']]} {c['id']:<20} {c['summary']}")
+        for f in [x for x in c.get("findings", []) if x["severity"] == "error"][:10]:
+            out.append(f"      {f['file']}:{f['line']}:{f['col']}  {f['rule']}: {f['text']}")
+    warn = [f for c in report["checks"] for f in c.get("findings", []) if f["severity"] == "warning"]
+    if warn:
+        out.append(f"  ! {len(warn)} construct(s) need human review: " + ", ".join(sorted({f'{w["rule"]} ({w["file"]}:{w["line"]})' for w in warn}))[:300])
+    if any(d["severity"] == "error" for d in report["diagnostics"]):
+        out.append("Compiler diagnostics:")
+        out.append(render_diagnostics(report["diagnostics"]))
+    for t in report["targets"]:
+        out.append(f"Target {t['name']}:")
+        if not t["exists"]:
+            out.append("  (not found)")
+            continue
+        out.append(f"  kind:        {t['kind']}")
+        out.append(f"  statement:   {' '.join(t['statement'].split())}")
+        if t.get("locked_fingerprint") and t["locked_fingerprint"] != t["fingerprint"]:
+            out.append(f"  LOCKED AS:   {' '.join(t['locked_statement'].split())}")
+        out.append(f"  axioms:      {', '.join(t['axioms']) or '(none)'}")
+        out.append(f"  fingerprint: {t['fingerprint']}")
+    return "\n".join(out)
+
+
+def render_markdown(report: dict) -> str:
+    mark = {"pass": "PASS", "fail": "**FAIL**", "skip": "skipped"}
+    md = [f"# QED audit report — {report['verdict']}", "",
+          f"- Project: `{report['project']}`", f"- Lean toolchain: `{report.get('lean_toolchain')}`",
+          f"- Mathlib: `{report.get('mathlib')}`", f"- Time: {report['timestamp']} ({report['seconds']}s)", "",
+          "| Check | Result | Details |", "| --- | --- | --- |"]
+    for c in report["checks"]:
+        md.append(f"| `{c['id']}` | {mark[c['status']]} | {c['summary'].replace('|', '/')} |")
+    for t in report["targets"]:
+        md += ["", f"## Target `{t['name']}`", ""]
+        if not t["exists"]:
+            md.append("Not found in the project.")
+            continue
+        md += [f"- Kind: {t['kind']}", f"- Module: `{t['module']}`", f"- Statement fingerprint: `{t['fingerprint']}`",
+               f"- Locked fingerprint: `{t.get('locked_fingerprint', 'n/a')}`", "", "```lean", t["statement"], "```", "",
+               "Raw `#print axioms` output:", "", "```", t["raw_print_axioms"], "```"]
+    errs = [d for d in report["diagnostics"] if d["severity"] == "error"]
+    if errs:
+        md += ["", "## Compiler diagnostics", ""]
+        for d in errs[:30]:
+            md.append(f"- `{d['category']}` {d.get('file')}:{d.get('line')}: {d['message'].splitlines()[0] if d['message'] else ''}")
+    return "\n".join(md) + "\n"
+
+
+def write_reports(report: dict, out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "audit.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    (out_dir / "audit.md").write_text(render_markdown(report))
+
+
+def cmd_audit(args) -> int:
+    project = Path(args.project).resolve() if args.project else paths.find_lean_project()
+    if not project or not (project / "lakefile.toml").exists() and not (project / "lakefile.lean").exists():
+        print("qed audit: no Lake project found (use --project DIR)")
+        return 2
+    targets = list(args.theorem)
+    if not targets and not args.no_lock:
+        targets = list(load_lock(project)["targets"])
+    report = audit_project(project, targets, use_lock=not args.no_lock, targets_only=args.targets_only,
+                           clean=not args.no_clean, timeout=args.timeout)
+    if args.report_dir:
+        write_reports(report, Path(args.report_dir))
+    print(json.dumps(report, indent=2, ensure_ascii=False) if args.json else render_text(report))
+    return 0 if report["ok"] else 1

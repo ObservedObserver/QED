@@ -1,0 +1,7 @@
+# Dependency-free fixture project (Lean core only) so the adversarial audit
+# tests run in seconds and do not need Mathlib.
+name = "fixture"
+defaultTargets = ["Fixture"]
+
+[[lean_lib]]
+name = "Fixture"
