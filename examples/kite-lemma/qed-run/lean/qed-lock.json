@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "targets": {
+    "Research.kite_mixing": {
+      "fingerprint": "sha256:a56cb50095682ffc41138d5c3c292d3cc49a6a31b02bdc1628d74b9e483cf98a",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix R →\n    Research.IsPayoffMatrix C →\n      ∀ (s : ℝ),\n        0 < s →\n          s < 1 / 2 →\n            ∀ (x : ι → ℝ) (y : κ → ℝ),\n              Research.IsMixed x →\n                Research.IsMixed y →\n                  Research.InKite s (Research.f1 R x y) (Research.f2 C x y) → ∃ x' y', Research.IsApproxNash R C s x' y'",
+      "depends_on_definitions": [
+        "Research.InKite",
+        "Research.IsApproxNash",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bilin",
+        "Research.f1",
+        "Research.f2",
+        "Research.mulVecAt",
+        "Research.vecMulAt"
+      ],
+      "module": "Research.Main",
+      "locked_at": "2026-11-28T03:46:10-0800"
+    },
+    "Research.welfare_cap": {
+      "fingerprint": "sha256:a1966c8be5decb4e474feb736bb200a8ca03780a72dd0b70e4a50a82ea3b3808",
+      "statement": "∀ (r X Y : ℝ), 0 < r → r < 1 / 2 → 0 ≤ X → X ≤ 1 → 0 ≤ Y → Y ≤ 1 → Research.WelfareHyp r X Y → X + Y < 2 - r / (1 - r)",
+      "depends_on_definitions": [
+        "Research.WelfareHyp"
+      ],
+      "module": "Research.Main",
+      "locked_at": "2026-11-28T03:46:10-0800"
+    },
+    "Research.welfare_cap_sharp": {
+      "fingerprint": "sha256:278587c51f052759e5719b013abaf1c07d916cbd669ee14e79e48bf54a3c2837",
+      "statement": "∀ (r : ℝ),\n  0 < r →\n    r < 1 / 2 →\n      ∀ (ε : ℝ), 0 < ε → ∃ X Y, 0 ≤ X ∧ X ≤ 1 ∧ 0 ≤ Y ∧ Y ≤ 1 ∧ Research.WelfareHyp r X Y ∧ 2 - r / (1 - r) - ε < X + Y",
+      "depends_on_definitions": [
+        "Research.WelfareHyp"
+      ],
+      "module": "Research.Main",
+      "locked_at": "2026-11-28T03:46:10-0800"
+    }
+  }
+}

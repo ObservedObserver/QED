@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "theorem": "Research.edge_reconstruction_linear_density_of_card_le_2001",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V),\n  Nat.card V ≤ 2001 → 4 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "fingerprint": "sha256:bcd25099922344f11ad025db9d2fb911770631165ea9a81bf188b9b743e0adb0",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Locked target statement restricted to n <= 2001 vertices (vacuous for n<=2000; G complete for n=2001)",
+      "raw_print_axioms": "'Research.edge_reconstruction_linear_density_of_card_le_2001' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:09:35-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.card_ge_2001_of_dense",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V), 1 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → 2001 ≤ Nat.card V",
+      "fingerprint": "sha256:88f3cd8672fef5c36833ad3c65d8a57d27efc961768f59a5e0ee140be614ad8e",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "1000*n <= m with n >= 1 forces n >= 2001",
+      "raw_print_axioms": "'Research.card_ge_2001_of_dense' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:10:33-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.edgeReconstructible_of_choose_two_le_ncard",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V), (Nat.card V).choose 2 ≤ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "fingerprint": "sha256:782d336e3faf753236eaab5dd30178caee15dd962b28841f996b4c9c9df5f1f6",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Complete graphs are edge-reconstructible (any n)",
+      "raw_print_axioms": "'Research.edgeReconstructible_of_choose_two_le_ncard' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:11:25-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.EdgeHypomorphic.symm",
+      "module": "Research.Basics",
+      "statement": "∀ {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W}, Research.EdgeHypomorphic G H → Research.EdgeHypomorphic H G",
+      "fingerprint": "sha256:e9fc42f4de984cd7aecb56bc4fd43541a60996e98a61d4f4736a28786997ceff",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Edge-hypomorphism is symmetric",
+      "raw_print_axioms": "'Research.EdgeHypomorphic.symm' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:12:09-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.ncard_edgeSet_eq_of_iso",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u_1} {W : Type u_2} {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H), G.edgeSet.ncard = H.edgeSet.ncard",
+      "fingerprint": "sha256:40ae6264a0187212e60ba221cf4ef3cefaae2d8dfdb5fefc940c284d0b7aa728",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Isomorphic graphs have the same number of edges (Set.ncard of edgeSet)",
+      "raw_print_axioms": "'Research.ncard_edgeSet_eq_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:14:05-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.ncard_edgeSet_deleteEdges_singleton",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u_1} [Finite V] (G : SimpleGraph V) {e : Sym2 V},\n  e ∈ G.edgeSet → (G.deleteEdges {e}).edgeSet.ncard + 1 = G.edgeSet.ncard",
+      "fingerprint": "sha256:be24b050f49cf8b02c7d40c920e86638216272ea3b04c4c3cb88c43861521c69",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Finite G, e an edge: |E(G-e)| + 1 = |E(G)|",
+      "raw_print_axioms": "'Research.ncard_edgeSet_deleteEdges_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:14:55-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.EdgeHypomorphic.of_iso",
+      "module": "Research.Basics",
+      "statement": "∀ {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H), Research.EdgeHypomorphic G H",
+      "fingerprint": "sha256:5d9533d7e2d98f0cee94102968fe86420a299bfecaf067cdb702e6c6a619b1aa",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Isomorphic graphs are edge-hypomorphic",
+      "raw_print_axioms": "'Research.EdgeHypomorphic.of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:15:39-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.edgeSet_ncard_le_choose_two",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V), G.edgeSet.ncard ≤ (Nat.card V).choose 2",
+      "fingerprint": "sha256:f3c373a1d3cfd3b2103d59adf8b7e1553de25ac2281170dcc1749b04c1885a8c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "A finite simple graph on n vertices has at most C(n,2) edges (Nat.card/ncard form)",
+      "raw_print_axioms": "'Research.edgeSet_ncard_le_choose_two' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:16:22-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.EdgeHypomorphic.refl",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u} (G : SimpleGraph V), Research.EdgeHypomorphic G G",
+      "fingerprint": "sha256:69b46e3d62368f69ec87ed1a55ee9302dfd0a162e00469f1366d29e5b48451c7",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Edge-hypomorphism is reflexive",
+      "raw_print_axioms": "'Research.EdgeHypomorphic.refl' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:17:14-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.eq_top_of_choose_two_le_ncard",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V), (Nat.card V).choose 2 ≤ G.edgeSet.ncard → G = ⊤",
+      "fingerprint": "sha256:e1c869a3d4d3c8fd5a4a21b4f830bbe98448b725d737d00e125e5d06d35321da",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "A graph with >= C(n,2) edges is the complete graph",
+      "raw_print_axioms": "'Research.eq_top_of_choose_two_le_ncard' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:17:55-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.EdgeHypomorphic.trans",
+      "module": "Research.Basics",
+      "statement": "∀ {U V W : Type u} {F : SimpleGraph U} {G : SimpleGraph V} {H : SimpleGraph W},\n  Research.EdgeHypomorphic F G → Research.EdgeHypomorphic G H → Research.EdgeHypomorphic F H",
+      "fingerprint": "sha256:6c28b1b24aa4f03da75bee8bf8f55a1fa6f5ee99380e8f0ee113234024e3a156",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Edge-hypomorphism is transitive",
+      "raw_print_axioms": "'Research.EdgeHypomorphic.trans' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:18:50-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.EdgeHypomorphic.ncard_edgeSet_eq",
+      "module": "Research.Basics",
+      "statement": "∀ {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W},\n  Research.EdgeHypomorphic G H → G.edgeSet.ncard = H.edgeSet.ncard",
+      "fingerprint": "sha256:e9178664d47c0b22f6006ee87ebb4f1e1791367fd4aa896b0b10582216998646",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Edge-hypomorphic graphs have the same number of edges",
+      "raw_print_axioms": "'Research.EdgeHypomorphic.ncard_edgeSet_eq' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:19:37-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.EdgeReconstructible.of_iso",
+      "module": "Research.Basics",
+      "statement": "∀ {V V' : Type u} {G : SimpleGraph V} {G' : SimpleGraph V'} (f : G ≃g G'),\n  Research.EdgeReconstructible G → Research.EdgeReconstructible G'",
+      "fingerprint": "sha256:c492c2b7f88d162384773db5bc44e8e6ab188b20fc98e6d74f43ef0a0a923f53",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Edge-reconstructibility is invariant under graph isomorphism",
+      "raw_print_axioms": "'Research.EdgeReconstructible.of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:20:25-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.edgeReconstructible_bot",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u} [Finite V], Research.EdgeReconstructible ⊥",
+      "fingerprint": "sha256:a350755e26a46a36a63e7e7765a4aca1070c63ca5c841fc307d1077d0b6a5873",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "The edgeless graph on a finite vertex type is edge-reconstructible",
+      "raw_print_axioms": "'Research.edgeReconstructible_bot' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:21:05-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.ncard_edgeSet_le_choose_two",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u_1} [Finite V] (G : SimpleGraph V), G.edgeSet.ncard ≤ (Nat.card V).choose 2",
+      "fingerprint": "sha256:73b0bc50c459e97ec89f705201887a5a4b2210e08d11f893b7beb7fe4d369ba3",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Finite simple graph: m <= C(n,2)",
+      "raw_print_axioms": "'Research.ncard_edgeSet_le_choose_two' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:21:52-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.card_ge_of_dense",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u_1} [Finite V] (G : SimpleGraph V),\n  1 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → 2001 ≤ Nat.card V",
+      "fingerprint": "sha256:dd886688fe15fdcd0ce43edae90262b557578d5759ec0e1fa9bde598f4ec4246",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "n >= 1 and 1000*n <= m force n >= 2001 (target is vacuous for n <= 2000)",
+      "raw_print_axioms": "'Research.card_ge_of_dense' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:22:34-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.claw_edgeHypomorphic_triK1",
+      "module": "Research.Basics",
+      "statement": "Research.EdgeHypomorphic Research.claw Research.triK1",
+      "fingerprint": "sha256:3070be5d8fb55754c1b3a04ba308acc793b58b73e362b06cbfacebfad0b0bfd6",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "K_{1,3} and K_3+K_1 on Fin 4 are edge-hypomorphic (by decide)",
+      "raw_print_axioms": "'Research.claw_edgeHypomorphic_triK1' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:23:14-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.claw_not_iso_triK1",
+      "module": "Research.Basics",
+      "statement": "¬Nonempty (Research.claw ≃g Research.triK1)",
+      "fingerprint": "sha256:10e1e189cadc43b5bf49ac1532673cf05cc0597ee851f84a180121a3ac7bbfdc",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "K_{1,3} is not isomorphic to K_3+K_1",
+      "raw_print_axioms": "'Research.claw_not_iso_triK1' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:24:03-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.claw_not_edgeReconstructible",
+      "module": "Research.Basics",
+      "statement": "¬Research.EdgeReconstructible Research.claw",
+      "fingerprint": "sha256:716029024ba98f7ba3860ede759f26885f70eadca501e3f5890fec6d1edf3ef5",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "The claw K_{1,3} on Fin 4 is not edge-reconstructible",
+      "raw_print_axioms": "'Research.claw_not_edgeReconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:25:01-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    },
+    {
+      "theorem": "Research.not_forall_edgeReconstructible_of_four_le",
+      "module": "Research.Basics",
+      "statement": "¬∀ (V : Type) [Finite V] (G : SimpleGraph V), 4 ≤ Nat.card V → Research.EdgeReconstructible G",
+      "fingerprint": "sha256:11a0a18d8b75588c0ce2baec2c93b323e5e29b06d52b9e20646a246c3bbe0073",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "note": "Target with density hypothesis dropped is false: not every finite graph with n >= 4 is edge-reconstructible",
+      "raw_print_axioms": "'Research.not_forall_edgeReconstructible_of_four_le' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "verified_at": "2026-11-28T04:25:50-0800",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "v4.36.0 (fc4f59e577fe)"
+    }
+  ],
+  "excluded": [
+    {
+      "claim": "Every graph on n >= 4 vertices is edge-reconstructible (density hypothesis dropped): false, e.g. K_{1,3} vs K_3+K_1 and 2K_2 vs P_3+K_1 on 4 vertices, also with extra isolated vertices",
+      "evidence": "falsify/001-every-graph-n-4-edge-reconstructible-n-6.json",
+      "counterexample": {
+        "n": 4,
+        "m": 2,
+        "graphs": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ]
+      },
+      "excluded_at": "2026-11-28T04:08:14-0800"
+    }
+  ]
+}

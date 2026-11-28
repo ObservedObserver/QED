@@ -1,0 +1,89 @@
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, $I$ and $J$ are finite nonempty sets: the pure strategies of the row player and of the
+column player. (In the problem statement $I=\{1,\dots,m\}$ and $J=\{1,\dots,n\}$ with
+$m,n\ge 1$; in Lean, $I$ and $J$ are arbitrary types carrying \texttt{Fintype} and
+\texttt{Nonempty} instances.) A \emph{matrix} is a function $A\colon I\times J\to\mathbb{R}$, with
+entries $A_{ij}$. All sums over $i$ range over $I$ and all sums over $j$ range over $J$.
+
+\begin{definition}[matching \lean{Research.IsPayoffMatrix}, \lean{Research.IsMixed}]
+A matrix $A$ is a \emph{payoff matrix} if $0\le A_{ij}\le 1$ for all $i\in I$, $j\in J$.
+A function $p\colon S\to\mathbb{R}$ on a finite set $S$ is a \emph{mixed strategy} if $p_a\ge 0$
+for all $a\in S$ and $\sum_{a\in S}p_a=1$.
+\end{definition}
+
+\begin{definition}[matching \lean{Research.mulVecAt}, \lean{Research.vecMulAt}, \lean{Research.bilin}]
+For a matrix $A$ and arbitrary functions $x\colon I\to\mathbb{R}$, $y\colon J\to\mathbb{R}$ put
+\[
+  (Ay)_i=\sum_{j}A_{ij}y_j,\qquad (x^{\top}A)_j=\sum_{i}x_iA_{ij},\qquad
+  x^{\top}Ay=\sum_{i}\sum_{j}x_iA_{ij}y_j .
+\]
+\end{definition}
+
+\begin{definition}[matching \lean{Research.f1}, \lean{Research.f2}, \lean{Research.IsApproxNash}]
+Let $R$, $C$ be matrices and $x\colon I\to\mathbb{R}$, $y\colon J\to\mathbb{R}$. The
+\emph{regrets} of the row and of the column player are
+\[
+  f_1(x,y)=\max_{i\in I}(Ry)_i-x^{\top}Ry,\qquad f_2(x,y)=\max_{j\in J}(x^{\top}C)_j-x^{\top}Cy .
+\]
+The maxima are over finite nonempty sets and are therefore attained (in Lean:
+\texttt{Finset.sup'} over the whole index type). Note that $f_1$ depends only on $R$ and $f_2$
+only on $C$. For a real number $s$, the pair $(x,y)$ is an \emph{$s$-approximate Nash
+equilibrium} of $(R,C)$ if $x$ and $y$ are mixed strategies, $f_1(x,y)\le s$ and $f_2(x,y)\le s$.
+\end{definition}
+
+The definitions of $f_1$, $f_2$ make sense for arbitrary real matrices and vectors; the
+requirement that $x$, $y$ be mixed is part of the definition of an approximate equilibrium, and
+the requirement that $R$, $C$ be payoff matrices is a hypothesis of the theorems.
+
+\begin{definition}[matching \lean{Research.InKite}, \lean{Research.WelfareHyp}]
+For real numbers $s,r_1,r_2$ we say that $(r_1,r_2)$ \emph{lies in the $s$-kite}, and write
+$(r_1,r_2)\in K_s$, if
+\[
+  r_1\ge 0,\qquad r_2\ge 0,\qquad (1-s)r_1+sr_2\le s,\qquad sr_1+(1-s)r_2\le s .
+\]
+No condition on $s$ is part of this definition. For real numbers $r,X,Y$ the \emph{welfare
+hypothesis} $\mathrm{WH}(r,X,Y)$ is the inequality
+\[
+  r<\max\bigl\{(1-r)(1-X)+r(1-Y),\ \ r(1-X)+(1-r)(1-Y)\bigr\}.
+\]
+\end{definition}
+
+\begin{definition}[matching \lean{Research.mixv}, \lean{Research.pureStrat}]
+For a real number $a$ and functions $p,q\colon S\to\mathbb{R}$ let
+$\operatorname{mix}(a;p,q)=a\,p+(1-a)\,q$, that is,
+$\operatorname{mix}(a;p,q)_k=a\,p_k+(1-a)\,q_k$ (weight $a$ on $p$). For $k\in S$ let $e_k$ be
+the function with $(e_k)_k=1$ and $(e_k)_{k'}=0$ for $k'\ne k$.
+\end{definition}
+
+We shall use the following elementary facts. Each of them corresponds to a lemma of the Lean
+file \texttt{Research/Kite.lean}, reproduced in the appendix; the Lean names are given in
+brackets.
+
+\begin{itemize}
+\item[(F1)] \emph{Linearity} [\lean{bilin_mixv_left}, \lean{bilin_mixv_right},
+  \lean{vecMulAt_mixv}, \lean{mulVecAt_mixv}]. For every matrix $A$, real $a$ and vectors
+  $p,q,x,y$ of the appropriate shapes,
+  \begin{align*}
+    \operatorname{mix}(a;p,q)^{\top}Ay&=a\,p^{\top}Ay+(1-a)\,q^{\top}Ay,\\
+    (\operatorname{mix}(a;p,q)^{\top}A)_j&=a\,(p^{\top}A)_j+(1-a)\,(q^{\top}A)_j,\\
+    x^{\top}A\operatorname{mix}(a;p,q)&=a\,x^{\top}Ap+(1-a)\,x^{\top}Aq,\\
+    (A\operatorname{mix}(a;p,q))_i&=a\,(Ap)_i+(1-a)\,(Aq)_i .
+  \end{align*}
+  Each identity follows by distributing the finite sums.
+\item[(F2)] \emph{Mixtures} [\lean{isMixed_mixv}]. If $0\le a\le 1$ and $p,q$ are mixed
+  strategies, then so is $\operatorname{mix}(a;p,q)$: its entries $a\,p_k+(1-a)\,q_k$ are sums of
+  products of nonnegative numbers, and they sum to $a\cdot 1+(1-a)\cdot 1=1$.
+\item[(F3)] \emph{Pure strategies} [\lean{isMixed_pureStrat}, \lean{bilin_pureStrat_left},
+  \lean{bilin_pureStrat_right}]. $e_k$ is a mixed strategy, and $e_i^{\top}Ay=(Ay)_i$,
+  $x^{\top}Ae_j=(x^{\top}A)_j$ for all $A$, $x$, $y$, since only one term of the outer sum is
+  nonzero.
+\item[(F4)] \emph{Bounds} [\lean{vecMulAt_le_one}, \lean{mulVecAt_le_one},
+  \lean{bilin_nonneg}]. Let $A$ be a payoff matrix and $x$, $y$ mixed strategies. Then
+  $(x^{\top}A)_j=\sum_i x_iA_{ij}\le\sum_i x_i=1$ because $x_i\ge 0$ and $A_{ij}\le 1$; similarly
+  $(Ay)_i\le 1$; and $x^{\top}Ay\ge 0$ as a sum of products of nonnegative numbers.
+\item[(F5)] \emph{Pure best responses} [\lean{exists_bestRow}, \lean{exists_bestCol}]. Since $I$
+  is finite and nonempty, for all $R$, $y$ there is $i^{*}\in I$ with $(Ry)_i\le(Ry)_{i^{*}}$ for
+  all $i$; likewise for all $C$, $x$ there is $j^{*}\in J$ with
+  $(x^{\top}C)_j\le(x^{\top}C)_{j^{*}}$ for all $j$.
+\end{itemize}

@@ -1,0 +1,367 @@
+\section{Results}\label{sec:results}
+
+Statements carrying a green badge are Lean theorems of the audited project; the badge names the
+theorem, and for the four main statements the Lean statement is printed below the prose
+statement. The proofs given here are explanations in ordinary language; they follow the Lean
+proofs but only the Lean proofs were machine-checked. Notation is as in
+Section~\ref{sec:prelim}.
+
+\subsection{Kite mixing}
+
+\begin{lemma}[Scalar inequality]\label{lem:scalar}\leanref{Research.kite_scalar}
+Let $s,r_1,r_2$ be real numbers with $0<s<r_1$ and $(1-s)r_1+sr_2\le s$. Then
+\[
+  \frac{s}{r_1}\,r_2+\Bigl(1-\frac{s}{r_1}\Bigr)\le s .
+\]
+\end{lemma}
+\begin{proof}
+We have $r_1>s>0$, so we may divide by $r_1$, and
+\[
+  \frac{s}{r_1}\,r_2+1-\frac{s}{r_1}=\frac{sr_2+r_1-s}{r_1}.
+\]
+As $r_1>0$, this is at most $s$ if and only if $sr_2+r_1-s\le sr_1$, that is, if and only if
+$(1-s)r_1+sr_2\le s$, which is the hypothesis.
+\end{proof}
+
+\begin{lemma}[Row mixing]\label{lem:row}\leanref{Research.kite_row_mix}
+Let $R$ be an arbitrary real matrix, $C$ a payoff matrix and $s>0$. Let $x$ and $y$ be mixed
+strategies of the row and of the column player, and let $\hat x$ be a mixed strategy of the row
+player that is a best response to $y$ in the sense that
+\[
+  (Ry)_i\le \hat x^{\top}Ry\qquad\text{for all } i\in I .
+\]
+Write $r_1=f_1(x,y)$ and $r_2=f_2(x,y)$, and assume
+\[
+  s<r_1\qquad\text{and}\qquad (1-s)r_1+sr_2\le s .
+\]
+Then $\bigl(\operatorname{mix}(s/r_1;\,x,\hat x),\ y\bigr)$ is an $s$-approximate Nash equilibrium
+of $(R,C)$.
+\end{lemma}
+\begin{proof}
+Put $a=s/r_1$ and $x'=\operatorname{mix}(a;x,\hat x)=a\,x+(1-a)\,\hat x$. Since $0<s<r_1$ we have
+$0<a<1$ and $a\,r_1=s$. By (F2), $x'$ is a mixed strategy; $y$ is one by hypothesis. It remains
+to bound the two regrets of $(x',y)$.
+
+\emph{Row regret.} Let $M_1=\max_i(Ry)_i$, so that $r_1=M_1-x^{\top}Ry$. The hypothesis on
+$\hat x$ gives $M_1\le\hat x^{\top}Ry$. By (F1) and $1-a\ge 0$,
+\[
+  x'^{\top}Ry=a\,x^{\top}Ry+(1-a)\,\hat x^{\top}Ry\ \ge\ a\,x^{\top}Ry+(1-a)\,M_1 ,
+\]
+hence
+\[
+  f_1(x',y)=M_1-x'^{\top}Ry\ \le\ a\,(M_1-x^{\top}Ry)=a\,r_1=s .
+\]
+
+\emph{Column regret.} Let $M_2=\max_j(x^{\top}C)_j$, so that $r_2=M_2-x^{\top}Cy$. Fix $j\in J$.
+By (F1), then $(x^{\top}C)_j\le M_2$ with $a\ge 0$, and $(\hat x^{\top}C)_j\le 1$ from (F4) with
+$1-a\ge 0$,
+\[
+  (x'^{\top}C)_j=a\,(x^{\top}C)_j+(1-a)\,(\hat x^{\top}C)_j\ \le\ a\,M_2+(1-a) .
+\]
+This holds for every $j$, so $\max_j(x'^{\top}C)_j\le a\,M_2+(1-a)$. On the other hand, by (F1),
+and because $\hat x^{\top}Cy\ge 0$ by (F4),
+\[
+  x'^{\top}Cy=a\,x^{\top}Cy+(1-a)\,\hat x^{\top}Cy\ \ge\ a\,x^{\top}Cy .
+\]
+Subtracting,
+\[
+  f_2(x',y)\ \le\ a\,(M_2-x^{\top}Cy)+(1-a)=\frac{s}{r_1}\,r_2+\Bigl(1-\frac{s}{r_1}\Bigr)\ \le\ s
+\]
+by Lemma~\ref{lem:scalar}. The only places where a bound on the entries of a matrix was used are
+the two appeals to (F4), both for $C$.
+\end{proof}
+
+\begin{lemma}[Column mixing]\label{lem:col}\leanref{Research.kite_col_mix}
+Let $C$ be an arbitrary real matrix, $R$ a payoff matrix and $s>0$. Let $x$ and $y$ be mixed
+strategies of the row and of the column player, and let $\hat y$ be a mixed strategy of the
+column player with
+\[
+  (x^{\top}C)_j\le x^{\top}C\hat y\qquad\text{for all } j\in J .
+\]
+Write $r_1=f_1(x,y)$ and $r_2=f_2(x,y)$, and assume
+\[
+  s<r_2\qquad\text{and}\qquad sr_1+(1-s)r_2\le s .
+\]
+Then $\bigl(x,\ \operatorname{mix}(s/r_2;\,y,\hat y)\bigr)$ is an $s$-approximate Nash equilibrium
+of $(R,C)$.
+\end{lemma}
+\begin{proof}
+This is the proof of Lemma~\ref{lem:row} with the roles of the players exchanged. Put $a=s/r_2$,
+so $0<a<1$ and $a\,r_2=s$, and $y'=\operatorname{mix}(a;y,\hat y)$, a mixed strategy by (F2).
+
+\emph{Column regret.} With $M_2=\max_j(x^{\top}C)_j\le x^{\top}C\hat y$ and (F1),
+$x^{\top}Cy'=a\,x^{\top}Cy+(1-a)\,x^{\top}C\hat y\ge a\,x^{\top}Cy+(1-a)M_2$, so
+$f_2(x,y')=M_2-x^{\top}Cy'\le a\,(M_2-x^{\top}Cy)=a\,r_2=s$.
+
+\emph{Row regret.} With $M_1=\max_i(Ry)_i$: for each $i$, by (F1) and (F4) (for the payoff
+matrix $R$ and the mixed strategy $\hat y$),
+$(Ry')_i=a\,(Ry)_i+(1-a)\,(R\hat y)_i\le a\,M_1+(1-a)$; and
+$x^{\top}Ry'=a\,x^{\top}Ry+(1-a)\,x^{\top}R\hat y\ge a\,x^{\top}Ry$ because
+$x^{\top}R\hat y\ge 0$ by (F4). Hence
+\[
+  f_1(x,y')\ \le\ a\,(M_1-x^{\top}Ry)+(1-a)=\frac{s}{r_2}\,r_1+\Bigl(1-\frac{s}{r_2}\Bigr)\ \le\ s ,
+\]
+where the last step is Lemma~\ref{lem:scalar} applied with $(r_1,r_2)$ replaced by $(r_2,r_1)$;
+its hypothesis $(1-s)r_2+sr_1\le s$ is the assumed inequality.
+\end{proof}
+
+\paragraph{The explicit witness.}
+Fix, for every matrix $R$ and every $y\colon J\to\mathbb{R}$, one index
+$i^{*}(R,y)\in I$ maximizing $i\mapsto(Ry)_i$, and for every matrix $C$ and every
+$x\colon I\to\mathbb{R}$ one index $j^{*}(C,x)\in J$ maximizing $j\mapsto(x^{\top}C)_j$; these
+exist by (F5). (In Lean these are \lean{Research.bestRow} and \lean{Research.bestCol}, selected
+among the maximizers by \texttt{Classical.choose}.) For matrices $R$, $C$, a real number $s$ and
+vectors $x$, $y$, with $r_1=f_1(x,y)$ and $r_2=f_2(x,y)$, define the profile
+\[
+  W_s(x,y)=
+  \begin{cases}
+    (x,\ y) & \text{if } r_1\le s \text{ and } r_2\le s,\\[3pt]
+    \bigl(\operatorname{mix}(s/r_1;\ x,\ e_{i^{*}(R,y)}),\ y\bigr)
+        & \text{if the first case fails and } r_1>s,\\[3pt]
+    \bigl(x,\ \operatorname{mix}(s/r_2;\ y,\ e_{j^{*}(C,x)})\bigr) & \text{otherwise.}
+  \end{cases}
+\]
+This is the Lean definition \lean{Research.kiteWitness}. In words: if both regrets are at most
+$s$ the profile is kept; otherwise, if the row regret $r_1$ exceeds $s$, the row player keeps
+weight $s/r_1$ on $x$ and puts weight $1-s/r_1$ on a pure best response to $y$; otherwise the
+column player does the same with $r_2$ and a pure best response to $x$.
+
+\begin{theorem}[Kite mixing, explicit form]\label{thm:explicit}\leanref{Research.kite_mixing_explicit}
+Let $R$ and $C$ be payoff matrices, let $s>0$, and let $x$, $y$ be mixed strategies of the row
+and of the column player such that $(f_1(x,y),f_2(x,y))\in K_s$. Then $W_s(x,y)$ is an
+$s$-approximate Nash equilibrium of $(R,C)$.
+\end{theorem}
+\begingroup
+\leanstatement{Research.kite_mixing_explicit}
+\endgroup
+\begin{proof}
+Write $r_1=f_1(x,y)$, $r_2=f_2(x,y)$. Of the four conditions defining $(r_1,r_2)\in K_s$ we use
+only $(1-s)r_1+sr_2\le s$ and $sr_1+(1-s)r_2\le s$. There are three cases, following the
+definition of $W_s$.
+
+\emph{Case 1: $r_1\le s$ and $r_2\le s$.} Then $W_s(x,y)=(x,y)$, which is an $s$-approximate
+equilibrium by definition, $x$ and $y$ being mixed.
+
+\emph{Case 2: Case 1 fails and $r_1>s$.} Let $i^{*}=i^{*}(R,y)$ and $\hat x=e_{i^{*}}$. By (F3),
+$\hat x$ is a mixed strategy and $\hat x^{\top}Ry=(Ry)_{i^{*}}\ge(Ry)_i$ for all $i$. Lemma~\ref{lem:row}
+applies (with $C$ a payoff matrix, $s>0$, $s<r_1$ and $(1-s)r_1+sr_2\le s$) and shows that
+$W_s(x,y)=(\operatorname{mix}(s/r_1;x,\hat x),y)$ is an $s$-approximate equilibrium.
+
+\emph{Case 3: Case 1 fails and $r_1\le s$.} Then $r_2>s$, since otherwise Case 1 would hold. Let
+$j^{*}=j^{*}(C,x)$ and $\hat y=e_{j^{*}}$. By (F3), $\hat y$ is mixed and
+$x^{\top}C\hat y=(x^{\top}C)_{j^{*}}\ge(x^{\top}C)_j$ for all $j$. Lemma~\ref{lem:col} applies
+(with $R$ a payoff matrix, $s>0$, $s<r_2$ and $sr_1+(1-s)r_2\le s$) and shows that
+$W_s(x,y)=(x,\operatorname{mix}(s/r_2;y,\hat y))$ is an $s$-approximate equilibrium.
+\end{proof}
+
+\begin{theorem}[Kite mixing; claim (a)]\label{thm:kite}\leanref{Research.kite_mixing}
+Let $R$ and $C$ be payoff matrices indexed by finite nonempty sets $I$ and $J$, let
+$0<s<\tfrac12$, and let $x$, $y$ be mixed strategies of the row and of the column player. If
+$(f_1(x,y),f_2(x,y))\in K_s$, then there exist $x'\colon I\to\mathbb{R}$ and
+$y'\colon J\to\mathbb{R}$ such that $(x',y')$ is an $s$-approximate Nash equilibrium of $(R,C)$.
+\end{theorem}
+\begingroup
+\leanstatement{Research.kite_mixing}
+\endgroup
+\begin{proof}
+Take $(x',y')=W_s(x,y)$ and apply Theorem~\ref{thm:explicit}, which needs $s>0$ but not
+$s<\tfrac12$.
+\end{proof}
+
+\begin{remark}[Hypotheses not used by the proof]\label{rem:unused-kite}
+The Lean proof of Theorem~\ref{thm:kite} does not use the hypothesis $s<\tfrac12$, and it
+discards the two conditions $r_1\ge 0$, $r_2\ge 0$ in the definition of $K_s$; this is visible
+in the statement of Theorem~\ref{thm:explicit}, which has no upper bound on $s$, and in the Lean
+source in the appendix. (For mixed $x$, $y$ the regrets are nonnegative in any case, a maximum
+dominating a weighted average; this fact is not formalized here and not needed.) The row-mixing
+case uses the bound on the entries of $C$ only, and the column-mixing case that on $R$ only.
+These are statements about this proof, not about the theorem: see Remark~\ref{rem:nash}.
+\end{remark}
+
+\begin{remark}[The existence statement is weak]\label{rem:nash}
+This remark is not formalized. Theorem~\ref{thm:kite} asserts only that an $s$-approximate
+equilibrium exists. By Nash's theorem every bimatrix game has an exact Nash equilibrium, that is,
+a profile of mixed strategies with $f_1=f_2=0$, and such a profile is an $s$-approximate
+equilibrium for every $s\ge 0$. Hence the conclusion of Theorem~\ref{thm:kite} holds for every
+pair of real matrices and every $s\ge 0$, without the hypotheses on the regret pair, on the
+entries, or on $s<\tfrac12$. Nash's theorem is not available in Mathlib as far as our search
+could tell, is not used anywhere in the Lean development, and no reference for it was retrieved
+in our literature pass; we mention it only to make clear that the locked statement
+\lean{Research.kite_mixing} does not certify the mixing construction. The content specific to the
+kite is carried by Theorem~\ref{thm:explicit} and by Lemmas~\ref{lem:row} and~\ref{lem:col}. The
+latter two are free of any choice of best response: they hold for \emph{every} mixed best
+response $\hat x$, respectively $\hat y$.
+\end{remark}
+
+\begin{remark}[In what sense the witness is explicit]\label{rem:explicit}
+$W_s(x,y)$ is given by a formula, but the formula involves a case distinction on inequalities
+between real numbers and the selection of a maximizing index among possibly several. In Lean the
+definition is accordingly \texttt{noncomputable}: the case distinction is a classical
+\texttt{if}, and the indices are selected by \texttt{Classical.choose}.
+Theorem~\ref{thm:explicit} is a statement about the profile so selected; that any other
+maximizing index would do as well follows from Lemmas~\ref{lem:row} and~\ref{lem:col} by the
+argument of Cases 2 and 3 above, but is not a separate Lean theorem.
+\end{remark}
+
+\begin{proposition}[Elementary geometry of the kite]\label{prop:geometry}\unverified
+Let $s$ be a real number and $(r_1,r_2)\in K_s$. Then $r_1+r_2\le 2s$; in particular $r_1>s$ and
+$r_2>s$ cannot both hold. If moreover $0<s<1$, then $r_1\le s/(1-s)$ and $r_2\le s/(1-s)$.
+Finally, if $0\le s\le 1$ and $0\le r_1,r_2\le s$, then $(r_1,r_2)\in K_s$.
+\end{proposition}
+\begin{proof}
+Adding the two inequalities $(1-s)r_1+sr_2\le s$ and $sr_1+(1-s)r_2\le s$ gives $r_1+r_2\le 2s$;
+if both $r_1>s$ and $r_2>s$ held, the sum would exceed $2s$. If $0<s<1$, then $sr_2\ge 0$ gives
+$(1-s)r_1\le s$, so $r_1\le s/(1-s)$, and symmetrically for $r_2$. For the last assertion, if
+$0\le s\le 1$ and $0\le r_1,r_2\le s$ then $(1-s)r_1+sr_2\le(1-s)s+s\cdot s=s$, and symmetrically.
+\end{proof}
+
+Thus for $0<s<\tfrac12$ the kite contains the square $[0,s]^2$ of regret pairs of $s$-approximate
+equilibria, and in addition allows one regret to be as large as $s/(1-s)>s$ when the other is
+small enough; its vertices are $(0,0)$, $(s/(1-s),0)$, $(s,s)$ and $(0,s/(1-s))$.
+Proposition~\ref{prop:geometry} also shows that the order in which the second and third case of
+$W_s$ are tested is immaterial on the kite.
+
+\begin{proposition}[Converse of the scalar inequality]\label{prop:converse}\unverified
+Let $0<s<r_1$ and let $r_2$ be real. Then $\dfrac{s}{r_1}r_2+\Bigl(1-\dfrac{s}{r_1}\Bigr)\le s$
+if and only if $(1-s)r_1+sr_2\le s$.
+\end{proposition}
+\begin{proof}
+The proof of Lemma~\ref{lem:scalar} is a chain of equivalences.
+\end{proof}
+
+Proposition~\ref{prop:converse} concerns the \emph{upper bound} $a\,r_2+(1-a)$, $a=s/r_1$, for
+the new column regret in the proof of Lemma~\ref{lem:row}, not the new column regret itself. It
+therefore does not show that the kite inequality is necessary for the construction to succeed.
+An example in which the inequality fails and the construction fails as well is given in
+Section~\ref{sec:discussion}, and a numerical observation in this direction is recorded in
+Remark~\ref{rem:exact-region}.
+
+\subsection{The welfare cap and its sharpness}
+
+Recall that $\mathrm{WH}(r,X,Y)$ denotes the inequality
+$r<\max\{(1-r)(1-X)+r(1-Y),\ r(1-X)+(1-r)(1-Y)\}$.
+
+\begin{lemma}[Sum form of the welfare hypothesis]\label{lem:sum}\leanref{Research.welfareHyp_sum}
+Let $r,X,Y$ be real numbers with $r\le\tfrac12$, $X\le 1$ and $Y\le 1$. If
+$\mathrm{WH}(r,X,Y)$ holds, then
+\[
+  r<(1-r)\bigl((1-X)+(1-Y)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Put $a=1-X\ge 0$ and $b=1-Y\ge 0$; also $1-2r\ge 0$. A real number is smaller than the maximum
+of two numbers if and only if it is smaller than one of them, so $r<(1-r)a+rb$ or
+$r<ra+(1-r)b$. In the first case
+\[
+  (1-r)(a+b)-\bigl((1-r)a+rb\bigr)=(1-2r)\,b\ \ge\ 0,
+\]
+so $r<(1-r)a+rb\le(1-r)(a+b)$. In the second case
+$(1-r)(a+b)-\bigl(ra+(1-r)b\bigr)=(1-2r)\,a\ge 0$, so $r<ra+(1-r)b\le(1-r)(a+b)$.
+\end{proof}
+
+\begin{lemma}[Welfare cap under weaker side conditions]\label{lem:caphalf}\leanref{Research.welfare_cap_of_le_half}
+Let $r,X,Y$ be real numbers with $r\le\tfrac12$, $X\le 1$ and $Y\le 1$. If
+$\mathrm{WH}(r,X,Y)$ holds, then $X+Y<2-\dfrac{r}{1-r}$.
+\end{lemma}
+\begin{proof}
+Since $r\le\tfrac12$ we have $1-r\ge\tfrac12>0$. By Lemma~\ref{lem:sum},
+$r<(1-r)\bigl((1-X)+(1-Y)\bigr)$; dividing by $1-r>0$ gives
+$r/(1-r)<(1-X)+(1-Y)=2-X-Y$, which is the claim.
+\end{proof}
+
+\begin{theorem}[Welfare cap; claim (b)]\label{thm:cap}\leanref{Research.welfare_cap}
+Let $r,X,Y$ be real numbers with $0<r<\tfrac12$, $0\le X\le 1$ and $0\le Y\le 1$. If
+\[
+  \max\bigl\{(1-r)(1-X)+r(1-Y),\ \ r(1-X)+(1-r)(1-Y)\bigr\}>r ,
+\]
+then
+\[
+  X+Y<2-\frac{r}{1-r}.
+\]
+\end{theorem}
+\begingroup
+\leanstatement{Research.welfare_cap}
+\endgroup
+\begin{proof}
+The displayed hypothesis is $\mathrm{WH}(r,X,Y)$, and $r<\tfrac12$ implies $r\le\tfrac12$.
+Apply Lemma~\ref{lem:caphalf}.
+\end{proof}
+
+\begin{remark}[Hypotheses not used by the proof]\label{rem:unused-cap}
+The proof of Theorem~\ref{thm:cap} does not use $r>0$, $X\ge 0$ or $Y\ge 0$, and it works for
+$r=\tfrac12$; this is the content of Lemma~\ref{lem:caphalf}, which is a Lean theorem. At
+$r=\tfrac15$ the bound reads $X+Y<\tfrac74$.
+\end{remark}
+
+\begin{lemma}\label{lem:pos}\leanref{Research.one_sub_div_pos}
+If $0<r<\tfrac12$, then $0<1-\dfrac{r}{1-r}$.
+\end{lemma}
+\begin{proof}
+We have $1-r>0$ and, as $2r<1$, also $r<1-r$. Hence $r/(1-r)<1$.
+\end{proof}
+
+\begin{lemma}[A point satisfying the welfare hypothesis]\label{lem:witness}\leanref{Research.welfareHyp_witness}
+Let $r<1$ and $\delta>0$ be real numbers. Then
+$\mathrm{WH}\bigl(r,\ 1-\dfrac{r}{1-r}-\delta,\ 1\bigr)$ holds.
+\end{lemma}
+\begin{proof}
+Let $X=1-r/(1-r)-\delta$ and $Y=1$; note $1-r>0$. Then $1-X=r/(1-r)+\delta$ and $1-Y=0$, so the
+first argument of the maximum in $\mathrm{WH}(r,X,Y)$ equals
+\[
+  (1-r)\Bigl(\frac{r}{1-r}+\delta\Bigr)+r\cdot 0=r+(1-r)\,\delta ,
+\]
+which exceeds $r$ because $(1-r)\delta>0$. The maximum is at least its first argument.
+\end{proof}
+
+\begin{lemma}[Explicit sharpness witness]\label{lem:sharpwitness}\leanref{Research.welfare_cap_sharp_witness}
+Let $0<r<\tfrac12$ and $\varepsilon>0$. Put
+\[
+  q=\frac{r}{1-r},\qquad \delta=\min\Bigl\{\frac{\varepsilon}{2},\ 1-q\Bigr\},\qquad X=1-q-\delta .
+\]
+Then
+\[
+  0\le X,\qquad X\le 1,\qquad \mathrm{WH}(r,X,1),\qquad 2-q-\varepsilon<X+1 .
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:pos}, $1-q>0$; also $\varepsilon/2>0$, so $\delta>0$ as the minimum of two
+positive numbers. Moreover $q\ge 0$ as a quotient of the nonnegative number $r$ by the positive
+number $1-r$.
+\begin{itemize}
+\item $0\le X$: since $\delta\le 1-q$, we get $X=(1-q)-\delta\ge 0$. This is the step that needs
+  $r<\tfrac12$ (through $1-q>0$).
+\item $X\le 1$: $X=1-q-\delta$ with $q\ge 0$ and $\delta>0$.
+\item $\mathrm{WH}(r,X,1)$: Lemma~\ref{lem:witness}, applicable because $r<1$ and $\delta>0$.
+\item $2-q-\varepsilon<X+1$: $X+1=2-q-\delta$ and $\delta\le\varepsilon/2<\varepsilon$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Sharpness of the welfare cap; claim (c)]\label{thm:sharp}\leanref{Research.welfare_cap_sharp}
+Let $0<r<\tfrac12$ and $\varepsilon>0$. Then there exist real numbers $X$, $Y$ with
+$0\le X\le 1$, $0\le Y\le 1$,
+\[
+  \max\bigl\{(1-r)(1-X)+r(1-Y),\ \ r(1-X)+(1-r)(1-Y)\bigr\}>r
+\]
+and
+\[
+  X+Y>2-\frac{r}{1-r}-\varepsilon .
+\]
+\end{theorem}
+\begingroup
+\leanstatement{Research.welfare_cap_sharp}
+\endgroup
+\begin{proof}
+Take $X$ as in Lemma~\ref{lem:sharpwitness} and $Y=1$. The lemma gives $0\le X\le 1$,
+$\mathrm{WH}(r,X,Y)$ and $2-r/(1-r)-\varepsilon<X+Y$; and $0\le Y\le 1$ is clear.
+\end{proof}
+
+\begin{corollary}\label{cor:sup}\unverified
+Let $0<r<\tfrac12$ and let $S_r$ be the set of sums $X+Y$ over all $X,Y\in[0,1]$ satisfying
+$\mathrm{WH}(r,X,Y)$. Then $\sup S_r=2-\dfrac{r}{1-r}$, and the supremum is not attained.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:cap} every element of $S_r$ is strictly smaller than $2-r/(1-r)$, so this
+number is an upper bound that is not attained; by Theorem~\ref{thm:sharp}, $S_r$ is nonempty and
+no smaller number is an upper bound. This deduction combines two Lean theorems but was not
+itself carried out in Lean.
+\end{proof}

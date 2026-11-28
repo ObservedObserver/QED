@@ -1,0 +1,20 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "quick",
+  "label": "R1-A verdict: L5 witness incl r near 0, near 1/2, eps large",
+  "claim": "0<=wit(r,e)<=1 and hyp(r,wit(r,e),F(1)) and 2-r/(1-r)-e < wit(r,e)+1 and wit(r,e)+1 < 2-r/(1-r)",
+  "domains": [
+    "r=RS",
+    "e=ES"
+  ],
+  "where": null,
+  "script": null,
+  "checked": 459,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.06,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

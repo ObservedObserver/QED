@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "R1-B explicit three-case witness, any s>0",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/r1b_witness.py",
+  "checked": 560917,
+  "skipped": 169694,
+  "counterexamples": [],
+  "exhausted": false,
+  "stdout": "triples: 730611; in kite: 560917; cases: {'self': 452262, 'row': 54499, 'col': 54156}",
+  "stderr": "",
+  "seconds": 72.24,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

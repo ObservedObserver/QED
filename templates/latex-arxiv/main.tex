@@ -12,10 +12,10 @@
 \setmonofont{DejaVuSansMono.ttf}[Scale=0.80,BoldFont=DejaVuSansMono-Bold.ttf]
 \usepackage{xcolor}
 \usepackage{booktabs,longtable,array}
-\usepackage{fancyvrb}
+\usepackage{fvextra}
 \usepackage{framed}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,backgrounds}
 \usepackage[colorlinks=true,linkcolor=qedblue,citecolor=qedblue,urlcolor=qedblue]{hyperref}
 
 \definecolor{qedgreen}{HTML}{1B7F4B}
@@ -44,8 +44,8 @@
 \newcommand{\unverified}{\leavevmode{\normalfont\sffamily\footnotesize\color{qedgray}[not formalized]}\ }
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
 
-\DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\small,frame=leftline,framerule=1.2pt,rulecolor=\color{qedgreen},framesep=8pt,xleftmargin=6pt}
-\DefineVerbatimEnvironment{rawoutput}{Verbatim}{fontsize=\small,frame=single,framerule=0.4pt,rulecolor=\color{qedgray},framesep=6pt}
+\DefineVerbatimEnvironment{leancode}{Verbatim}{breaklines=true,breakanywhere=true,breaksymbolleft=\tiny\ensuremath{\hookrightarrow},fontsize=\small,frame=leftline,framerule=1.2pt,rulecolor=\color{qedgreen},framesep=8pt,xleftmargin=6pt}
+\DefineVerbatimEnvironment{rawoutput}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,frame=single,framerule=0.4pt,rulecolor=\color{qedgray},framesep=6pt}
 \colorlet{shadecolor}{qedbg}
 
 \title{%%TITLE%%}

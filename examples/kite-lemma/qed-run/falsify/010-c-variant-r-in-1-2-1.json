@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(c) variant r in [1/2,1)",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/c_var_r_half_to_one.py",
+  "checked": 10,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.9,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

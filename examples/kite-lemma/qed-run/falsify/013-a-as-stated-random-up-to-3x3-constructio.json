@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(a) as stated, random up to 3x3, constructions",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/a_asstated_random.py",
+  "checked": 1826410,
+  "skipped": 1053590,
+  "counterexamples": [],
+  "exhausted": false,
+  "stdout": "(game, profile, s) triples examined: 2880000; with regret pair in the tested region: 1826410\n  self: 1520341\n  col-mix: 153873\n  row-mix: 152196",
+  "stderr": "",
+  "seconds": 44.04,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

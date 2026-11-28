@@ -1,0 +1,386 @@
+{
+  "tool": "qed audit",
+  "project": "lean",
+  "targets": [
+    {
+      "name": "Research.partition_bound",
+      "exists": true,
+      "raw_print_axioms": "'Research.partition_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [Fintype X] [inst : Fintype Y] {k : ℕ} (M : Matrix X Y ℝ),\n  (∀ (x : X) (y : Y), M x y = 0 ∨ M x y = 1) →\n    ∀ (A : Fin k → Set X) (B : Fin k → Set Y),\n      {p | M p.1 p.2 = 1} = ⋃ i, A i ×ˢ B i → (Pairwise fun i j => Disjoint (A i ×ˢ B i) (A j ×ˢ B j)) → M.rank ≤ k",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:7e6bc356e216df33868642af86098b1e59a4a510b90fe043b1f169869b8d93b7",
+      "depends_on_definitions": []
+    },
+    {
+      "name": "Research.cover_bound_fails",
+      "exists": true,
+      "raw_print_axioms": "'Research.cover_bound_fails' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∃ M A B,\n  (∀ (x y : Fin 3), M x y = 0 ∨ M x y = 1) ∧\n    (∀ (i : Fin 2), ∀ x ∈ A i, ∀ y ∈ B i, M x y = 1) ∧ {p | M p.1 p.2 = 1} = ⋃ i, A i ×ˢ B i ∧ ¬M.rank ≤ 2",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:4d95ee78660e5ef7c8badc788425168f4c4aee0827695aafaf0a0e7d1d73245e",
+      "depends_on_definitions": []
+    },
+    {
+      "name": "Research.card_distinct_rows_le",
+      "exists": true,
+      "raw_print_axioms": "'Research.card_distinct_rows_le' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [inst : Fintype Y] (M : Matrix X Y ℝ),\n  (∀ (x : X) (y : Y), M x y = 0 ∨ M x y = 1) → (Set.range M.row).ncard ≤ 2 ^ M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:0649a65f68f581757c698d62c5d3d912078bfa433ba9ffeeb2caa2bcdc6f3050",
+      "depends_on_definitions": []
+    },
+    {
+      "name": "Research.rank_splitting",
+      "exists": true,
+      "raw_print_axioms": "'Research.rank_splitting' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [inst : Fintype X] [inst_1 : Fintype Y] [inst_2 : DecidableEq X]\n  [inst_3 : DecidableEq Y] (M : Matrix X Y ℝ),\n  (∀ (x : X) (y : Y), M x y = 0 ∨ M x y = 1) →\n    ∀ (A : Finset X) (B : Finset Y),\n      A.Nonempty →\n        B.Nonempty →\n          ∀ (c : ℝ),\n            c = 0 ∨ c = 1 →\n              (∀ x ∈ A, ∀ y ∈ B, M x y = c) →\n                (Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank ≤ M.rank + 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:555b1ebf3c45340c2fb9b033a3983ef9f205ef3c0602dfdb541d11f215196f1b",
+      "depends_on_definitions": [
+        "Research.restrict"
+      ]
+    },
+    {
+      "name": "Research.plus_one_needed",
+      "exists": true,
+      "raw_print_axioms": "'Research.plus_one_needed' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∃ M A B,\n  (∀ (x y : Fin 2), M x y = 0 ∨ M x y = 1) ∧\n    A.Nonempty ∧\n      B.Nonempty ∧\n        (∀ x ∈ A, ∀ y ∈ B, M x y = 1) ∧\n          (Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank = M.rank + 1 ∧\n            ¬(Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank ≤ M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:934fcf14da31b99c2066ed5742d03053690eb1f6f69d3e07ec19075c6728531c",
+      "depends_on_definitions": [
+        "Research.restrict"
+      ]
+    },
+    {
+      "name": "Research.rank_splitting_zero",
+      "exists": true,
+      "raw_print_axioms": "'Research.rank_splitting_zero' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [inst : Fintype X] [inst_1 : Fintype Y] [inst_2 : DecidableEq X]\n  [inst_3 : DecidableEq Y] (M : Matrix X Y ℝ) (A : Finset X) (B : Finset Y),\n  (∀ x ∈ A, ∀ y ∈ B, M x y = 0) → (Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank ≤ M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:9ab5e05d50d119c845431d28d7f52f7fbf28d8b50358840726ca85b6b54b4815",
+      "depends_on_definitions": [
+        "Research.restrict"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "pass",
+      "summary": "1 file(s) scanned, no forbidden constructs",
+      "findings": []
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 1 module(s) succeeded in 8.1s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "pass",
+      "summary": "no audited declaration depends on sorryAx",
+      "declarations": []
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems (lock check disabled: --no-lock)"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 1 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "3c88a145d71602e63f1530e5b01b634b44762c6ab54801642f7176faf306f9ac"
+  },
+  "build_seconds": 8.1,
+  "dependencies": {
+    "Research.Ab.eq_1": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "Research.Ab = ![{0, 1}, {1, 2}]",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.Ab"
+      ]
+    },
+    "Research.card_distinct_rows_le": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [inst : Fintype Y] (M : Matrix X Y ℝ),\n  (∀ (x : X) (y : Y), M x y = 0 ∨ M x y = 1) → (Set.range M.row).ncard ≤ 2 ^ M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.rank_splitting_of_const": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [inst : Fintype X] [inst_1 : Fintype Y] [inst_2 : DecidableEq X]\n  [inst_3 : DecidableEq Y] (M : Matrix X Y ℝ) (A : Finset X) (B : Finset Y) (c : ℝ),\n  (∀ x ∈ A, ∀ y ∈ B, M x y = c) → (Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank ≤ M.rank + 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.rank_add_le'",
+        "Research.rank_add_rank_le_of_zero_block",
+        "Research.restrict"
+      ]
+    },
+    "Research.Mb.eq_1": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "Research.Mb = !![1, 1, 0; 1, 1, 1; 0, 1, 1]",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Mb"
+      ]
+    },
+    "Research.restrict": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{X : Type u_1} → {Y : Type u_2} → Matrix X Y ℝ → (A : Finset X) → (B : Finset Y) → Matrix ↥A ↥B ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.rank_splitting_zero_sharp": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∃ M A B,\n  (∀ (x y : Fin 2), M x y = 0 ∨ M x y = 1) ∧\n    A.Nonempty ∧\n      B.Nonempty ∧\n        (∀ x ∈ A, ∀ y ∈ B, M x y = 0) ∧ (Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank = M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.rank_pos_of_entry_ne_zero",
+        "Research.rank_splitting_zero",
+        "Research.restrict"
+      ]
+    },
+    "Research.rank_add_rank_le_of_zero_block": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [Fintype X] [inst : Fintype Y] {m : Type u_3} {n : Type u_4} {m' : Type u_5}\n  {n' : Type u_6} [Finite m] [inst_2 : Fintype n] [Finite m'] [inst_4 : Fintype n'] (M : Matrix X Y ℝ) (f : m → X)\n  (g : n → Y) (f' : m' → X) (g' : n' → Y),\n  (∀ (i : m) (j : n'), M (f i) (g' j) = 0) → (M.submatrix f g).rank + (M.submatrix f' g').rank ≤ M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.Ab": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "Fin 2 → Set (Fin 3)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.rank_le_of_partition": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [Fintype X] [inst : Fintype Y] {ι : Type u_3} [inst_1 : Fintype ι] (M : Matrix X Y ℝ),\n  (∀ (x : X) (y : Y), M x y = 0 ∨ M x y = 1) →\n    ∀ (A : ι → Set X) (B : ι → Set Y),\n      (∀ (x : X) (y : Y), M x y = 1 ↔ ∃ i, x ∈ A i ∧ y ∈ B i) →\n        (∀ (i j : ι) (x : X) (y : Y), x ∈ A i → y ∈ B i → x ∈ A j → y ∈ B j → i = j) → M.rank ≤ Fintype.card ι",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.plus_one_needed": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∃ M A B,\n  (∀ (x y : Fin 2), M x y = 0 ∨ M x y = 1) ∧\n    A.Nonempty ∧\n      B.Nonempty ∧\n        (∀ x ∈ A, ∀ y ∈ B, M x y = 1) ∧\n          (Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank = M.rank + 1 ∧\n            ¬(Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank ≤ M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.rank_pos_of_entry_ne_zero",
+        "Research.rank_splitting_of_const",
+        "Research.restrict"
+      ]
+    },
+    "Research.rank_splitting": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [inst : Fintype X] [inst_1 : Fintype Y] [inst_2 : DecidableEq X]\n  [inst_3 : DecidableEq Y] (M : Matrix X Y ℝ),\n  (∀ (x : X) (y : Y), M x y = 0 ∨ M x y = 1) →\n    ∀ (A : Finset X) (B : Finset Y),\n      A.Nonempty →\n        B.Nonempty →\n          ∀ (c : ℝ),\n            c = 0 ∨ c = 1 →\n              (∀ x ∈ A, ∀ y ∈ B, M x y = c) →\n                (Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank ≤ M.rank + 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.rank_splitting_of_const",
+        "Research.restrict"
+      ]
+    },
+    "Research.rank_add_le'": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [Fintype X] [inst : Fintype Y] (M N : Matrix X Y ℝ), (M + N).rank ≤ M.rank + N.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.rank_pos_of_entry_ne_zero": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {m : Type u_3} {n : Type u_4} [Fintype m] [inst : Fintype n] (M : Matrix m n ℝ) {x : m} {y : n},\n  M x y ≠ 0 → 0 < M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.Mb_rank": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "Research.Mb.rank = 3",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Mb"
+      ]
+    },
+    "Research.Mb": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "Matrix (Fin 3) (Fin 3) ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.cover_bound_fails": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∃ M A B,\n  (∀ (x y : Fin 3), M x y = 0 ∨ M x y = 1) ∧\n    (∀ (i : Fin 2), ∀ x ∈ A i, ∀ y ∈ B i, M x y = 1) ∧ {p | M p.1 p.2 = 1} = ⋃ i, A i ×ˢ B i ∧ ¬M.rank ≤ 2",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Ab",
+        "Research.Mb",
+        "Research.Mb_rank"
+      ]
+    },
+    "Research.partition_bound": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [Fintype X] [inst : Fintype Y] {k : ℕ} (M : Matrix X Y ℝ),\n  (∀ (x : X) (y : Y), M x y = 0 ∨ M x y = 1) →\n    ∀ (A : Fin k → Set X) (B : Fin k → Set Y),\n      {p | M p.1 p.2 = 1} = ⋃ i, A i ×ˢ B i → (Pairwise fun i j => Disjoint (A i ×ˢ B i) (A j ×ˢ B j)) → M.rank ≤ k",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.rank_le_of_partition"
+      ]
+    },
+    "Research.rank_splitting_zero": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {X : Type u_1} {Y : Type u_2} [inst : Fintype X] [inst_1 : Fintype Y] [inst_2 : DecidableEq X]\n  [inst_3 : DecidableEq Y] (M : Matrix X Y ℝ) (A : Finset X) (B : Finset Y),\n  (∀ x ∈ A, ∀ y ∈ B, M x y = 0) → (Research.restrict M A Bᶜ).rank + (Research.restrict M Aᶜ B).rank ≤ M.rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.rank_add_rank_le_of_zero_block",
+        "Research.restrict"
+      ]
+    }
+  },
+  "ok": true,
+  "verdict": "ACCEPTED",
+  "seconds": 26.9,
+  "timestamp": "2026-11-28T04:03:32-0800"
+}

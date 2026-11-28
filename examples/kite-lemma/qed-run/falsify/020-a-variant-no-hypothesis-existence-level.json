@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(a) variant no hypothesis, existence level",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/a_var_nohypothesis_existence.py",
+  "checked": 360000,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": false,
+  "stdout": "(game, profile, s) triples examined: 360000; with regret pair in the tested region: 360000\n  exact-NE (support enumeration): 360000",
+  "stderr": "",
+  "seconds": 4.32,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

@@ -1,0 +1,1164 @@
+{
+  "tool": "qed audit",
+  "project": "lean",
+  "targets": [
+    {
+      "name": "Research.kite_scalar",
+      "exists": true,
+      "raw_print_axioms": "'Research.kite_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {s r1 r2 : ℝ}, 0 < s → s < r1 → (1 - s) * r1 + s * r2 ≤ s → s / r1 * r2 + (1 - s / r1) ≤ s",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:fce4adbb83a27551fbb6aff4104e130fe6e3f9cbc609f96d5ef517c27d873f01",
+      "depends_on_definitions": []
+    },
+    {
+      "name": "Research.kite_row_mix",
+      "exists": true,
+      "raw_print_axioms": "'Research.kite_row_mix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix C →\n    ∀ {s : ℝ},\n      0 < s →\n        ∀ {x : ι → ℝ} {y : κ → ℝ},\n          Research.IsMixed x →\n            Research.IsMixed y →\n              ∀ {xh : ι → ℝ},\n                Research.IsMixed xh →\n                  (∀ (i : ι), Research.mulVecAt R y i ≤ Research.bilin xh R y) →\n                    s < Research.f1 R x y →\n                      (1 - s) * Research.f1 R x y + s * Research.f2 C x y ≤ s →\n                        Research.IsApproxNash R C s (Research.mixv (s / Research.f1 R x y) x xh) y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:f8a4a4150a0db99697625a130fd3f9b6fb99ca559d9f4adef61897b663939d53",
+      "depends_on_definitions": [
+        "Research.IsApproxNash",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bilin",
+        "Research.f1",
+        "Research.f2",
+        "Research.mixv",
+        "Research.mulVecAt",
+        "Research.vecMulAt"
+      ]
+    },
+    {
+      "name": "Research.kite_col_mix",
+      "exists": true,
+      "raw_print_axioms": "'Research.kite_col_mix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix R →\n    ∀ {s : ℝ},\n      0 < s →\n        ∀ {x : ι → ℝ} {y : κ → ℝ},\n          Research.IsMixed x →\n            Research.IsMixed y →\n              ∀ {yh : κ → ℝ},\n                Research.IsMixed yh →\n                  (∀ (j : κ), Research.vecMulAt x C j ≤ Research.bilin x C yh) →\n                    s < Research.f2 C x y →\n                      s * Research.f1 R x y + (1 - s) * Research.f2 C x y ≤ s →\n                        Research.IsApproxNash R C s x (Research.mixv (s / Research.f2 C x y) y yh)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:372cea82bdbddd5ea8fda2ea7ab3575cd04bcdbac5fd5be1a5feea8691483799",
+      "depends_on_definitions": [
+        "Research.IsApproxNash",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bilin",
+        "Research.f1",
+        "Research.f2",
+        "Research.mixv",
+        "Research.mulVecAt",
+        "Research.vecMulAt"
+      ]
+    },
+    {
+      "name": "Research.kite_mixing_explicit",
+      "exists": true,
+      "raw_print_axioms": "'Research.kite_mixing_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix R →\n    Research.IsPayoffMatrix C →\n      ∀ (s : ℝ),\n        0 < s →\n          ∀ (x : ι → ℝ) (y : κ → ℝ),\n            Research.IsMixed x →\n              Research.IsMixed y →\n                Research.InKite s (Research.f1 R x y) (Research.f2 C x y) →\n                  Research.IsApproxNash R C s (Research.kiteWitness R C s x y).1 (Research.kiteWitness R C s x y).2",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:d3f137bc5a806f977b1d9b53b4f0958f5c9c39706589decd56c2d61bd9556b8a",
+      "depends_on_definitions": [
+        "Research.InKite",
+        "Research.IsApproxNash",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bestCol",
+        "Research.bestRow",
+        "Research.bilin",
+        "Research.exists_bestCol",
+        "Research.exists_bestRow",
+        "Research.f1",
+        "Research.f2",
+        "Research.kiteWitness",
+        "Research.mixv",
+        "Research.mulVecAt",
+        "Research.pureStrat",
+        "Research.vecMulAt"
+      ]
+    },
+    {
+      "name": "Research.kite_mixing",
+      "exists": true,
+      "raw_print_axioms": "'Research.kite_mixing' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix R →\n    Research.IsPayoffMatrix C →\n      ∀ (s : ℝ),\n        0 < s →\n          s < 1 / 2 →\n            ∀ (x : ι → ℝ) (y : κ → ℝ),\n              Research.IsMixed x →\n                Research.IsMixed y →\n                  Research.InKite s (Research.f1 R x y) (Research.f2 C x y) → ∃ x' y', Research.IsApproxNash R C s x' y'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:a56cb50095682ffc41138d5c3c292d3cc49a6a31b02bdc1628d74b9e483cf98a",
+      "depends_on_definitions": [
+        "Research.InKite",
+        "Research.IsApproxNash",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bilin",
+        "Research.f1",
+        "Research.f2",
+        "Research.mulVecAt",
+        "Research.vecMulAt"
+      ],
+      "locked_fingerprint": "sha256:a56cb50095682ffc41138d5c3c292d3cc49a6a31b02bdc1628d74b9e483cf98a",
+      "locked_statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix R →\n    Research.IsPayoffMatrix C →\n      ∀ (s : ℝ),\n        0 < s →\n          s < 1 / 2 →\n            ∀ (x : ι → ℝ) (y : κ → ℝ),\n              Research.IsMixed x →\n                Research.IsMixed y →\n                  Research.InKite s (Research.f1 R x y) (Research.f2 C x y) → ∃ x' y', Research.IsApproxNash R C s x' y'"
+    },
+    {
+      "name": "Research.welfareHyp_sum",
+      "exists": true,
+      "raw_print_axioms": "'Research.welfareHyp_sum' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r X Y : ℝ), r ≤ 1 / 2 → X ≤ 1 → Y ≤ 1 → Research.WelfareHyp r X Y → r < (1 - r) * (1 - X + (1 - Y))",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:d4749e24bb0b303422bddf5c3158c1375569840d79b35382ead78ec38d13d8da",
+      "depends_on_definitions": [
+        "Research.WelfareHyp"
+      ]
+    },
+    {
+      "name": "Research.welfare_cap_of_le_half",
+      "exists": true,
+      "raw_print_axioms": "'Research.welfare_cap_of_le_half' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r X Y : ℝ), r ≤ 1 / 2 → X ≤ 1 → Y ≤ 1 → Research.WelfareHyp r X Y → X + Y < 2 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:19cfa80a36910de09396225d2f5835ad7a084f056734b88b2df60494842f653b",
+      "depends_on_definitions": [
+        "Research.WelfareHyp"
+      ]
+    },
+    {
+      "name": "Research.welfare_cap",
+      "exists": true,
+      "raw_print_axioms": "'Research.welfare_cap' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ (r X Y : ℝ), 0 < r → r < 1 / 2 → 0 ≤ X → X ≤ 1 → 0 ≤ Y → Y ≤ 1 → Research.WelfareHyp r X Y → X + Y < 2 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:a1966c8be5decb4e474feb736bb200a8ca03780a72dd0b70e4a50a82ea3b3808",
+      "depends_on_definitions": [
+        "Research.WelfareHyp"
+      ],
+      "locked_fingerprint": "sha256:a1966c8be5decb4e474feb736bb200a8ca03780a72dd0b70e4a50a82ea3b3808",
+      "locked_statement": "∀ (r X Y : ℝ), 0 < r → r < 1 / 2 → 0 ≤ X → X ≤ 1 → 0 ≤ Y → Y ≤ 1 → Research.WelfareHyp r X Y → X + Y < 2 - r / (1 - r)"
+    },
+    {
+      "name": "Research.one_sub_div_pos",
+      "exists": true,
+      "raw_print_axioms": "'Research.one_sub_div_pos' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r : ℝ), 0 < r → r < 1 / 2 → 0 < 1 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:449afff8bc6ae849330315d83da91a819e5d8c6dcdbb0b9e0176e881accacf1c",
+      "depends_on_definitions": []
+    },
+    {
+      "name": "Research.welfareHyp_witness",
+      "exists": true,
+      "raw_print_axioms": "'Research.welfareHyp_witness' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r δ : ℝ), r < 1 → 0 < δ → Research.WelfareHyp r (1 - r / (1 - r) - δ) 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:0e900b9f2ee0ad1904dd01796234d44cd537c612d1a4af977fd83c5abd84469e",
+      "depends_on_definitions": [
+        "Research.WelfareHyp"
+      ]
+    },
+    {
+      "name": "Research.welfare_cap_sharp_witness",
+      "exists": true,
+      "raw_print_axioms": "'Research.welfare_cap_sharp_witness' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r : ℝ),\n  0 < r →\n    r < 1 / 2 →\n      ∀ (ε : ℝ),\n        0 < ε →\n          0 ≤ 1 - r / (1 - r) - min (ε / 2) (1 - r / (1 - r)) ∧\n            1 - r / (1 - r) - min (ε / 2) (1 - r / (1 - r)) ≤ 1 ∧\n              Research.WelfareHyp r (1 - r / (1 - r) - min (ε / 2) (1 - r / (1 - r))) 1 ∧\n                2 - r / (1 - r) - ε < 1 - r / (1 - r) - min (ε / 2) (1 - r / (1 - r)) + 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:0ff60fb63cd10c8c25e98fff09ae37b818d8ddb9969e32c12771e136ff7f5b4d",
+      "depends_on_definitions": [
+        "Research.WelfareHyp"
+      ]
+    },
+    {
+      "name": "Research.welfare_cap_sharp",
+      "exists": true,
+      "raw_print_axioms": "'Research.welfare_cap_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ (r : ℝ),\n  0 < r →\n    r < 1 / 2 →\n      ∀ (ε : ℝ), 0 < ε → ∃ X Y, 0 ≤ X ∧ X ≤ 1 ∧ 0 ≤ Y ∧ Y ≤ 1 ∧ Research.WelfareHyp r X Y ∧ 2 - r / (1 - r) - ε < X + Y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:278587c51f052759e5719b013abaf1c07d916cbd669ee14e79e48bf54a3c2837",
+      "depends_on_definitions": [
+        "Research.WelfareHyp"
+      ],
+      "locked_fingerprint": "sha256:278587c51f052759e5719b013abaf1c07d916cbd669ee14e79e48bf54a3c2837",
+      "locked_statement": "∀ (r : ℝ),\n  0 < r →\n    r < 1 / 2 →\n      ∀ (ε : ℝ), 0 < ε → ∃ X Y, 0 ≤ X ∧ X ≤ 1 ∧ 0 ≤ Y ∧ Y ≤ 1 ∧ Research.WelfareHyp r X Y ∧ 2 - r / (1 - r) - ε < X + Y"
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "pass",
+      "summary": "5 file(s) scanned, no forbidden constructs",
+      "findings": []
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 5 module(s) succeeded in 18.0s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "pass",
+      "summary": "no audited declaration depends on sorryAx",
+      "declarations": []
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems (locked ones match their locks)"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 4 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "file": "Research/Main.lean",
+      "line": 22,
+      "col": 27,
+      "severity": "warning",
+      "message": "Variable name `hs` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hs\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research/Main.lean",
+      "line": 30,
+      "col": 33,
+      "severity": "warning",
+      "message": "Variable name `hr0` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hr0\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research/Main.lean",
+      "line": 31,
+      "col": 5,
+      "severity": "warning",
+      "message": "Variable name `hX0` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hX0\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research/Main.lean",
+      "line": 31,
+      "col": 33,
+      "severity": "warning",
+      "message": "Variable name `hY0` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _hY0\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    }
+  ],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "87941457ddf23d76c56a94146e9bc532949fc80d087e3c3d3c7e21c6aa523778",
+    "Research.Defs": "4024b6016a772fbb9a629066f826845a3a45607a4e9b5d2a892b51d5cbf18ea7",
+    "Research.Kite": "245caabdedebde1176878b34ab905a84cc63cbea01433d79b2717e3c20e29964",
+    "Research.Main": "c1ce4c93080636a51a355f0f15094d3cb3861ca32b7aab235b7d0e2f890dad97",
+    "Research.WelfareCap": "01825377d59e6c83fe06cc883ba20be73fb1233712b3b355582f6729dc4738b0"
+  },
+  "build_seconds": 18.0,
+  "dependencies": {
+    "Research.IsMixed": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{α : Type u_3} → [Fintype α] → (α → ℝ) → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.f2": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Fintype κ] → [Nonempty κ] → (ι → κ → ℝ) → (ι → ℝ) → (κ → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.IsApproxNash": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{ι : Type u_1} →\n  {κ : Type u_2} →\n    [Fintype ι] → [Nonempty ι] → [Fintype κ] → [Nonempty κ] → (ι → κ → ℝ) → (ι → κ → ℝ) → ℝ → (ι → ℝ) → (κ → ℝ) → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsMixed",
+        "Research.f1",
+        "Research.f2"
+      ]
+    },
+    "Research.IsPayoffMatrix": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → (ι → κ → ℝ) → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.bilin": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Fintype κ] → (ι → ℝ) → (ι → κ → ℝ) → (κ → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.mulVecAt": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype κ] → (ι → κ → ℝ) → (κ → ℝ) → ι → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.vecMulAt": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → (ι → ℝ) → (ι → κ → ℝ) → κ → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.f1": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Nonempty ι] → [Fintype κ] → (ι → κ → ℝ) → (ι → ℝ) → (κ → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.InKite": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "ℝ → ℝ → ℝ → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.WelfareHyp": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "ℝ → ℝ → ℝ → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.welfare_cap_sharp_witness": {
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r : ℝ),\n  0 < r →\n    r < 1 / 2 →\n      ∀ (ε : ℝ),\n        0 < ε →\n          0 ≤ 1 - r / (1 - r) - min (ε / 2) (1 - r / (1 - r)) ∧\n            1 - r / (1 - r) - min (ε / 2) (1 - r / (1 - r)) ≤ 1 ∧\n              Research.WelfareHyp r (1 - r / (1 - r) - min (ε / 2) (1 - r / (1 - r))) 1 ∧\n                2 - r / (1 - r) - ε < 1 - r / (1 - r) - min (ε / 2) (1 - r / (1 - r)) + 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.WelfareHyp",
+        "Research.one_sub_div_pos",
+        "Research.welfareHyp_witness"
+      ]
+    },
+    "Research.welfareHyp_witness": {
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r δ : ℝ), r < 1 → 0 < δ → Research.WelfareHyp r (1 - r / (1 - r) - δ) 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.WelfareHyp"
+      ]
+    },
+    "Research.welfareHyp_sum": {
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r X Y : ℝ), r ≤ 1 / 2 → X ≤ 1 → Y ≤ 1 → Research.WelfareHyp r X Y → r < (1 - r) * (1 - X + (1 - Y))",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.WelfareHyp"
+      ]
+    },
+    "Research.one_sub_div_pos": {
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r : ℝ), 0 < r → r < 1 / 2 → 0 < 1 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.welfare_cap_of_le_half": {
+      "kind": "theorem",
+      "module": "Research.WelfareCap",
+      "statement": "∀ (r X Y : ℝ), r ≤ 1 / 2 → X ≤ 1 → Y ≤ 1 → Research.WelfareHyp r X Y → X + Y < 2 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.WelfareHyp",
+        "Research.welfareHyp_sum"
+      ]
+    },
+    "Research.bilin_eq_sum_mulVecAt": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (x : ι → ℝ) (A : ι → κ → ℝ) (y : κ → ℝ),\n  Research.bilin x A y = ∑ i, x i * Research.mulVecAt A y i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.f2.congr_simp": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty κ] (C C_1 : ι → κ → ℝ),\n  C = C_1 → ∀ (x x_1 : ι → ℝ), x = x_1 → ∀ (y y_1 : κ → ℝ), y = y_1 → Research.f2 C x y = Research.f2 C_1 x_1 y_1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.f2"
+      ]
+    },
+    "Research.vecMulAt_le_one": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] {A : ι → κ → ℝ},\n  Research.IsPayoffMatrix A → ∀ {x : ι → ℝ}, Research.IsMixed x → ∀ (j : κ), Research.vecMulAt x A j ≤ 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.mulVecAt_le_one": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype κ] {A : ι → κ → ℝ},\n  Research.IsPayoffMatrix A → ∀ {y : κ → ℝ}, Research.IsMixed y → ∀ (i : ι), Research.mulVecAt A y i ≤ 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.exists_bestCol": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [Fintype κ] [Nonempty κ] (C : ι → κ → ℝ) (x : ι → ℝ),\n  ∃ j, ∀ (j' : κ), Research.vecMulAt x C j' ≤ Research.vecMulAt x C j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.vecMulAt_mixv": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] (a : ℝ) (p q : ι → ℝ) (A : ι → κ → ℝ) (j : κ),\n  Research.vecMulAt (Research.mixv a p q) A j = a * Research.vecMulAt p A j + (1 - a) * Research.vecMulAt q A j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.mixv",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.bilin_eq_sum_vecMulAt": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (x : ι → ℝ) (A : ι → κ → ℝ) (y : κ → ℝ),\n  Research.bilin x A y = ∑ j, Research.vecMulAt x A j * y j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.bilin_pureStrat_right": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (x : ι → ℝ) (A : ι → κ → ℝ) (j : κ),\n  Research.bilin x A (Research.pureStrat j) = Research.vecMulAt x A j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.bilin_eq_sum_vecMulAt",
+        "Research.pureStrat",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.exists_bestRow": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [Fintype ι] [Nonempty ι] [inst : Fintype κ] (R : ι → κ → ℝ) (y : κ → ℝ),\n  ∃ i, ∀ (i' : ι), Research.mulVecAt R y i' ≤ Research.mulVecAt R y i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.pureStrat": {
+      "kind": "def",
+      "module": "Research.Kite",
+      "statement": "{α : Type u_3} → α → α → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.mixv": {
+      "kind": "def",
+      "module": "Research.Kite",
+      "statement": "{α : Type u_3} → ℝ → (α → ℝ) → (α → ℝ) → α → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.bilin.eq_1": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (x : ι → ℝ) (A : ι → κ → ℝ) (y : κ → ℝ),\n  Research.bilin x A y = ∑ i, ∑ j, x i * A i j * y j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin"
+      ]
+    },
+    "Research.IsApproxNash.congr_simp": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R R_1 : ι → κ → ℝ),\n  R = R_1 →\n    ∀ (C C_1 : ι → κ → ℝ),\n      C = C_1 →\n        ∀ (s s_1 : ℝ),\n          s = s_1 →\n            ∀ (x x_1 : ι → ℝ),\n              x = x_1 →\n                ∀ (y y_1 : κ → ℝ), y = y_1 → Research.IsApproxNash R C s x y = Research.IsApproxNash R_1 C_1 s_1 x_1 y_1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsApproxNash"
+      ]
+    },
+    "Research.kiteWitness": {
+      "kind": "def",
+      "module": "Research.Kite",
+      "statement": "{ι : Type u_1} →\n  {κ : Type u_2} →\n    [Fintype ι] →\n      [Nonempty ι] → [Fintype κ] → [Nonempty κ] → (ι → κ → ℝ) → (ι → κ → ℝ) → ℝ → (ι → ℝ) → (κ → ℝ) → (ι → ℝ) × (κ → ℝ)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bestCol",
+        "Research.bestRow",
+        "Research.f1",
+        "Research.f2",
+        "Research.mixv",
+        "Research.pureStrat"
+      ]
+    },
+    "Research.bilin_pureStrat_left": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (i : ι) (A : ι → κ → ℝ) (y : κ → ℝ),\n  Research.bilin (Research.pureStrat i) A y = Research.mulVecAt A y i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.bilin_eq_sum_mulVecAt",
+        "Research.mulVecAt",
+        "Research.pureStrat"
+      ]
+    },
+    "Research.bestCol": {
+      "kind": "def",
+      "module": "Research.Kite",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Fintype κ] → [Nonempty κ] → (ι → κ → ℝ) → (ι → ℝ) → κ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.exists_bestCol",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.pureStrat.eq_1": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {α : Type u_3} (i a : α), Research.pureStrat i a = if a = i then 1 else 0",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.pureStrat"
+      ]
+    },
+    "Research.f2.eq_1": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty κ] (C : ι → κ → ℝ)\n  (x : ι → ℝ) (y : κ → ℝ),\n  Research.f2 C x y = (Finset.univ.sup' ⋯ fun j => Research.vecMulAt x C j) - Research.bilin x C y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.f2",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.bestRow.congr_simp": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] (R R_1 : ι → κ → ℝ),\n  R = R_1 → ∀ (y y_1 : κ → ℝ), y = y_1 → Research.bestRow R y = Research.bestRow R_1 y_1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bestRow"
+      ]
+    },
+    "Research.isMixed_pureStrat": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {α : Type u_3} [inst : Fintype α] (i : α), Research.IsMixed (Research.pureStrat i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsMixed",
+        "Research.pureStrat"
+      ]
+    },
+    "Research.kite_scalar": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {s r1 r2 : ℝ}, 0 < s → s < r1 → (1 - s) * r1 + s * r2 ≤ s → s / r1 * r2 + (1 - s / r1) ≤ s",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.bilin_mixv_right": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (a : ℝ) (x : ι → ℝ) (A : ι → κ → ℝ)\n  (p q : κ → ℝ), Research.bilin x A (Research.mixv a p q) = a * Research.bilin x A p + (1 - a) * Research.bilin x A q",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.mixv"
+      ]
+    },
+    "Research.vecMulAt.eq_1": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] (x : ι → ℝ) (A : ι → κ → ℝ) (j : κ),\n  Research.vecMulAt x A j = ∑ i, x i * A i j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.kite_row_mix": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix C →\n    ∀ {s : ℝ},\n      0 < s →\n        ∀ {x : ι → ℝ} {y : κ → ℝ},\n          Research.IsMixed x →\n            Research.IsMixed y →\n              ∀ {xh : ι → ℝ},\n                Research.IsMixed xh →\n                  (∀ (i : ι), Research.mulVecAt R y i ≤ Research.bilin xh R y) →\n                    s < Research.f1 R x y →\n                      (1 - s) * Research.f1 R x y + s * Research.f2 C x y ≤ s →\n                        Research.IsApproxNash R C s (Research.mixv (s / Research.f1 R x y) x xh) y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsApproxNash",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bilin",
+        "Research.bilin_mixv_left",
+        "Research.bilin_nonneg",
+        "Research.f1",
+        "Research.f2",
+        "Research.isMixed_mixv",
+        "Research.kite_scalar",
+        "Research.mixv",
+        "Research.mulVecAt",
+        "Research.vecMulAt",
+        "Research.vecMulAt_le_one",
+        "Research.vecMulAt_mixv"
+      ]
+    },
+    "Research.bestCol_spec": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty κ] (C : ι → κ → ℝ)\n  (x : ι → ℝ) (j : κ), Research.vecMulAt x C j ≤ Research.vecMulAt x C (Research.bestCol C x)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bestCol",
+        "Research.exists_bestCol",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.mulVecAt.eq_1": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype κ] (A : ι → κ → ℝ) (y : κ → ℝ) (i : ι),\n  Research.mulVecAt A y i = ∑ j, A i j * y j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.bestCol.congr_simp": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty κ] (C C_1 : ι → κ → ℝ),\n  C = C_1 → ∀ (x x_1 : ι → ℝ), x = x_1 → Research.bestCol C x = Research.bestCol C_1 x_1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bestCol"
+      ]
+    },
+    "Research.isMixed_mixv": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {α : Type u_3} [inst : Fintype α] {a : ℝ},\n  0 ≤ a → a ≤ 1 → ∀ {p q : α → ℝ}, Research.IsMixed p → Research.IsMixed q → Research.IsMixed (Research.mixv a p q)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsMixed",
+        "Research.mixv"
+      ]
+    },
+    "Research.kite_col_mix": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix R →\n    ∀ {s : ℝ},\n      0 < s →\n        ∀ {x : ι → ℝ} {y : κ → ℝ},\n          Research.IsMixed x →\n            Research.IsMixed y →\n              ∀ {yh : κ → ℝ},\n                Research.IsMixed yh →\n                  (∀ (j : κ), Research.vecMulAt x C j ≤ Research.bilin x C yh) →\n                    s < Research.f2 C x y →\n                      s * Research.f1 R x y + (1 - s) * Research.f2 C x y ≤ s →\n                        Research.IsApproxNash R C s x (Research.mixv (s / Research.f2 C x y) y yh)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsApproxNash",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bilin",
+        "Research.bilin_mixv_right",
+        "Research.bilin_nonneg",
+        "Research.f1",
+        "Research.f2",
+        "Research.isMixed_mixv",
+        "Research.kite_scalar",
+        "Research.mixv",
+        "Research.mulVecAt",
+        "Research.mulVecAt_le_one",
+        "Research.mulVecAt_mixv",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.mixv.eq_1": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {α : Type u_3} (a : ℝ) (p q : α → ℝ) (i : α), Research.mixv a p q i = a * p i + (1 - a) * q i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.mixv"
+      ]
+    },
+    "Research.f1.congr_simp": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] (R R_1 : ι → κ → ℝ),\n  R = R_1 → ∀ (x x_1 : ι → ℝ), x = x_1 → ∀ (y y_1 : κ → ℝ), y = y_1 → Research.f1 R x y = Research.f1 R_1 x_1 y_1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.f1"
+      ]
+    },
+    "Research.mulVecAt_mixv": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype κ] (a : ℝ) (A : ι → κ → ℝ) (p q : κ → ℝ) (i : ι),\n  Research.mulVecAt A (Research.mixv a p q) i = a * Research.mulVecAt A p i + (1 - a) * Research.mulVecAt A q i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.mixv",
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.bilin_nonneg": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] {A : ι → κ → ℝ},\n  Research.IsPayoffMatrix A →\n    ∀ {x : ι → ℝ}, Research.IsMixed x → ∀ {y : κ → ℝ}, Research.IsMixed y → 0 ≤ Research.bilin x A y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bilin"
+      ]
+    },
+    "Research.kite_mixing_explicit": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix R →\n    Research.IsPayoffMatrix C →\n      ∀ (s : ℝ),\n        0 < s →\n          ∀ (x : ι → ℝ) (y : κ → ℝ),\n            Research.IsMixed x →\n              Research.IsMixed y →\n                Research.InKite s (Research.f1 R x y) (Research.f2 C x y) →\n                  Research.IsApproxNash R C s (Research.kiteWitness R C s x y).1 (Research.kiteWitness R C s x y).2",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.InKite",
+        "Research.IsApproxNash",
+        "Research.IsApproxNash.congr_simp",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.bestCol",
+        "Research.bestCol_spec",
+        "Research.bestRow",
+        "Research.bestRow_spec",
+        "Research.bilin",
+        "Research.bilin_pureStrat_left",
+        "Research.bilin_pureStrat_right",
+        "Research.f1",
+        "Research.f2",
+        "Research.isMixed_pureStrat",
+        "Research.kiteWitness",
+        "Research.kite_col_mix",
+        "Research.kite_row_mix",
+        "Research.mixv",
+        "Research.mulVecAt",
+        "Research.pureStrat",
+        "Research.vecMulAt"
+      ]
+    },
+    "Research.bilin_mixv_left": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (a : ℝ) (p q : ι → ℝ) (A : ι → κ → ℝ)\n  (y : κ → ℝ), Research.bilin (Research.mixv a p q) A y = a * Research.bilin p A y + (1 - a) * Research.bilin q A y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.mixv"
+      ]
+    },
+    "Research.f1.eq_1": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] (R : ι → κ → ℝ)\n  (x : ι → ℝ) (y : κ → ℝ),\n  Research.f1 R x y = (Finset.univ.sup' ⋯ fun i => Research.mulVecAt R y i) - Research.bilin x R y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bilin",
+        "Research.f1",
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.bestRow_spec": {
+      "kind": "theorem",
+      "module": "Research.Kite",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] (R : ι → κ → ℝ)\n  (y : κ → ℝ) (i : ι), Research.mulVecAt R y i ≤ Research.mulVecAt R y (Research.bestRow R y)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bestRow",
+        "Research.exists_bestRow",
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.bestRow": {
+      "kind": "def",
+      "module": "Research.Kite",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Nonempty ι] → [Fintype κ] → (ι → κ → ℝ) → (κ → ℝ) → ι",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.exists_bestRow",
+        "Research.mulVecAt"
+      ]
+    },
+    "Research.welfare_cap": {
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ (r X Y : ℝ), 0 < r → r < 1 / 2 → 0 ≤ X → X ≤ 1 → 0 ≤ Y → Y ≤ 1 → Research.WelfareHyp r X Y → X + Y < 2 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.WelfareHyp",
+        "Research.welfare_cap_of_le_half"
+      ]
+    },
+    "Research.kite_mixing": {
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Nonempty ι] [inst_2 : Fintype κ] [inst_3 : Nonempty κ]\n  (R C : ι → κ → ℝ),\n  Research.IsPayoffMatrix R →\n    Research.IsPayoffMatrix C →\n      ∀ (s : ℝ),\n        0 < s →\n          s < 1 / 2 →\n            ∀ (x : ι → ℝ) (y : κ → ℝ),\n              Research.IsMixed x →\n                Research.IsMixed y →\n                  Research.InKite s (Research.f1 R x y) (Research.f2 C x y) → ∃ x' y', Research.IsApproxNash R C s x' y'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.InKite",
+        "Research.IsApproxNash",
+        "Research.IsMixed",
+        "Research.IsPayoffMatrix",
+        "Research.f1",
+        "Research.f2",
+        "Research.kiteWitness",
+        "Research.kite_mixing_explicit"
+      ]
+    },
+    "Research.welfare_cap_sharp": {
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ (r : ℝ),\n  0 < r →\n    r < 1 / 2 →\n      ∀ (ε : ℝ), 0 < ε → ∃ X Y, 0 ≤ X ∧ X ≤ 1 ∧ 0 ≤ Y ∧ Y ≤ 1 ∧ Research.WelfareHyp r X Y ∧ 2 - r / (1 - r) - ε < X + Y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.WelfareHyp",
+        "Research.welfare_cap_sharp_witness"
+      ]
+    }
+  },
+  "ok": true,
+  "verdict": "ACCEPTED",
+  "seconds": 60.4,
+  "timestamp": "2026-11-28T04:32:18-0800"
+}

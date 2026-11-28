@@ -1,0 +1,16 @@
+We formalize in Lean~4 with Mathlib three elementary statements taken from, or added to, a problem
+statement about approximate Nash equilibria in bimatrix games with payoffs in $[0,1]$.
+(a) Let $0<s<\tfrac12$. If the pair of regrets of a strategy profile lies in the \emph{$s$-kite}
+$K_s=\{(r_1,r_2)\ge 0:\ (1-s)r_1+sr_2\le s,\ sr_1+(1-s)r_2\le s\}$, then the game has an
+$s$-approximate Nash equilibrium.
+(b) For $r\in(0,\tfrac12)$ and $X,Y\in[0,1]$, the inequality
+$\max\{(1-r)(1-X)+r(1-Y),\,r(1-X)+(1-r)(1-Y)\}>r$ implies $X+Y<2-r/(1-r)$.
+(c) The constant $2-r/(1-r)$ in (b) cannot be lowered.
+The three Lean theorems, and nine auxiliary Lean theorems cited below, pass a kernel-level audit
+(no \texttt{sorry}, only the three standard axioms, statements matching their locked fingerprints).
+Statement (a) is a pure existence statement and as such is weaker than what the proof gives; we
+therefore also state the Lean theorem that an explicitly described profile, obtained from the
+given one by moving at most one player towards a pure best response, is an $s$-approximate
+equilibrium. The prose proofs in this paper are explanations of the Lean proofs and have not been
+reviewed by a human. The source paper named in the problem statement could not be retrieved, so
+agreement of these statements with that paper has not been checked.

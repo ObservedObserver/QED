@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(b) variant r=1/2 endpoint, X,Y only bounded above",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/b_var_r_half_and_xy_le1.py",
+  "checked": 150302,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "cases with hypothesis true: 114018",
+  "stderr": "",
+  "seconds": 0.78,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "R1-B row/col mix with any mixed best response, R unbounded, any s>0",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/r1b_rowmix_general.py",
+  "checked": 576160,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": false,
+  "stdout": "games: 120000; (game, s, best response) hits checked: 576160",
+  "stderr": "",
+  "seconds": 56.49,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

@@ -1,0 +1,954 @@
+{
+  "tool": "qed audit",
+  "project": "lean",
+  "targets": [
+    {
+      "name": "KiteLemma.kite_mixing",
+      "exists": true,
+      "raw_print_axioms": "'KiteLemma.kite_mixing' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] [inst_3 : Nonempty κ]\n  {s : ℝ},\n  0 < s →\n    s < 1 / 2 →\n      ∀ (R C : Matrix ι κ ℝ),\n        (∀ (i : ι) (j : κ), 0 ≤ R i j ∧ R i j ≤ 1) →\n          (∀ (i : ι) (j : κ), 0 ≤ C i j ∧ C i j ≤ 1) →\n            ∀ (x : ι → ℝ) (y : κ → ℝ),\n              KiteLemma.IsMixed x →\n                KiteLemma.IsMixed y →\n                  KiteLemma.InKite s (KiteLemma.rowRegret R x y) (KiteLemma.colRegret C x y) →\n                    ∃ x' y', KiteLemma.IsApproxNash s R C x' y'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:6936db51203288f9b99d2a7da857f7add18099fc896e75425ba3aeedbd4d12b6",
+      "depends_on_definitions": [
+        "KiteLemma.InKite",
+        "KiteLemma.IsApproxNash",
+        "KiteLemma.IsMixed",
+        "KiteLemma.bil",
+        "KiteLemma.colPayoff",
+        "KiteLemma.colRegret",
+        "KiteLemma.rowPayoff",
+        "KiteLemma.rowRegret"
+      ]
+    },
+    {
+      "name": "KiteLemma.welfare_cap",
+      "exists": true,
+      "raw_print_axioms": "'KiteLemma.welfare_cap' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {r X Y : ℝ},\n  0 < r →\n    r < 1 / 2 →\n      0 ≤ X →\n        X ≤ 1 →\n          0 ≤ Y →\n            Y ≤ 1 →\n              max ((1 - r) * (1 - X) + r * (1 - Y)) (r * (1 - X) + (1 - r) * (1 - Y)) > r → X + Y < 2 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:5f7f290ba679a9cd698b0152d68a27dce356e8e2bc59c781db52c058130a6227",
+      "depends_on_definitions": []
+    },
+    {
+      "name": "KiteLemma.welfare_cap_sharp",
+      "exists": true,
+      "raw_print_axioms": "'KiteLemma.welfare_cap_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {r ε : ℝ},\n  0 < r →\n    r < 1 / 2 →\n      0 < ε →\n        ∃ X Y,\n          0 ≤ X ∧\n            X ≤ 1 ∧\n              0 ≤ Y ∧\n                Y ≤ 1 ∧\n                  max ((1 - r) * (1 - X) + r * (1 - Y)) (r * (1 - X) + (1 - r) * (1 - Y)) > r ∧\n                    X + Y > 2 - r / (1 - r) - ε",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:365c1400bf0bf7b417b05ec3f57a938f07b65a398ff4db4213d53e28e6f79236",
+      "depends_on_definitions": []
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "pass",
+      "summary": "1 file(s) scanned, no forbidden constructs",
+      "findings": []
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 1 module(s) succeeded in 8.5s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "pass",
+      "summary": "no audited declaration depends on sorryAx",
+      "declarations": []
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems (lock check disabled: --no-lock)"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 1 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "file": "Research.lean",
+      "line": 7,
+      "col": 0,
+      "severity": "warning",
+      "message": "'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by\n\nimport Mathlib.Basic.Real.Basic",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 108,
+      "col": 6,
+      "severity": "warning",
+      "message": "Unused tactic linter: `linarith` is never executed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 108,
+      "col": 6,
+      "severity": "warning",
+      "message": "this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 141,
+      "col": 8,
+      "severity": "warning",
+      "message": "Unused tactic linter: `linarith` is never executed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 141,
+      "col": 8,
+      "severity": "warning",
+      "message": "this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 217,
+      "col": 6,
+      "severity": "warning",
+      "message": "Unused tactic linter: `exact (Finset.sup'_le_iff _ _).mpr (fun a _ => h a)` is never executed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 218,
+      "col": 6,
+      "severity": "warning",
+      "message": "Unused tactic linter: `exact Finset.sup'_le (fun a _ => h a)` is never executed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 219,
+      "col": 6,
+      "severity": "warning",
+      "message": "Unused tactic linter: `exact Finset.sup'_le_iff.mpr (fun a _ => h a)` is never executed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 217,
+      "col": 6,
+      "severity": "warning",
+      "message": "this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 218,
+      "col": 6,
+      "severity": "warning",
+      "message": "this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 219,
+      "col": 6,
+      "severity": "warning",
+      "message": "this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 225,
+      "col": 6,
+      "severity": "warning",
+      "message": "Unused tactic linter: `exact Finset.le_sup' (Finset.mem_univ a)` is never executed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 226,
+      "col": 6,
+      "severity": "warning",
+      "message": "Unused tactic linter: `exact Finset.le_sup' _ (Finset.mem_univ a)` is never executed.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 225,
+      "col": 6,
+      "severity": "warning",
+      "message": "this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 226,
+      "col": 6,
+      "severity": "warning",
+      "message": "this tactic is never executed\n\nNote: This linter can be disabled with `set_option linter.unreachableTactic false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 311,
+      "col": 0,
+      "severity": "warning",
+      "message": "automatically included section variable(s) unused in theorem `KiteLemma.colPayoff_mix`:\n  [Fintype κ]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [Fintype κ] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 315,
+      "col": 0,
+      "severity": "warning",
+      "message": "automatically included section variable(s) unused in theorem `KiteLemma.colPayoff_pure`:\n  [Fintype κ]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [Fintype κ] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 329,
+      "col": 0,
+      "severity": "warning",
+      "message": "automatically included section variable(s) unused in theorem `KiteLemma.rowPayoff_mix`:\n  [Fintype ι]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [Fintype ι] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 333,
+      "col": 0,
+      "severity": "warning",
+      "message": "automatically included section variable(s) unused in theorem `KiteLemma.rowPayoff_pure`:\n  [Fintype ι]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [Fintype ι] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 460,
+      "col": 0,
+      "severity": "info",
+      "message": "'KiteLemma.kite_mixing' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    },
+    {
+      "file": "Research.lean",
+      "line": 461,
+      "col": 0,
+      "severity": "info",
+      "message": "'KiteLemma.kite_mixing_fin' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    },
+    {
+      "file": "Research.lean",
+      "line": 462,
+      "col": 0,
+      "severity": "info",
+      "message": "'KiteLemma.welfare_cap' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    },
+    {
+      "file": "Research.lean",
+      "line": 463,
+      "col": 0,
+      "severity": "info",
+      "message": "'KiteLemma.welfare_cap_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    }
+  ],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "bf11679289230995582abd1e3668c812f0af43b0c589761ffa1c9674f0d65d7b"
+  },
+  "build_seconds": 8.5,
+  "dependencies": {
+    "KiteLemma.sum_pureStrat": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] (b : α), ∑ i, KiteLemma.pureStrat b i = 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.pureStrat",
+        "KiteLemma.pureStrat_ne",
+        "KiteLemma.pureStrat_self"
+      ]
+    },
+    "KiteLemma.sum_lin_right": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] (a c : ℝ) (y z g : α → ℝ),\n  ∑ i, g i * (a * y i + c * z i) = a * ∑ i, g i * y i + c * ∑ i, g i * z i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.welfare_cap": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {r X Y : ℝ},\n  0 < r →\n    r < 1 / 2 →\n      0 ≤ X →\n        X ≤ 1 →\n          0 ≤ Y →\n            Y ≤ 1 →\n              max ((1 - r) * (1 - X) + r * (1 - Y)) (r * (1 - X) + (1 - r) * (1 - Y)) > r → X + Y < 2 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.rowRegret_mix_left": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] (R : Matrix ι κ ℝ)\n  (x : ι → ℝ) (y : κ → ℝ) (b : ι) {t : ℝ},\n  0 ≤ t →\n    Finset.univ.sup' ⋯ (KiteLemma.rowPayoff R y) ≤ KiteLemma.rowPayoff R y b →\n      KiteLemma.rowRegret R (fun i => (1 - t) * x i + t * KiteLemma.pureStrat b i) y ≤\n        (1 - t) * KiteLemma.rowRegret R x y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.bil_mix_left",
+        "KiteLemma.bil_pure_left",
+        "KiteLemma.pureStrat",
+        "KiteLemma.real_aux1",
+        "KiteLemma.rowPayoff",
+        "KiteLemma.rowRegret"
+      ]
+    },
+    "KiteLemma.kite_mixing_fin": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ (m n : ℕ) {s : ℝ},\n  0 < s →\n    s < 1 / 2 →\n      ∀ (R C : Matrix (Fin (m + 1)) (Fin (n + 1)) ℝ),\n        (∀ (i : Fin (m + 1)) (j : Fin (n + 1)), 0 ≤ R i j ∧ R i j ≤ 1) →\n          (∀ (i : Fin (m + 1)) (j : Fin (n + 1)), 0 ≤ C i j ∧ C i j ≤ 1) →\n            ∀ (x : Fin (m + 1) → ℝ) (y : Fin (n + 1) → ℝ),\n              KiteLemma.IsMixed x →\n                KiteLemma.IsMixed y →\n                  KiteLemma.InKite s (KiteLemma.rowRegret R x y) (KiteLemma.colRegret C x y) →\n                    ∃ x' y', KiteLemma.IsApproxNash s R C x' y'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.InKite",
+        "KiteLemma.IsApproxNash",
+        "KiteLemma.IsMixed",
+        "KiteLemma.colRegret",
+        "KiteLemma.kite_mixing",
+        "KiteLemma.rowRegret"
+      ]
+    },
+    "KiteLemma.sum_mul_pureStrat": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] (b : α) (g : α → ℝ), ∑ i, g i * KiteLemma.pureStrat b i = g b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.pureStrat",
+        "KiteLemma.pureStrat_ne",
+        "KiteLemma.pureStrat_self"
+      ]
+    },
+    "KiteLemma.colPayoff_pure": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) (b : ι) (j : κ),\n  KiteLemma.colPayoff A (KiteLemma.pureStrat b) j = A b j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.colPayoff",
+        "KiteLemma.pureStrat",
+        "KiteLemma.sum_pureStrat_mul"
+      ]
+    },
+    "KiteLemma.sum_lin_left": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] (a c : ℝ) (x z g : α → ℝ),\n  ∑ i, (a * x i + c * z i) * g i = a * ∑ i, x i * g i + c * ∑ i, z i * g i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.bil_mix_right": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (A : Matrix ι κ ℝ) (a c : ℝ) (x : ι → ℝ)\n  (y z : κ → ℝ), (KiteLemma.bil A x fun j => a * y j + c * z j) = a * KiteLemma.bil A x y + c * KiteLemma.bil A x z",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.bil_eq_col",
+        "KiteLemma.colPayoff",
+        "KiteLemma.sum_lin_right"
+      ]
+    },
+    "KiteLemma.real_aux2": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {t a M c : ℝ}, 0 ≤ 1 - t → 0 ≤ t → a ≤ M → c ≤ 1 → (1 - t) * a + t * c ≤ (1 - t) * M + t",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.InKite": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "ℝ → ℝ → ℝ → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.pureStrat_nonneg": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} (b i : α), 0 ≤ KiteLemma.pureStrat b i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.pureStrat",
+        "KiteLemma.pureStrat_ne",
+        "KiteLemma.pureStrat_self"
+      ]
+    },
+    "KiteLemma.isMixed_pure": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] (b : α), KiteLemma.IsMixed (KiteLemma.pureStrat b)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.IsMixed",
+        "KiteLemma.pureStrat",
+        "KiteLemma.pureStrat_nonneg",
+        "KiteLemma.sum_pureStrat"
+      ]
+    },
+    "KiteLemma.pureStrat_self": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} (b : α), KiteLemma.pureStrat b b = 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.pureStrat"
+      ]
+    },
+    "KiteLemma.colRegret": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Fintype κ] → [Nonempty κ] → Matrix ι κ ℝ → (ι → ℝ) → (κ → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.colPayoff"
+      ]
+    },
+    "KiteLemma.colPayoff_mix": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) (a c : ℝ) (x z : ι → ℝ) (j : κ),\n  KiteLemma.colPayoff A (fun i => a * x i + c * z i) j = a * KiteLemma.colPayoff A x j + c * KiteLemma.colPayoff A z j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.colPayoff",
+        "KiteLemma.sum_lin_left"
+      ]
+    },
+    "KiteLemma.IsApproxNash": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} →\n  {κ : Type u_2} →\n    [Fintype ι] → [Fintype κ] → [Nonempty ι] → [Nonempty κ] → ℝ → Matrix ι κ ℝ → Matrix ι κ ℝ → (ι → ℝ) → (κ → ℝ) → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.IsMixed",
+        "KiteLemma.colRegret",
+        "KiteLemma.rowRegret"
+      ]
+    },
+    "KiteLemma.real_aux1": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {M B f t : ℝ}, 0 ≤ t → M ≤ f → M - ((1 - t) * B + t * f) ≤ (1 - t) * (M - B)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.real_aux3": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {S' S B ρ t : ℝ}, 0 ≤ t → S' ≤ (1 - t) * S + t → 0 ≤ ρ → S' - ((1 - t) * B + t * ρ) ≤ (1 - t) * (S - B) + t",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.exists_ge_sup'": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : Nonempty α] (f : α → ℝ), ∃ b, Finset.univ.sup' ⋯ f ≤ f b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.sup'_le_of"
+      ]
+    },
+    "KiteLemma.pureStrat_ne": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} {b i : α}, i ≠ b → KiteLemma.pureStrat b i = 0",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.pureStrat"
+      ]
+    },
+    "KiteLemma.rowRegret": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Fintype κ] → [Nonempty ι] → Matrix ι κ ℝ → (ι → ℝ) → (κ → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.rowPayoff"
+      ]
+    },
+    "KiteLemma.kite_cases": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {s r1 r2 : ℝ}, 0 < s → s < 1 / 2 → (1 - s) * r1 + s * r2 ≤ s → r2 ≤ s ∨ r1 ≤ s",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.mix_param": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {s r1 r2 : ℝ},\n  s < 1 / 2 → r2 ≤ s → (1 - s) * r1 + s * r2 ≤ s → ∃ t, 0 ≤ t ∧ t ≤ 1 ∧ (1 - t) * r1 ≤ s ∧ (1 - t) * r2 + t ≤ s",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.sup'_le_of": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : Nonempty α] (f : α → ℝ) (c : ℝ),\n  (∀ (a : α), f a ≤ c) → Finset.univ.sup' ⋯ f ≤ c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.bil_eq_col": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (A : Matrix ι κ ℝ) (x : ι → ℝ) (y : κ → ℝ),\n  KiteLemma.bil A x y = ∑ j, KiteLemma.colPayoff A x j * y j",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.colPayoff"
+      ]
+    },
+    "KiteLemma.bil_pure_right": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (A : Matrix ι κ ℝ) (x : ι → ℝ) (b : κ),\n  KiteLemma.bil A x (KiteLemma.pureStrat b) = KiteLemma.colPayoff A x b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.bil_eq_col",
+        "KiteLemma.colPayoff",
+        "KiteLemma.pureStrat",
+        "KiteLemma.sum_mul_pureStrat"
+      ]
+    },
+    "KiteLemma.sum_pureStrat_mul": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] (b : α) (g : α → ℝ), ∑ i, KiteLemma.pureStrat b i * g i = g b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.pureStrat",
+        "KiteLemma.pureStrat_ne",
+        "KiteLemma.pureStrat_self"
+      ]
+    },
+    "KiteLemma.colRegret_mix_left": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty κ] (C : Matrix ι κ ℝ),\n  (∀ (i : ι) (j : κ), 0 ≤ C i j ∧ C i j ≤ 1) →\n    ∀ (x : ι → ℝ) (y : κ → ℝ),\n      KiteLemma.IsMixed y →\n        ∀ (b : ι) {t : ℝ},\n          0 ≤ t →\n            t ≤ 1 →\n              KiteLemma.colRegret C (fun i => (1 - t) * x i + t * KiteLemma.pureStrat b i) y ≤\n                (1 - t) * KiteLemma.colRegret C x y + t",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.IsMixed",
+        "KiteLemma.bil",
+        "KiteLemma.bil_mix_left",
+        "KiteLemma.bil_pure_left",
+        "KiteLemma.colPayoff",
+        "KiteLemma.colPayoff_mix",
+        "KiteLemma.colPayoff_pure",
+        "KiteLemma.colRegret",
+        "KiteLemma.le_sup'_of",
+        "KiteLemma.pureStrat",
+        "KiteLemma.real_aux2",
+        "KiteLemma.real_aux3",
+        "KiteLemma.rowPayoff",
+        "KiteLemma.sup'_le_of"
+      ]
+    },
+    "KiteLemma.kite_mixing": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] [inst_3 : Nonempty κ]\n  {s : ℝ},\n  0 < s →\n    s < 1 / 2 →\n      ∀ (R C : Matrix ι κ ℝ),\n        (∀ (i : ι) (j : κ), 0 ≤ R i j ∧ R i j ≤ 1) →\n          (∀ (i : ι) (j : κ), 0 ≤ C i j ∧ C i j ≤ 1) →\n            ∀ (x : ι → ℝ) (y : κ → ℝ),\n              KiteLemma.IsMixed x →\n                KiteLemma.IsMixed y →\n                  KiteLemma.InKite s (KiteLemma.rowRegret R x y) (KiteLemma.colRegret C x y) →\n                    ∃ x' y', KiteLemma.IsApproxNash s R C x' y'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.InKite",
+        "KiteLemma.IsApproxNash",
+        "KiteLemma.IsMixed",
+        "KiteLemma.colPayoff",
+        "KiteLemma.colRegret",
+        "KiteLemma.colRegret_mix_left",
+        "KiteLemma.colRegret_mix_right",
+        "KiteLemma.exists_ge_sup'",
+        "KiteLemma.isMixed_mix",
+        "KiteLemma.isMixed_pure",
+        "KiteLemma.kite_cases",
+        "KiteLemma.mix_param",
+        "KiteLemma.pureStrat",
+        "KiteLemma.rowPayoff",
+        "KiteLemma.rowRegret",
+        "KiteLemma.rowRegret_mix_left",
+        "KiteLemma.rowRegret_mix_right"
+      ]
+    },
+    "KiteLemma.rowPayoff": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype κ] → Matrix ι κ ℝ → (κ → ℝ) → ι → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.bil": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Fintype κ] → Matrix ι κ ℝ → (ι → ℝ) → (κ → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.rowPayoff"
+      ]
+    },
+    "KiteLemma.colPayoff": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → Matrix ι κ ℝ → (ι → ℝ) → κ → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.bil_pure_left": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (A : Matrix ι κ ℝ) (b : ι) (y : κ → ℝ),\n  KiteLemma.bil A (KiteLemma.pureStrat b) y = KiteLemma.rowPayoff A y b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.pureStrat",
+        "KiteLemma.rowPayoff",
+        "KiteLemma.sum_pureStrat_mul"
+      ]
+    },
+    "KiteLemma.rowPayoff_pure": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [Fintype ι] [inst : Fintype κ] (A : Matrix ι κ ℝ) (b : κ) (i : ι),\n  KiteLemma.rowPayoff A (KiteLemma.pureStrat b) i = A i b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.pureStrat",
+        "KiteLemma.rowPayoff",
+        "KiteLemma.sum_mul_pureStrat"
+      ]
+    },
+    "KiteLemma.pureStrat": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{α : Type u_1} → α → α → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.IsMixed": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{α : Type u_1} → [Fintype α] → (α → ℝ) → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.isMixed_mix": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] {p q : α → ℝ},\n  KiteLemma.IsMixed p →\n    KiteLemma.IsMixed q → ∀ {t : ℝ}, 0 ≤ t → t ≤ 1 → KiteLemma.IsMixed fun a => (1 - t) * p a + t * q a",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.IsMixed"
+      ]
+    },
+    "KiteLemma.bil_mix_left": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] (A : Matrix ι κ ℝ) (a c : ℝ) (x z : ι → ℝ)\n  (y : κ → ℝ), KiteLemma.bil A (fun i => a * x i + c * z i) y = a * KiteLemma.bil A x y + c * KiteLemma.bil A z y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.rowPayoff",
+        "KiteLemma.sum_lin_left"
+      ]
+    },
+    "KiteLemma.rowRegret_mix_right": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] (R : Matrix ι κ ℝ),\n  (∀ (i : ι) (j : κ), 0 ≤ R i j ∧ R i j ≤ 1) →\n    ∀ (x : ι → ℝ) (y : κ → ℝ),\n      KiteLemma.IsMixed x →\n        ∀ (b : κ) {t : ℝ},\n          0 ≤ t →\n            t ≤ 1 →\n              (KiteLemma.rowRegret R x fun j => (1 - t) * y j + t * KiteLemma.pureStrat b j) ≤\n                (1 - t) * KiteLemma.rowRegret R x y + t",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.IsMixed",
+        "KiteLemma.bil",
+        "KiteLemma.bil_mix_right",
+        "KiteLemma.bil_pure_right",
+        "KiteLemma.colPayoff",
+        "KiteLemma.le_sup'_of",
+        "KiteLemma.pureStrat",
+        "KiteLemma.real_aux2",
+        "KiteLemma.real_aux3",
+        "KiteLemma.rowPayoff",
+        "KiteLemma.rowPayoff_mix",
+        "KiteLemma.rowPayoff_pure",
+        "KiteLemma.rowRegret",
+        "KiteLemma.sup'_le_of"
+      ]
+    },
+    "KiteLemma.rowPayoff_mix": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [Fintype ι] [inst : Fintype κ] (A : Matrix ι κ ℝ) (a c : ℝ) (y z : κ → ℝ) (i : ι),\n  KiteLemma.rowPayoff A (fun j => a * y j + c * z j) i = a * KiteLemma.rowPayoff A y i + c * KiteLemma.rowPayoff A z i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.rowPayoff",
+        "KiteLemma.sum_lin_right"
+      ]
+    },
+    "KiteLemma.le_sup'_of": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : Nonempty α] (f : α → ℝ) (a : α), f a ≤ Finset.univ.sup' ⋯ f",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "KiteLemma.colRegret_mix_right": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty κ] (C : Matrix ι κ ℝ)\n  (x : ι → ℝ) (y : κ → ℝ) (b : κ) {t : ℝ},\n  0 ≤ t →\n    Finset.univ.sup' ⋯ (KiteLemma.colPayoff C x) ≤ KiteLemma.colPayoff C x b →\n      (KiteLemma.colRegret C x fun j => (1 - t) * y j + t * KiteLemma.pureStrat b j) ≤\n        (1 - t) * KiteLemma.colRegret C x y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "KiteLemma.bil",
+        "KiteLemma.bil_mix_right",
+        "KiteLemma.bil_pure_right",
+        "KiteLemma.colPayoff",
+        "KiteLemma.colRegret",
+        "KiteLemma.pureStrat",
+        "KiteLemma.real_aux1"
+      ]
+    },
+    "KiteLemma.welfare_cap_sharp": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {r ε : ℝ},\n  0 < r →\n    r < 1 / 2 →\n      0 < ε →\n        ∃ X Y,\n          0 ≤ X ∧\n            X ≤ 1 ∧\n              0 ≤ Y ∧\n                Y ≤ 1 ∧\n                  max ((1 - r) * (1 - X) + r * (1 - Y)) (r * (1 - X) + (1 - r) * (1 - Y)) > r ∧\n                    X + Y > 2 - r / (1 - r) - ε",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    }
+  },
+  "ok": true,
+  "verdict": "ACCEPTED",
+  "seconds": 24.8,
+  "timestamp": "2026-11-28T04:02:23-0800"
+}

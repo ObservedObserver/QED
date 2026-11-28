@@ -1,0 +1,449 @@
+{
+  "tool": "qed audit",
+  "project": "lean",
+  "targets": [
+    {
+      "name": "Kite.kite_mixing",
+      "exists": true,
+      "raw_print_axioms": "'Kite.kite_mixing' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] [inst_3 : Nonempty κ]\n  (R C : Matrix ι κ ℝ),\n  (∀ (i : ι) (j : κ), 0 ≤ R i j ∧ R i j ≤ 1) →\n    (∀ (i : ι) (j : κ), 0 ≤ C i j ∧ C i j ≤ 1) →\n      ∀ {s : ℝ},\n        0 < s →\n          s < 1 / 2 →\n            ∀ {x : ι → ℝ} {y : κ → ℝ},\n              Kite.IsStrategy x →\n                Kite.IsStrategy y →\n                  Kite.InKite s (Kite.regretRow R x y) (Kite.regretCol C x y) → ∃ x' y', Kite.IsApproxNash s R C x' y'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:7981a85d62cbb5f873f0d979bbefb2288d7bdce0eb0d411ac5e2b20e20c3ede5",
+      "depends_on_definitions": [
+        "Kite.InKite",
+        "Kite.IsApproxNash",
+        "Kite.IsStrategy",
+        "Kite.regretCol",
+        "Kite.regretRow"
+      ]
+    },
+    {
+      "name": "Kite.welfare_cap",
+      "exists": true,
+      "raw_print_axioms": "'Kite.welfare_cap' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {r X Y : ℝ},\n  0 < r →\n    r < 1 / 2 →\n      X ∈ Set.Icc 0 1 →\n        Y ∈ Set.Icc 0 1 →\n          max ((1 - r) * (1 - X) + r * (1 - Y)) (r * (1 - X) + (1 - r) * (1 - Y)) > r → X + Y < 2 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:096f29f9882b8fed4ad31948302c833a368a48062e7b805bfe4ed295f6e0d97b",
+      "depends_on_definitions": []
+    },
+    {
+      "name": "Kite.welfare_cap_sharp",
+      "exists": true,
+      "raw_print_axioms": "'Kite.welfare_cap_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {r ε : ℝ},\n  0 < r →\n    r < 1 / 2 →\n      0 < ε →\n        ∃ X Y,\n          X ∈ Set.Icc 0 1 ∧\n            Y ∈ Set.Icc 0 1 ∧\n              max ((1 - r) * (1 - X) + r * (1 - Y)) (r * (1 - X) + (1 - r) * (1 - Y)) > r ∧ X + Y > 2 - r / (1 - r) - ε",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:2cee378bf5774da0a29cdb3291ae469e2cc24a75d9a3d6db21e169da42f34600",
+      "depends_on_definitions": []
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "pass",
+      "summary": "1 file(s) scanned, no forbidden constructs",
+      "findings": []
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 1 module(s) succeeded in 9.3s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "pass",
+      "summary": "no audited declaration depends on sorryAx",
+      "declarations": []
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems (lock check disabled: --no-lock)"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 1 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "file": "Research.lean",
+      "line": 3,
+      "col": 0,
+      "severity": "warning",
+      "message": "'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by\n\nimport Mathlib.Basic.Real.Basic",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 32,
+      "col": 0,
+      "severity": "warning",
+      "message": "automatically included section variable(s) unused in theorem `Kite.regretCol_eq`:\n  [Nonempty ι]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [Nonempty ι] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 45,
+      "col": 0,
+      "severity": "warning",
+      "message": "automatically included section variable(s) unused in theorem `Kite.regretRow_transpose`:\n  [Nonempty ι]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [Nonempty ι] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 50,
+      "col": 0,
+      "severity": "warning",
+      "message": "automatically included section variable(s) unused in theorem `Kite.regretCol_transpose`:\n  [Nonempty κ]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [Nonempty κ] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 71,
+      "col": 35,
+      "severity": "warning",
+      "message": "This simp argument is unused:\n  Pi.single_apply\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 123,
+      "col": 4,
+      "severity": "warning",
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 143,
+      "col": 6,
+      "severity": "warning",
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 148,
+      "col": 4,
+      "severity": "warning",
+      "message": "`push_neg` has been deprecated. Prefer using `push Not` instead.\nIf you'd rather continue using `push_neg` in your project, you can implement it as follows:\n```\nopen Lean.Parser.Tactic in\nmacro \"push_neg\" cfg:optConfig loc:(location)? : tactic =>\n  `(tactic| push $cfg:optConfig Not $[$loc]?)\n```",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 197,
+      "col": 0,
+      "severity": "info",
+      "message": "'Kite.kite_mixing' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    },
+    {
+      "file": "Research.lean",
+      "line": 198,
+      "col": 0,
+      "severity": "info",
+      "message": "'Kite.kite_mixing_fin' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    },
+    {
+      "file": "Research.lean",
+      "line": 199,
+      "col": 0,
+      "severity": "info",
+      "message": "'Kite.welfare_cap' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    },
+    {
+      "file": "Research.lean",
+      "line": 200,
+      "col": 0,
+      "severity": "info",
+      "message": "'Kite.welfare_cap_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    }
+  ],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "ed4c68f72380e2eef96cf476c5df36187ee81ef665fd2630935bd350133e55f9"
+  },
+  "build_seconds": 9.3,
+  "dependencies": {
+    "Kite.regretCol.congr_simp": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty κ] (C C_1 : Matrix ι κ ℝ),\n  C = C_1 → ∀ (x x_1 : ι → ℝ), x = x_1 → ∀ (y y_1 : κ → ℝ), y = y_1 → Kite.regretCol C x y = Kite.regretCol C_1 x_1 y_1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.regretCol"
+      ]
+    },
+    "Kite.kite_mixing_fin": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ (m n : ℕ) (R C : Matrix (Fin (m + 1)) (Fin (n + 1)) ℝ),\n  (∀ (i : Fin (m + 1)) (j : Fin (n + 1)), 0 ≤ R i j ∧ R i j ≤ 1) →\n    (∀ (i : Fin (m + 1)) (j : Fin (n + 1)), 0 ≤ C i j ∧ C i j ≤ 1) →\n      ∀ {s : ℝ},\n        0 < s →\n          s < 1 / 2 →\n            ∀ {x : Fin (m + 1) → ℝ} {y : Fin (n + 1) → ℝ},\n              Kite.IsStrategy x →\n                Kite.IsStrategy y →\n                  Kite.InKite s (Kite.regretRow R x y) (Kite.regretCol C x y) → ∃ x' y', Kite.IsApproxNash s R C x' y'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.InKite",
+        "Kite.IsApproxNash",
+        "Kite.IsStrategy",
+        "Kite.kite_mixing",
+        "Kite.regretCol",
+        "Kite.regretRow"
+      ]
+    },
+    "Kite.InKite": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "ℝ → ℝ → ℝ → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Kite.regretCol_transpose": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] [Nonempty κ]\n  (R : Matrix ι κ ℝ) (x : ι → ℝ) (y : κ → ℝ), Kite.regretCol R.transpose y x = Kite.regretRow R x y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.regretCol",
+        "Kite.regretRow"
+      ]
+    },
+    "Kite.mix_col": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] [inst_3 : Nonempty κ]\n  (R C : Matrix ι κ ℝ),\n  (∀ (i : ι) (j : κ), 0 ≤ R i j) →\n    (∀ (i : ι) (j : κ), R i j ≤ 1) →\n      ∀ {x : ι → ℝ} {y : κ → ℝ},\n        Kite.IsStrategy x →\n          Kite.IsStrategy y →\n            ∀ {δ : ℝ},\n              0 ≤ δ →\n                δ ≤ 1 →\n                  ∃ y',\n                    Kite.IsStrategy y' ∧\n                      Kite.regretCol C x y' = (1 - δ) * Kite.regretCol C x y ∧\n                        Kite.regretRow R x y' ≤ (1 - δ) * Kite.regretRow R x y + δ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.IsStrategy",
+        "Kite.mix_row",
+        "Kite.regretCol",
+        "Kite.regretCol_transpose",
+        "Kite.regretRow",
+        "Kite.regretRow_transpose"
+      ]
+    },
+    "Kite.IsApproxNash": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} →\n  {κ : Type u_2} →\n    [Fintype ι] → [Fintype κ] → [Nonempty ι] → [Nonempty κ] → ℝ → Matrix ι κ ℝ → Matrix ι κ ℝ → (ι → ℝ) → (κ → ℝ) → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.IsStrategy",
+        "Kite.regretCol",
+        "Kite.regretRow"
+      ]
+    },
+    "Kite.regretCol": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Fintype κ] → [Nonempty κ] → Matrix ι κ ℝ → (ι → ℝ) → (κ → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Kite.kite_mixing": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] [inst_3 : Nonempty κ]\n  (R C : Matrix ι κ ℝ),\n  (∀ (i : ι) (j : κ), 0 ≤ R i j ∧ R i j ≤ 1) →\n    (∀ (i : ι) (j : κ), 0 ≤ C i j ∧ C i j ≤ 1) →\n      ∀ {s : ℝ},\n        0 < s →\n          s < 1 / 2 →\n            ∀ {x : ι → ℝ} {y : κ → ℝ},\n              Kite.IsStrategy x →\n                Kite.IsStrategy y →\n                  Kite.InKite s (Kite.regretRow R x y) (Kite.regretCol C x y) → ∃ x' y', Kite.IsApproxNash s R C x' y'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.InKite",
+        "Kite.IsApproxNash",
+        "Kite.IsStrategy",
+        "Kite.kite_arith",
+        "Kite.mix_col",
+        "Kite.mix_row",
+        "Kite.regretCol",
+        "Kite.regretRow"
+      ]
+    },
+    "Kite.mix_row": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] [inst_3 : Nonempty κ]\n  (R C : Matrix ι κ ℝ),\n  (∀ (i : ι) (j : κ), 0 ≤ C i j) →\n    (∀ (i : ι) (j : κ), C i j ≤ 1) →\n      ∀ {x : ι → ℝ} {y : κ → ℝ},\n        Kite.IsStrategy x →\n          Kite.IsStrategy y →\n            ∀ {δ : ℝ},\n              0 ≤ δ →\n                δ ≤ 1 →\n                  ∃ x',\n                    Kite.IsStrategy x' ∧\n                      Kite.regretRow R x' y = (1 - δ) * Kite.regretRow R x y ∧\n                        Kite.regretCol C x' y ≤ (1 - δ) * Kite.regretCol C x y + δ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.IsStrategy",
+        "Kite.regretCol",
+        "Kite.regretRow"
+      ]
+    },
+    "Kite.regretRow_transpose": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [Nonempty ι] [inst_3 : Nonempty κ]\n  (C : Matrix ι κ ℝ) (x : ι → ℝ) (y : κ → ℝ), Kite.regretRow C.transpose y x = Kite.regretCol C x y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.regretCol",
+        "Kite.regretRow"
+      ]
+    },
+    "Kite.IsStrategy": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{α : Type u_3} → [Fintype α] → (α → ℝ) → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Kite.regretRow.congr_simp": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [inst_2 : Nonempty ι] (R R_1 : Matrix ι κ ℝ),\n  R = R_1 → ∀ (x x_1 : ι → ℝ), x = x_1 → ∀ (y y_1 : κ → ℝ), y = y_1 → Kite.regretRow R x y = Kite.regretRow R_1 x_1 y_1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.regretRow"
+      ]
+    },
+    "Kite.welfare_cap_sharp": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {r ε : ℝ},\n  0 < r →\n    r < 1 / 2 →\n      0 < ε →\n        ∃ X Y,\n          X ∈ Set.Icc 0 1 ∧\n            Y ∈ Set.Icc 0 1 ∧\n              max ((1 - r) * (1 - X) + r * (1 - Y)) (r * (1 - X) + (1 - r) * (1 - Y)) > r ∧ X + Y > 2 - r / (1 - r) - ε",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Kite.regretCol_eq": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {ι : Type u_1} {κ : Type u_2} [inst : Fintype ι] [inst_1 : Fintype κ] [Nonempty ι] [inst_3 : Nonempty κ]\n  (C : Matrix ι κ ℝ) (x : ι → ℝ) (y : κ → ℝ),\n  Kite.regretCol C x y = (Finset.univ.sup' ⋯ fun j => Matrix.vecMul x C j) - x ⬝ᵥ C.mulVec y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Kite.regretCol"
+      ]
+    },
+    "Kite.regretRow": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{ι : Type u_1} → {κ : Type u_2} → [Fintype ι] → [Fintype κ] → [Nonempty ι] → Matrix ι κ ℝ → (ι → ℝ) → (κ → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Kite.kite_arith": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {s a b : ℝ},\n  0 < s →\n    s < a →\n      (1 - s) * a + s * b ≤ s →\n        0 ≤ 1 - s / a ∧ 1 - s / a ≤ 1 ∧ (1 - (1 - s / a)) * a = s ∧ (1 - (1 - s / a)) * b + (1 - s / a) ≤ s",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Kite.welfare_cap": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {r X Y : ℝ},\n  0 < r →\n    r < 1 / 2 →\n      X ∈ Set.Icc 0 1 →\n        Y ∈ Set.Icc 0 1 →\n          max ((1 - r) * (1 - X) + r * (1 - Y)) (r * (1 - X) + (1 - r) * (1 - Y)) > r → X + Y < 2 - r / (1 - r)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    }
+  },
+  "ok": true,
+  "verdict": "ACCEPTED",
+  "seconds": 28.1,
+  "timestamp": "2026-11-28T03:42:32-0800"
+}

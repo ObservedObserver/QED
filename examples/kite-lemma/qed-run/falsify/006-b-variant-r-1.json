@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(b) variant r>1",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/b_var_r_gt_one.py",
+  "checked": 350142,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "r values: 78 in (1,4]; cases with hypothesis true: 0 (0 means vacuous)",
+  "stderr": "",
+  "seconds": 2.04,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

@@ -121,54 +121,84 @@ def _audit_appendix(report: dict, names: list[str]) -> str:
 _AUX = re.compile(r"\.(match_\d+|proof_\d+|eq_\d+|eq_def|eq_unfold|_[^.]*|rec|casesOn|recOn|below|brecOn|noConfusion\w*|sizeOf_spec|injEq|inj)$")
 
 
-def _dependency_graph(report: dict, names: list[str], max_nodes: int = 36) -> str:
+def _dependency_graph(report: dict, names: list[str], max_nodes: int = 24, per_row: int = 4) -> str:
+    """Layered picture of the project's theorems (definitions omitted, edges transitively reduced)."""
     deps = report.get("dependencies", {})
-    keep, todo = [], list(names)
+
+    def is_thm(n):
+        return deps.get(n, {}).get("kind") == "theorem" and not _AUX.search(n) and not n.endswith(".congr_simp")
+
+    def thm_uses(n, seen=None):
+        """Theorems used by n, looking through definitions."""
+        seen = seen if seen is not None else set()
+        out = set()
+        for u in deps.get(n, {}).get("uses", []):
+            if u in seen:
+                continue
+            seen.add(u)
+            if is_thm(u):
+                out.add(u)
+            elif u in deps:
+                out |= thm_uses(u, seen)
+        return out
+
+    keep, todo = [], [n for n in names if is_thm(n)]
     while todo and len(keep) < max_nodes:
         n = todo.pop(0)
-        if n in keep or n not in deps:
+        if n in keep:
             continue
         keep.append(n)
-        todo += [u for u in deps[n]["uses"] if deps.get(u, {}).get("kind") in ("theorem", "def") and not _AUX.search(u)]
+        todo += sorted(thm_uses(n))
     if len(keep) < 2:
         return ""
-    depth: dict = {}
+    uses = {n: {u for u in thm_uses(n) if u in keep and u != n} for n in keep}
+    reach: dict = {}
 
-    def d(n, stack=()):
-        if n in depth:
-            return depth[n]
-        kids = [u for u in deps[n]["uses"] if u in keep and u not in stack]
-        depth[n] = 1 + max((d(u, stack + (n,)) for u in kids), default=-1)
-        return depth[n]
+    def r(n, stack=()):
+        if n not in reach:
+            reach[n] = set()
+            for u in uses[n]:
+                if u not in stack:
+                    reach[n] |= {u} | r(u, stack + (n,))
+        return reach[n]
 
     for n in keep:
-        d(n)
+        r(n)
+    edges = {n: {u for u in uses[n] if not any(u in reach[w] for w in uses[n] if w != u)} for n in keep}
+    depth = {n: 0 for n in keep}
+    for _ in keep:  # longest-path layering: a theorem sits above everything it uses
+        for n in keep:
+            for u in edges[n]:
+                depth[n] = max(depth[n], depth[u] + 1)
     top = max(depth.values())
     layers: dict = {}
     for n in keep:
         layers.setdefault(top - depth[n], []).append(n)
-    lines = ["\\section{Dependency structure}",
-             "Arrows point from a declaration to the project declarations its Lean proof (or statement) uses. "
-             "Green nodes are main results, rectangles are theorems, rounded nodes are definitions. Mathlib dependencies are omitted.", "",
-             "\\begin{center}\\resizebox{\\ifdim\\width>\\linewidth\\linewidth\\else\\width\\fi}{!}{%",
-             "\\begin{tikzpicture}[>=Stealth, every node/.style={font=\\ttfamily\\footnotesize, inner sep=3pt},",
-             "  thm/.style={draw=qedblue, thick}, main/.style={draw=qedgreen, very thick, fill=qedgreen!8},",
-             "  dfn/.style={draw=qedgray, rounded corners=4pt}]"]
-    ids = {n: f"n{i}" for i, n in enumerate(keep)}
     common = _common_prefix(keep)
-    for layer, ns in sorted(layers.items()):
-        width = 4.6
-        for i, n in enumerate(ns):
-            x = (i - (len(ns) - 1) / 2) * width
-            style = "main" if n in names else ("dfn" if deps[n]["kind"] == "def" else "thm")
-            lines.append(f"  \\node[{style}] ({ids[n]}) at ({x:.2f},{-1.5 * layer:.2f}) {{{tex_escape(n[len(common):])}}};")
+    ids = {n: f"n{i}" for i, n in enumerate(keep)}
+    lines = ["\\section{Dependency structure}",
+             "An arrow points from a theorem to a project theorem its Lean proof uses directly (definitions, "
+             "Mathlib lemmas and implied arrows are omitted). Green nodes are statements cited in this paper."
+             + (f" Names are relative to the namespace \\texttt{{{tex_escape(common.rstrip('.'))}}}." if common else "")
+             + (f" Only the first {max_nodes} theorems are shown." if len(keep) >= max_nodes else ""), "",
+             "\\begin{center}\\resizebox{\\ifdim\\width>\\linewidth\\linewidth\\else\\width\\fi}{!}{%",
+             "\\begin{tikzpicture}[>=Stealth, every node/.style={font=\\ttfamily\\small, inner sep=4pt, rounded corners=2pt},",
+             "  thm/.style={draw=qedblue, thick, fill=white}, main/.style={draw=qedgreen, very thick, fill=qedgreen!8!white}]"]
+    y = 0.0
+    for layer in sorted(layers):
+        ns = sorted(layers[layer])
+        rows = [ns[i:i + per_row] for i in range(0, len(ns), per_row)]
+        for row in rows:
+            for i, n in enumerate(row):
+                x = (i - (len(row) - 1) / 2) * 5.4
+                lines.append(f"  \\node[{'main' if n in names else 'thm'}] ({ids[n]}) at ({x:.2f},{y:.2f}) {{{tex_escape(n[len(common):])}}};")
+            y -= 1.25
+        y -= 0.9
+    lines.append("  \\begin{scope}[on background layer]")
     for n in keep:
-        for u in deps[n]["uses"]:
-            if u in ids:
-                lines.append(f"  \\draw[->, qedgray] ({ids[n]}) -- ({ids[u]});")
-    lines += ["\\end{tikzpicture}}\\end{center}", ""]
-    if common:
-        lines.insert(2, f"All names are relative to the namespace \\texttt{{{tex_escape(common.rstrip('.'))}}}.")
+        for u in sorted(edges[n]):
+            lines.append(f"    \\draw[->, qedgray] ({ids[n]}) -- ({ids[u]});")
+    lines += ["  \\end{scope}", "\\end{tikzpicture}}\\end{center}", ""]
     return "\n".join(lines)
 
 
@@ -192,16 +222,21 @@ def _falsify_appendix(ws: Path) -> str:
         dom = "; ".join(r.get("domains") or [])
         cx = json.dumps(r["counterexamples"][0], ensure_ascii=False) if r.get("counterexamples") else "---"
         verdict = {"counterexample_found": "\\textcolor{qedred}{refuted}", "no_counterexample": "survived"}.get(r["verdict"], r["verdict"])
-        rows.append(f"{tex_escape(r.get('label') or f.stem)} & \\texttt{{{tex_escape(claim[:90])}}} & {verdict} & "
-                    f"\\texttt{{{tex_escape(cx[:70])}}} & {r.get('checked') if r.get('checked') is not None else '?'} \\\\"
-                    + (f"\n & \\multicolumn{{4}}{{l}}{{\\footnotesize domain: \\texttt{{{tex_escape(dom[:110])}}}}} \\\\" if dom else ""))
+        # Rows start with {} so that a label beginning with "(" is not parsed as a rule option.
+        rows.append(f"{{}}{tex_escape(r.get('label') or f.stem)} & \\texttt{{{tex_escape(claim[:80])}}} & {verdict} & "
+                    f"{r.get('checked') if r.get('checked') is not None else '?'} \\\\")
+        for tag, val in (("domain", dom[:160]), ("counterexample", (cx[:240] + (" …" if len(cx) > 240 else "")) if r.get("counterexamples") else "")):
+            if val:
+                rows.append(f"{{}} & \\multicolumn{{3}}{{@{{}}p{{0.68\\linewidth}}@{{}}}}{{\\footnotesize\\raggedright {tag}: "
+                            f"\\texttt{{{tex_escape(val)}}}}} \\\\")
+        rows.append("\\addlinespace")
     if not rows:
         return ""
     return "\n".join(["\\section{Numerical experiments}",
                       "Claims tested with \\texttt{qed falsify} during the research run. ``Survived'' means no counterexample was found in "
                       "the stated finite range; it is evidence, not proof.", "",
-                      "{\\small\\begin{longtable}{@{}p{0.17\\linewidth}p{0.33\\linewidth}lp{0.2\\linewidth}r@{}}\\toprule",
-                      "Label & Claim & Outcome & First counterexample & Cases \\\\\\midrule", *rows,
+                      "{\\small\\begin{longtable}{@{}>{\\raggedright}p{0.3\\linewidth}p{0.4\\linewidth}lr@{}}\\toprule",
+                      "Label & Claim & Outcome & Cases \\\\\\midrule", *rows,
                       "\\bottomrule\\end{longtable}}", ""])
 
 
@@ -295,7 +330,7 @@ def build(ws: Path, out: Path, reuse_audit: bool = False) -> dict:
     body = "\n\n".join(f"% --- {f.name}\n{expand(t)}" for f, t in texts.items() if "abstract" not in f.name)
     n_unverified = sum(len(re.findall(r"\\unverified", t)) for t in stripped.values())
     n_verified = sum(len(re.findall(r"\\leanref\{", t)) for t in stripped.values())
-    appendix = [_audit_appendix(report, names), _dependency_graph(report, [n for n in names if n in lock] or names),
+    appendix = [_audit_appendix(report, names), _dependency_graph(report, names),
                 _falsify_appendix(ws)]
     if meta.get("include_lean_sources", True):
         appendix.append(_sources_appendix(project))

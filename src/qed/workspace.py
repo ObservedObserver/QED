@@ -48,6 +48,22 @@ def link_shared_packages(lean_dir: Path) -> str:
     return f"linked {dst} -> {src_pkgs}"
 
 
+def cmd_link(args) -> int:
+    """Make a checked-out Lake project (an example, a colleague's workspace) buildable without a second Mathlib."""
+    project = Path(args.project).resolve()
+    if not (project / "lakefile.toml").exists() and not (project / "lakefile.lean").exists():
+        print(f"qed link: {project} is not a Lake project")
+        return 2
+    base_tc = (paths.lean_base() / "lean-toolchain")
+    if base_tc.exists() and (project / "lean-toolchain").exists() and \
+            base_tc.read_text().strip() != (project / "lean-toolchain").read_text().strip():
+        print(f"qed link: toolchain mismatch (project: {(project / 'lean-toolchain').read_text().strip()}, "
+              f"QED base: {base_tc.read_text().strip()}); build it standalone with `lake exe cache get && lake build`")
+        return 1
+    print(link_shared_packages(project))
+    return 0
+
+
 def cmd_init(args) -> int:
     root = Path(args.dir).resolve()
     ws = root / paths.WORKSPACE_DIRNAME

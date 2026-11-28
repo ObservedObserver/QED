@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(a) variant payoffs in [0,2], existence level",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/a_var_bigpayoff_existence.py",
+  "checked": 600801,
+  "skipped": 839199,
+  "counterexamples": [],
+  "exhausted": false,
+  "stdout": "(game, profile, s) triples examined: 1440000; with regret pair in the tested region: 600801\n  exact-NE (support enumeration): 600801",
+  "stderr": "",
+  "seconds": 10.82,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

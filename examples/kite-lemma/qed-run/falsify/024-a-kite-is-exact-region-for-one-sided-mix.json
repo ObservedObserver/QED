@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(a) kite is exact region for one-sided mixing",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/a_kite_tightness.py",
+  "checked": 2002,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "points tested: 2002; of which inside K_s: 286",
+  "stderr": "",
+  "seconds": 0.28,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

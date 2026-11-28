@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(c) as stated, brute-force grid sup",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/c_gridsup.py",
+  "checked": 23,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 10.22,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

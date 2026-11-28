@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(a) variant s in [1/2,1), constructions",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/a_var_s_half_to_one.py",
+  "checked": 892459,
+  "skipped": 7541,
+  "counterexamples": [],
+  "exhausted": false,
+  "stdout": "(game, profile, s) triples examined: 900000; with regret pair in the tested region: 892459\n  self: 841778\n  col-mix: 26025\n  row-mix: 24656",
+  "stderr": "",
+  "seconds": 18.47,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

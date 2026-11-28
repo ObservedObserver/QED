@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(c) as stated, explicit witness",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/c_asstated.py",
+  "checked": 7650,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "witness: Y=1, X = 1 - r/(1-r) - min(eps/2, 1 - r/(1-r))",
+  "stderr": "",
+  "seconds": 0.14,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

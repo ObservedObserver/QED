@@ -98,7 +98,14 @@ def uncached_imports(project: Path, mods: dict[str, Path]) -> list[dict]:
         return []
     pkgs = project / ".lake" / "packages"
     if not pkgs.is_dir():
-        return []
+        lakefile = next((project / n for n in ("lakefile.toml", "lakefile.lean") if (project / n).exists()), None)
+        if lakefile is None or "require" not in lexer.strip_comments_and_strings(lakefile.read_text()).replace("#", " "):
+            return []
+        # Dependencies declared but not present: Lake would clone and compile them from scratch.
+        return [{"file": lakefile.name, "line": 1, "col": 0, "severity": "error", "category": "missing_import", "module": "(dependencies)",
+                 "message": "the project's dependencies are not installed (.lake/packages is missing); refusing to let Lake clone and build them",
+                 "hint": f"Run `qed link {project}` to reuse the Mathlib installed by `qed setup`, or build standalone with "
+                         "`lake exe cache get && lake build` (downloads the full Mathlib cache, ~7 GB)."}]
     roots = {}
     for pkg in pkgs.iterdir():
         if pkg.is_dir():

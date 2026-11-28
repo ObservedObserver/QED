@@ -1,0 +1,53 @@
+{
+  "verdict": "counterexample_found",
+  "mode": "script",
+  "label": "(b) variant constant 2-2r",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/b_var_const_2m2r.py",
+  "checked": 98758,
+  "skipped": 0,
+  "counterexamples": [
+    {
+      "r": "1/24",
+      "X": "14/15",
+      "Y": "1",
+      "X+Y": "29/15",
+      "bound": "23/12"
+    },
+    {
+      "r": "1/24",
+      "X": "15/16",
+      "Y": "1",
+      "X+Y": "31/16",
+      "bound": "23/12"
+    },
+    {
+      "r": "1/24",
+      "X": "1",
+      "Y": "14/15",
+      "X+Y": "29/15",
+      "bound": "23/12"
+    },
+    {
+      "r": "1/24",
+      "X": "1",
+      "Y": "15/16",
+      "X+Y": "31/16",
+      "bound": "23/12"
+    },
+    {
+      "r": "1/20",
+      "X": "9/10",
+      "Y": "1",
+      "X+Y": "19/10",
+      "bound": "19/10"
+    }
+  ],
+  "exhausted": true,
+  "stdout": "cases with hypothesis true: 85681",
+  "stderr": "",
+  "seconds": 0.6,
+  "note": ""
+}

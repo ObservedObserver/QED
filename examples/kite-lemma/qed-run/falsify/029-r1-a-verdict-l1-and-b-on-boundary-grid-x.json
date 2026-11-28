@@ -1,0 +1,21 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "quick",
+  "label": "R1-A verdict: L1 and (b) on boundary grid X,Y in {0,1} and r extremes",
+  "claim": "r < (1-r)*((1-X)+(1-Y)) and X+Y < 2-r/(1-r)",
+  "domains": [
+    "r=RS",
+    "X=G",
+    "Y=G"
+  ],
+  "where": "hyp(r,X,Y)",
+  "script": null,
+  "checked": 16396,
+  "skipped": 3287,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.19,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

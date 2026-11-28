@@ -1,0 +1,20 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "quick",
+  "label": "no graph with 4<=n<=2000 meets m>=1000n (max m = C(n,2))",
+  "claim": "not (m >= 1000*n)",
+  "domains": [
+    "n=range(4,2001)",
+    "m=[n*(n-1)//2]"
+  ],
+  "where": null,
+  "script": null,
+  "checked": 1997,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.03,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

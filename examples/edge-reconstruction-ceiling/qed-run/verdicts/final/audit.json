@@ -1,0 +1,565 @@
+{
+  "tool": "qed audit",
+  "project": "lean",
+  "targets": [
+    {
+      "name": "Research.edge_reconstruction_linear_density",
+      "exists": true,
+      "raw_print_axioms": "'Research.edge_reconstruction_linear_density' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V),\n  4 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext",
+        "sorryAx"
+      ],
+      "nonstandard_axioms": [
+        "sorryAx"
+      ],
+      "fingerprint": "sha256:c1d69deed768b49eaff5f9922db026837481fcc449627050d6cc2481a976f6f8",
+      "depends_on_definitions": [
+        "Research.EdgeHypomorphic",
+        "Research.EdgeReconstructible"
+      ],
+      "locked_fingerprint": "sha256:c1d69deed768b49eaff5f9922db026837481fcc449627050d6cc2481a976f6f8",
+      "locked_statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V),\n  4 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → Research.EdgeReconstructible G"
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "fail",
+      "summary": "1 forbidden construct(s) in sources",
+      "findings": [
+        {
+          "file": "Research/Main.lean",
+          "module": "Research.Main",
+          "rule": "sorry",
+          "severity": "error",
+          "line": 13,
+          "col": 3,
+          "why": "`sorry` leaves the proof unfinished",
+          "text": "sorry"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 5 module(s) succeeded in 11.9s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "fail",
+      "summary": "target(s) depend on sorryAx: Research.edge_reconstruction_linear_density",
+      "declarations": [
+        "Research.edge_reconstruction_linear_density"
+      ]
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems and match their locked statements"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 4 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "file": "Research/Main.lean",
+      "line": 10,
+      "col": 8,
+      "severity": "warning",
+      "message": "declaration uses `sorry`",
+      "category": "sorry",
+      "hint": "A declaration still depends on `sorry`. It is unproven; finish it or record it as open in record.md."
+    }
+  ],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "5d6d4544b7147020b9da1644d5c2d6599d9f58bb0407648be39b3890c2bc3d77",
+    "Research.Basics": "7847bfa2a7fb27978007619d3c3e890d4a4deebd1c2b7d6c435ed424a66fc03a",
+    "Research.Defs": "647e366d0364233d403b56da594d7431304ed763d4fd1f75b63c5052e847fdd3",
+    "Research.Main": "3b5ba115f1d4d61f4420bab7aea8a7f59aef26975a2bdf9c0b7d24ac5b91aa37",
+    "Research.Range": "a8e18b40c104f7952a6361ab5bfbe250f49a36bd169ea20a42bc2f7f51b5813f"
+  },
+  "build_seconds": 11.9,
+  "dependencies": {
+    "Research.EdgeHypomorphic": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{V W : Type u} → SimpleGraph V → SimpleGraph W → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.EdgeReconstructible": {
+      "kind": "def",
+      "module": "Research.Defs",
+      "statement": "{V : Type u} → SimpleGraph V → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic"
+      ]
+    },
+    "Research.edge_reconstruction_linear_density": {
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V),\n  4 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext",
+        "sorryAx"
+      ],
+      "uses": [
+        "Research.EdgeReconstructible"
+      ]
+    },
+    "Research.EdgeHypomorphic.trans": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {U V W : Type u} {F : SimpleGraph U} {G : SimpleGraph V} {H : SimpleGraph W},\n  Research.EdgeHypomorphic F G → Research.EdgeHypomorphic G H → Research.EdgeHypomorphic F H",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic"
+      ]
+    },
+    "Research.claw_not_iso_triK1": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "¬Nonempty (Research.claw ≃g Research.triK1)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.claw",
+        "Research.claw_not_iso",
+        "Research.triK1"
+      ]
+    },
+    "Research.claw": {
+      "kind": "def",
+      "module": "Research.Basics",
+      "statement": "SimpleGraph (Fin 4)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.isoDeleteEdge": {
+      "kind": "def",
+      "module": "Research.Basics",
+      "statement": "{V : Type u_1} →\n  {W : Type u_2} →\n    {G : SimpleGraph V} →\n      {H : SimpleGraph W} → (f : G ≃g H) → (e : Sym2 V) → G.deleteEdges {e} ≃g H.deleteEdges {Sym2.map (⇑f) e}",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.card_ge_of_dense": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u_1} [Finite V] (G : SimpleGraph V),\n  1 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → 2001 ≤ Nat.card V",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.ncard_edgeSet_le_choose_two"
+      ]
+    },
+    "Research.EdgeHypomorphic.symm": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W}, Research.EdgeHypomorphic G H → Research.EdgeHypomorphic H G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic"
+      ]
+    },
+    "Research.edgeReconstructible_bot": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u} [Finite V], Research.EdgeReconstructible ⊥",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic",
+        "Research.EdgeHypomorphic.card_eq",
+        "Research.EdgeHypomorphic.ncard_edgeSet_eq",
+        "Research.EdgeReconstructible"
+      ]
+    },
+    "Research.instDecidableRelFinOfNatNatAdjTriK1": {
+      "kind": "def",
+      "module": "Research.Basics",
+      "statement": "DecidableRel Research.triK1.Adj",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.triK1"
+      ]
+    },
+    "Research.triK1": {
+      "kind": "def",
+      "module": "Research.Basics",
+      "statement": "SimpleGraph (Fin 4)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.EdgeHypomorphic.card_eq": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W}, Research.EdgeHypomorphic G H → Nat.card V = Nat.card W",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic"
+      ]
+    },
+    "Research.clawSwap": {
+      "kind": "def",
+      "module": "Research.Basics",
+      "statement": "Equiv.Perm (Sym2 (Fin 4))",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.EdgeHypomorphic.of_iso": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H), Research.EdgeHypomorphic G H",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic",
+        "Research.isoDeleteEdge"
+      ]
+    },
+    "Research.claw_deck": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ e ∈ Research.claw.edgeSet,\n  ∃ σ,\n    ∀ (a b : Fin 4),\n      (Research.triK1.deleteEdges {Research.clawSwap e}).Adj (σ a) (σ b) ↔ (Research.claw.deleteEdges {e}).Adj a b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.claw",
+        "Research.clawSwap",
+        "Research.instDecidableRelFinOfNatNatAdjClaw",
+        "Research.instDecidableRelFinOfNatNatAdjTriK1",
+        "Research.triK1"
+      ]
+    },
+    "Research.ncard_edgeSet_eq_of_iso": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u_1} {W : Type u_2} {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H), G.edgeSet.ncard = H.edgeSet.ncard",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.EdgeHypomorphic.refl": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u} (G : SimpleGraph V), Research.EdgeHypomorphic G G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic",
+        "Research.EdgeHypomorphic.of_iso"
+      ]
+    },
+    "Research.ncard_edgeSet_le_choose_two": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u_1} [Finite V] (G : SimpleGraph V), G.edgeSet.ncard ≤ (Nat.card V).choose 2",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.claw_not_iso": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ (σ : Equiv.Perm (Fin 4)), ¬∀ (a b : Fin 4), Research.triK1.Adj (σ a) (σ b) ↔ Research.claw.Adj a b",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.claw",
+        "Research.instDecidableRelFinOfNatNatAdjClaw",
+        "Research.instDecidableRelFinOfNatNatAdjTriK1",
+        "Research.triK1"
+      ]
+    },
+    "Research.instDecidableRelFinOfNatNatAdjClaw": {
+      "kind": "def",
+      "module": "Research.Basics",
+      "statement": "DecidableRel Research.claw.Adj",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.claw"
+      ]
+    },
+    "Research.ncard_edgeSet_deleteEdges_singleton": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V : Type u_1} [Finite V] (G : SimpleGraph V) {e : Sym2 V},\n  e ∈ G.edgeSet → (G.deleteEdges {e}).edgeSet.ncard + 1 = G.edgeSet.ncard",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.clawSwap_mem": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ (e : Sym2 (Fin 4)), e ∈ Research.claw.edgeSet ↔ Research.clawSwap e ∈ Research.triK1.edgeSet",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.claw",
+        "Research.clawSwap",
+        "Research.instDecidableRelFinOfNatNatAdjClaw",
+        "Research.instDecidableRelFinOfNatNatAdjTriK1",
+        "Research.triK1"
+      ]
+    },
+    "Research.claw_edgeHypomorphic_triK1": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "Research.EdgeHypomorphic Research.claw Research.triK1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic",
+        "Research.claw",
+        "Research.clawSwap",
+        "Research.clawSwap_mem",
+        "Research.claw_deck",
+        "Research.triK1"
+      ]
+    },
+    "Research.not_forall_edgeReconstructible_of_four_le": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "¬∀ (V : Type) [Finite V] (G : SimpleGraph V), 4 ≤ Nat.card V → Research.EdgeReconstructible G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeReconstructible",
+        "Research.claw",
+        "Research.claw_not_edgeReconstructible"
+      ]
+    },
+    "Research.EdgeHypomorphic.ncard_edgeSet_eq": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V W : Type u} {G : SimpleGraph V} {H : SimpleGraph W},\n  Research.EdgeHypomorphic G H → G.edgeSet.ncard = H.edgeSet.ncard",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic"
+      ]
+    },
+    "Research.EdgeReconstructible.of_iso": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "∀ {V V' : Type u} {G : SimpleGraph V} {G' : SimpleGraph V'} (f : G ≃g G'),\n  Research.EdgeReconstructible G → Research.EdgeReconstructible G'",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic",
+        "Research.EdgeHypomorphic.of_iso",
+        "Research.EdgeHypomorphic.trans",
+        "Research.EdgeReconstructible"
+      ]
+    },
+    "Research.claw_not_edgeReconstructible": {
+      "kind": "theorem",
+      "module": "Research.Basics",
+      "statement": "¬Research.EdgeReconstructible Research.claw",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeReconstructible",
+        "Research.claw",
+        "Research.claw_edgeHypomorphic_triK1",
+        "Research.claw_not_iso_triK1",
+        "Research.triK1"
+      ]
+    },
+    "Research.edge_reconstruction_linear_density_of_card_le_2000": {
+      "kind": "theorem",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V),\n  Nat.card V ≤ 2000 → 4 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeReconstructible",
+        "Research.card_ge_2001_of_dense"
+      ]
+    },
+    "Research.edgeSet_ncard_le_choose_two": {
+      "kind": "theorem",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V), G.edgeSet.ncard ≤ (Nat.card V).choose 2",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.edge_reconstruction_linear_density_of_card_le_2001": {
+      "kind": "theorem",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V),\n  Nat.card V ≤ 2001 → 4 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeReconstructible",
+        "Research.card_ge_2001_of_dense",
+        "Research.edgeReconstructible_of_choose_two_le_ncard"
+      ]
+    },
+    "Research.eq_top_of_choose_two_le_ncard": {
+      "kind": "theorem",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V), (Nat.card V).choose 2 ≤ G.edgeSet.ncard → G = ⊤",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.edgeSet_ncard_le_choose_two"
+      ]
+    },
+    "Research.edgeReconstructible_of_choose_two_le_ncard": {
+      "kind": "theorem",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V), (Nat.card V).choose 2 ≤ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic",
+        "Research.EdgeReconstructible",
+        "Research.eq_top_of_choose_two_le_ncard"
+      ]
+    },
+    "Research.card_ge_2001_of_dense": {
+      "kind": "theorem",
+      "module": "Research.Range",
+      "statement": "∀ {V : Type u} [Finite V] (G : SimpleGraph V), 1 ≤ Nat.card V → 1000 * Nat.card V ≤ G.edgeSet.ncard → 2001 ≤ Nat.card V",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.edgeSet_ncard_le_choose_two"
+      ]
+    }
+  },
+  "ok": false,
+  "verdict": "REJECTED",
+  "seconds": 45.6,
+  "timestamp": "2026-11-28T04:27:52-0800"
+}

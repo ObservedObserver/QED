@@ -1,0 +1,78 @@
+\section{Introduction}
+
+\paragraph{The problem as given.}
+The problem statement of this run attributes two of its three claims to ``Lemma~2.3(a) and the
+welfare-cap step in the proof of Lemma~2.3(b)'' of a paper entitled \emph{An Exact Polynomial-Time
+Algorithm for $1/5$-Approximate Nash Equilibria in Bimatrix Games}~\cite{source}.
+\textbf{We could not retrieve that paper.} Searches by title returned no result and no arXiv
+identifier is known to us; the paper is cited here exactly as it is named in the problem
+statement, and everything we say about it is second-hand. In particular we have not compared our
+statements with its Lemma~2.3, and the remark in the problem statement that the case $r=\tfrac15$
+of claim~(b) ``is the bound $X+Y<\tfrac74$ used in the paper'' is unchecked (the arithmetic
+$2-\tfrac{1/5}{4/5}=\tfrac74$ is of course correct). The third claim, (c), was added by the
+problem statement itself.
+
+The setting is a bimatrix game $(R,C)$ with real payoff matrices whose entries lie in $[0,1]$,
+mixed strategies $x$, $y$ of the row and the column player, and the \emph{regrets}
+\[
+  f_1(x,y)=\max_i (Ry)_i-x^{\top}Ry,\qquad f_2(x,y)=\max_j (x^{\top}C)_j-x^{\top}Cy .
+\]
+A profile $(x,y)$ is an \emph{$s$-approximate Nash equilibrium} if both regrets are at most $s$.
+For a real number $s$ the \emph{$s$-kite} is
+\[
+  K_s=\bigl\{(r_1,r_2)\in\mathbb{R}^2:\ r_1\ge 0,\ r_2\ge 0,\ (1-s)r_1+sr_2\le s,\ sr_1+(1-s)r_2\le s\bigr\}.
+\]
+The three claims are:
+\begin{itemize}
+\item[(a)] \emph{Kite mixing.} Let $s\in(0,\tfrac12)$. If $(f_1(x,y),f_2(x,y))\in K_s$ for some
+  profile $(x,y)$, then the game has an $s$-approximate Nash equilibrium.
+\item[(b)] \emph{Welfare cap.} Let $r\in(0,\tfrac12)$ and $X,Y\in[0,1]$. If
+  $\max\{(1-r)(1-X)+r(1-Y),\ r(1-X)+(1-r)(1-Y)\}>r$, then $X+Y<2-r/(1-r)$.
+\item[(c)] \emph{Sharpness.} For every $r\in(0,\tfrac12)$ and $\varepsilon>0$ there are
+  $X,Y\in[0,1]$ satisfying the hypothesis of (b) with $X+Y>2-r/(1-r)-\varepsilon$.
+\end{itemize}
+
+\paragraph{Context.}
+The following is what our literature pass could confirm; it is not a survey.
+Deligkas, Fasoulakis and Markakis~\cite{DFM} give a polynomial-time algorithm that computes
+$(\tfrac13+\delta)$-approximate Nash equilibria; they use the same regret functions as above. Their
+introduction reports the earlier polynomial-time guarantees $\tfrac34$, $\tfrac12$,
+$\approx 0.382$, $0.364$ and $0.3393+\delta$ (the last due to Tsaknakis and Spirakis); we did not
+retrieve those earlier papers and repeat the list second-hand. The output profiles
+of~\cite{DFM} are convex combinations in which one player mixes between two strategies while the
+other player's strategy is kept; this is the closest published relative of claim~(a) that we
+found. Chen, Deng, Huang, Li and Li~\cite{CDHLL} show that the analysis of the Tsaknakis--Spirakis
+algorithm is tight at $0.3393$. According to its abstract, a paper of D.~Li and H.~Li~\cite{LL}
+obtains $\approx 0.30954+\delta$. On the hardness side, according to its abstract,
+Rubinstein~\cite{Rub} shows that, under an exponential-time hypothesis for PPAD, finding an
+$\varepsilon$-approximate equilibrium for some constant $\varepsilon$ requires quasi-polynomial
+time. Deligkas, Fearnley and Savani~\cite{DFS} study approximate equilibria under welfare-type
+constraints (abstract only; the link to the quantity $X+Y$ in (b) is thematic). We found no
+published statement of the region $K_s$, of the name ``kite'', or of claims (b) and (c); we treat
+them as terminology and statements of the unretrieved source paper. Mathlib (tag
+\texttt{v4.36.0}) contains no development of Nash equilibria or bimatrix games that our search
+could find, so all notions are defined in the project.
+
+\paragraph{What is proved.}
+Claims (a), (b), (c) are the Lean theorems \lean{Research.kite_mixing},
+\lean{Research.welfare_cap} and \lean{Research.welfare_cap_sharp}
+(Theorems~\ref{thm:kite}, \ref{thm:cap}, \ref{thm:sharp}). All three are elementary. For (b) one
+bounds both arguments of the maximum by $(1-r)\bigl((1-X)+(1-Y)\bigr)$; for (c) one takes $Y=1$
+and $X$ slightly below $1-r/(1-r)$. For (a), if both regrets are at most $s$ there is nothing to
+do; otherwise a player with regret $\rho>s$ (there is at most one, Proposition~\ref{prop:geometry}) keeps weight $s/\rho$ on
+the old strategy and moves weight $1-s/\rho$ to a best response against the opponent. This lowers the mover's regret
+to at most $s$, and raises the other player's regret to at most
+$(s/\rho)\rho'+(1-s/\rho)$, where $\rho'$ is the other regret; the kite inequality is what makes
+this bound at most $s$.
+
+\paragraph{Where the difficulty was.}
+Not in the mathematics. The points that needed care were of a different kind.
+First, claim~(a) as stated only asserts that \emph{some} $s$-approximate equilibrium exists, and
+that also follows from Nash's theorem with no hypothesis on the regrets
+(Remark~\ref{rem:nash}); the locked Lean statement therefore does not by itself certify the
+construction. We address this by stating the stronger Lean theorem
+\lean{Research.kite_mixing_explicit} (Theorem~\ref{thm:explicit}) and the choice-free lemmas
+behind it (Lemmas~\ref{lem:row} and~\ref{lem:col}).
+Second, several hypotheses of the locked statements turned out not to be used by the proofs
+(Remarks~\ref{rem:unused-kite} and~\ref{rem:unused-cap}), while several neighbouring
+statements are false; Section~\ref{sec:discussion} lists the latter with exact counterexamples.

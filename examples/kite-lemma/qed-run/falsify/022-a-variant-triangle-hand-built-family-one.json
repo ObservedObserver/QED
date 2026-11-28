@@ -1,0 +1,129 @@
+{
+  "verdict": "counterexample_found",
+  "mode": "script",
+  "label": "(a) variant triangle, hand-built family, one-sided exact",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/a_family_triangle.py",
+  "checked": 502,
+  "skipped": 0,
+  "counterexamples": [
+    {
+      "s": "1/1000",
+      "R": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1/500",
+          "1"
+        ]
+      ],
+      "C": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "x": [
+        "1",
+        "0"
+      ],
+      "y": [
+        "1",
+        "0"
+      ],
+      "regrets": [
+        "1/500",
+        "0"
+      ],
+      "what_fails": "no s-NE of the form (x',y) or (x,y')",
+      "game_still_has_exact_NE": "(e2,e2)"
+    },
+    {
+      "s": "1/500",
+      "R": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1/250",
+          "1"
+        ]
+      ],
+      "C": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "x": [
+        "1",
+        "0"
+      ],
+      "y": [
+        "1",
+        "0"
+      ],
+      "regrets": [
+        "1/250",
+        "0"
+      ],
+      "what_fails": "no s-NE of the form (x',y) or (x,y')",
+      "game_still_has_exact_NE": "(e2,e2)"
+    },
+    {
+      "s": "3/1000",
+      "R": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "3/500",
+          "1"
+        ]
+      ],
+      "C": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "x": [
+        "1",
+        "0"
+      ],
+      "y": [
+        "1",
+        "0"
+      ],
+      "regrets": [
+        "3/500",
+        "0"
+      ],
+      "what_fails": "no s-NE of the form (x',y) or (x,y')",
+      "game_still_has_exact_NE": "(e2,e2)"
+    }
+  ],
+  "exhausted": true,
+  "stdout": "values of s: 502; games in which (e2,e2) is an exact NE: 502",
+  "stderr": "",
+  "seconds": 0.09,
+  "note": ""
+}

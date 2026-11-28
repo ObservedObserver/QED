@@ -1,0 +1,174 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{What the formal statements certify, and what they do not}
+
+\paragraph{Certified.}
+The audit reproduced in Appendix~A covers the twelve Lean theorems cited with a badge in
+Section~\ref{sec:results}: each compiles in a clean build, depends on no \texttt{sorry}, uses only
+the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and, for the three
+locked targets, has a statement identical to the one locked before any proof was written. What
+is thereby certified is exactly the Lean statements, read with the definitions of
+Section~\ref{sec:prelim}.
+
+\paragraph{Not certified.}
+\begin{itemize}
+\item \emph{Faithfulness to the source paper.} The source paper~\cite{source} could not be
+  retrieved. Whether Theorems~\ref{thm:kite} and~\ref{thm:cap} agree with its Lemma~2.3, and
+  whether the three-case construction $W_s$ is the construction used there, is unknown to us.
+\item \emph{Faithfulness of the Lean definitions to the prose definitions.} This was reviewed
+  by an independent AI verifier before the statements were locked (including sanity checks that
+  the hypotheses are jointly satisfiable and that the kite hypothesis does not force the given
+  profile to be an $s$-approximate equilibrium already), but it is a matter of reading, not of
+  machine checking. The definitions are short and are printed in the appendix.
+\item \emph{The construction, as far as Theorem~\ref{thm:kite} is concerned.} As explained in
+  Remark~\ref{rem:nash}, the locked statement (a) is an existence statement that holds for
+  reasons unrelated to the kite. The statements that do certify the one-sided mixing construction
+  are Theorem~\ref{thm:explicit} and Lemmas~\ref{lem:row}, \ref{lem:col}; these were not locked
+  in advance but were added to the verified ledger after passing the same audit.
+\item \emph{Necessity of the kite.} Nothing in Lean says that the kite inequalities are needed.
+  Proposition~\ref{prop:converse}, Example~\ref{ex:third} and Remark~\ref{rem:exact-region} are
+  not formalized.
+\item \emph{Anything algorithmic.} No statement about running time, about computing $W_s$, or
+  about the role of these lemmas in an algorithm for $\tfrac15$-approximate equilibria is made
+  or formalized. The Lean definition of $W_s$ is noncomputable (Remark~\ref{rem:explicit}).
+\item \emph{The prose.} The proofs in Section~\ref{sec:results}, the propositions and the
+  corollary marked ``not formalized'', and all remarks were written by an AI system and have not
+  been reviewed by a human.
+\end{itemize}
+
+\subsection{Refuted neighbouring claims}
+
+Before and during the proof attempts, the claims and a number of variants were tested in exact
+rational arithmetic. Appendix~C tabulates all thirty logged runs; the table is generated
+from the logs and we refer to it for the outcomes and case counts (it truncates long
+counterexamples; the complete ones are in the items below and in the logs). Runs that found no
+counterexample are evidence only: the games tested had at most $4\times 4$ pure strategies and
+all parameters were rationals with small denominators.
+
+Seven neighbouring claims were refuted by an explicit counterexample and are recorded as
+excluded in the project ledger. We list them with the recorded counterexamples; the arithmetic
+of each can be checked by hand. Write $B(r)=2-r/(1-r)$.
+
+\begin{enumerate}
+\item \emph{``(b) holds for $r\in(\tfrac12,1)$.''} False: $r=\tfrac{51}{100}$, $X=0$,
+  $Y=\tfrac{29}{30}$. The second argument of the maximum is
+  $\tfrac{51}{100}+\tfrac{49}{100}\cdot\tfrac1{30}>r$, but $X+Y=\tfrac{29}{30}>\tfrac{47}{49}=B(r)$
+  (run~004).
+\item \emph{``(b) holds with the smaller constant $2-2r$.''} False: $r=\tfrac1{24}$,
+  $X=\tfrac{14}{15}$, $Y=1$. The first argument of the maximum is
+  $\tfrac{23}{24}\cdot\tfrac1{15}>\tfrac1{24}$, but $X+Y=\tfrac{29}{15}>\tfrac{23}{12}=2-2r$
+  (run~007). This is consistent with Theorem~\ref{thm:sharp}, since $2-2r<B(r)$ for
+  $0<r<\tfrac12$.
+\item \emph{``(b) holds with the non-strict hypothesis $\max\{\dots\}\ge r$.''} False:
+  $r=\tfrac1{24}$, $X=1$, $Y=\tfrac{22}{23}$. The maximum equals
+  $\tfrac{23}{24}\cdot\tfrac1{23}=r$, and $X+Y=\tfrac{45}{23}=B(r)$, so the strict conclusion
+  fails (run~008).
+\item \emph{``(b) holds when $X$, $Y$ may lie outside $[0,1]$.''} False: $r=\tfrac1{20}$,
+  $X=-\tfrac1{20}$, $Y=2$: the first argument of the maximum is
+  $\tfrac{19}{20}\cdot\tfrac{21}{20}-\tfrac1{20}>r$, but
+  $X+Y=\tfrac{39}{20}>\tfrac{37}{19}=B(r)$ (run~009). By Lemma~\ref{lem:caphalf} it is the
+  upper bounds $X,Y\le 1$ that matter, not the lower bounds; here $Y>1$.
+\item \emph{``If the regret pair lies in the triangle $r_1,r_2\ge 0$, $r_1+r_2\le 2s$, then
+  there is an $s$-approximate equilibrium of the form $(x',y)$ or $(x,y')$.''} False:
+  \[
+    R=\begin{pmatrix}0&\tfrac1{12}\\[2pt] \tfrac14&0\end{pmatrix},\quad
+    C=\begin{pmatrix}\tfrac{11}{12}&\tfrac23\\[2pt] 1&\tfrac23\end{pmatrix},\quad
+    x=e_1,\quad y=\bigl(\tfrac14,\tfrac34\bigr),\quad s=\tfrac1{10},
+  \]
+  with regret pair $(0,\tfrac3{16})$, which lies in the triangle but not in $K_s$ (run~015).
+\item \emph{``The one-sided statement of the previous item holds on the kite for payoffs in
+  $[0,2]$.''} False:
+  \[
+    R=\begin{pmatrix}\tfrac{17}{12}&\tfrac76\\[2pt] \tfrac76&\tfrac12\\[2pt] \tfrac{23}{12}&\tfrac{19}{12}\end{pmatrix},\quad
+    C=\begin{pmatrix}\tfrac76&\tfrac{13}{12}\\[2pt] \tfrac{11}{12}&\tfrac12\\[2pt] 2&\tfrac14\end{pmatrix},\quad
+    x=e_1,\quad y=e_2,\quad s=\tfrac13,
+  \]
+  with regret pair $(\tfrac5{12},\tfrac1{12})\in K_s$ (run~018).
+\item \emph{``$W_s(x,y)$ is an $s$-approximate equilibrium when the kite inequality
+  $(1-s)r_1+sr_2\le s$ is dropped.''} False; see Example~\ref{ex:third} (run~030).
+\end{enumerate}
+
+In items 5 and 6 what is refuted is the \emph{one-sided} claim, that is, the existence of an
+$s$-approximate equilibrium differing from $(x,y)$ in one player's strategy only. The logs
+establish this by exact enumeration of the vertices of the polytopes of admissible $x'$ and
+$y'$. The corresponding \emph{existence} claims (``the game has an $s$-approximate
+equilibrium'') were not refuted and, by Remark~\ref{rem:nash}, cannot be: in every tested game
+an exact equilibrium was found by support enumeration (runs 016, 019, 020). Two further logged
+counterexample families refute the one-sided claim for every tested $s\in(0,\tfrac12)$:
+$R=\bigl(\begin{smallmatrix}0&0\\2s&1\end{smallmatrix}\bigr)$,
+$C=\bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$, $x=y=e_1$, with regret pair
+$(2s,0)$ on the boundary of the triangle (run~022), and
+$R=\bigl(\begin{smallmatrix}0&0\\s/(1-s)&2\end{smallmatrix}\bigr)$,
+$C=\bigl(\begin{smallmatrix}2&2\\0&2\end{smallmatrix}\bigr)$, $x=y=e_1$, with regret pair
+$(s/(1-s),0)\in K_s$ and payoffs up to $2$ (run~023). In both families $(e_2,e_2)$ is an exact
+equilibrium. Runs 014 and 017 record that the specific construction $W_s$ fails in the same two
+settings.
+
+\begin{example}[The construction fails without the first kite inequality]\label{ex:third}
+Not formalized. Let
+\[
+  R=\begin{pmatrix}0&0\\ \tfrac12&0\end{pmatrix},\qquad
+  C=\begin{pmatrix}0&0\\ 0&1\end{pmatrix},\qquad x=y=e_1,\qquad s=\tfrac14 .
+\]
+Both are payoff matrices. Here $Ry=(0,\tfrac12)$ and $x^{\top}Ry=0$, so $r_1=\tfrac12$;
+$x^{\top}C=(0,0)$, so $r_2=0$. The pair $(\tfrac12,0)$ satisfies $r_1,r_2\ge 0$ and
+$sr_1+(1-s)r_2=\tfrac18\le s$, but $(1-s)r_1+sr_2=\tfrac38>s$. The row regret exceeds $s$, the
+unique pure best response to $y$ is the second row, and $s/r_1=\tfrac12$, so
+$W_s(x,y)=(x',y)$ with $x'=(\tfrac12,\tfrac12)$. Then $f_1(x',y)=\tfrac12-\tfrac14=\tfrac14$,
+but $x'^{\top}C=(0,\tfrac12)$ and $x'^{\top}Cy=0$, so $f_2(x',y)=\tfrac12>s$.
+(The ledger entry and the generated table label the dropped inequality as
+``$s\,r_1+(1-s)\,r_2\le s$''; as the computation shows, the inequality violated by the recorded
+counterexample is $(1-s)r_1+sr_2\le s$, the third conjunct of \lean{Research.InKite}.)
+\end{example}
+
+\begin{remark}[A numerical observation on the shape of the kite]\label{rem:exact-region}
+Not formalized and not proved. On the two-parameter family
+$R=\bigl(\begin{smallmatrix}0&0\\ r_1&1\end{smallmatrix}\bigr)$,
+$C=\bigl(\begin{smallmatrix}1-r_2&1\\ 0&1\end{smallmatrix}\bigr)$, $x=y=e_1$, whose regret pair
+is $(r_1,r_2)$, run~024 tested, for six values of $s$ and all $(r_1,r_2)$ with $r_1>s\ge r_2$ on a
+grid of mesh $\tfrac1{40}$, whether an $s$-approximate equilibrium of the form $(x',y)$ or
+$(x,y')$ exists. At each of the $2002$ grid points this was the case exactly when
+$(r_1,r_2)\in K_s$. This suggests that the kite is the exact region in which one-sided mixing
+succeeds on this family; it is an observation on finitely many points of one family, and the
+mirror region $r_2>s\ge r_1$ was not run separately.
+\end{remark}
+
+Other variants survived testing without being proved or refuted here: (b) at the endpoint
+$r=\tfrac12$ and for $r\le 0$ (these two are in fact covered by Lemma~\ref{lem:caphalf} when
+$X,Y\le 1$); the construction $W_s$ for $s\in[\tfrac12,1)$ (covered by
+Theorem~\ref{thm:explicit}); and (b) for $r>1$, where the hypothesis was never satisfied on the
+test grid.
+
+\subsection{Limits, and the course of the run}
+
+The results are elementary and we make no claim of novelty: claims (a) and (b) are attributed by
+the problem statement to an existing paper, and (c) is a two-line computation. The contribution
+of this document is the formalization and the record of which hypotheses are used.
+
+No proof route failed. The decisions and incidents worth recording are the following. The Lean
+statements use plain functions and explicit finite sums rather than Mathlib's matrix and
+standard-simplex interfaces, because the latter were reported as deprecated in the Mathlib
+version used; equivalence of the hand-written notions with the Mathlib ones was checked by the
+statement verifier in a scratch file and is not part of the audited project. During the run,
+admissions to the verified ledger were refused several times with a build failure on unchanged
+sources; according to the run record this was caused by two audits running concurrently in the
+same project and was resolved by serializing them. It did not affect the final audit, which was
+run on its own.
+
+Open points that a reader may want to settle: (i) compare the statements with Lemma~2.3 of the
+source paper once it is available; (ii) formalize a necessity statement for the kite, for
+instance the equivalence suggested by Remark~\ref{rem:exact-region}; (iii) replace the locked
+existence statement (a) by a statement that names the one-sided form of the equilibrium, so that
+the main theorem no longer follows from Nash's theorem.
+
+\begin{thebibliography}{9}
+\bibitem{source} \emph{An Exact Polynomial-Time Algorithm for $1/5$-Approximate Nash Equilibria
+  in Bimatrix Games}. Cited as named in the problem statement of this run; authors, venue and
+  identifier unknown to us. \textbf{Not retrieved; not read.}
+\bibitem{DFM} Deligkas, Fasoulakis, Markakis. arXiv:2204.11525. (Source text consulted
+  for the definitions of the regrets and for the history of approximation guarantees.)
+\bibitem{CDHLL} Chen, Deng, Huang, Li, Li. arXiv:2107.01471.
+\bibitem{LL} D.~Li, H.~Li. arXiv:2610.05317. (Abstract only.)
+\bibitem{Rub} Rubinstein. arXiv:1606.04550. (Abstract only.)
+\bibitem{DFS} Deligkas, Fearnley, Savani. arXiv:1608.03574. (Abstract only.)
+\end{thebibliography}

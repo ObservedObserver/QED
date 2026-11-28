@@ -1,0 +1,19 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "quick",
+  "label": "target hypothesis m>=1000n unsatisfiable for 1<=n<=2000",
+  "claim": "n*(n-1)//2 < 1000*n or n==0",
+  "domains": [
+    "n=range(0,2001)"
+  ],
+  "where": null,
+  "script": null,
+  "checked": 2001,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.04,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

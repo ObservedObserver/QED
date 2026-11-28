@@ -1,0 +1,53 @@
+{
+  "verdict": "counterexample_found",
+  "mode": "script",
+  "label": "(b) variant r in [1/2,1)",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/b_var_r_half_to_one.py",
+  "checked": 282807,
+  "skipped": 0,
+  "counterexamples": [
+    {
+      "r": "51/100",
+      "X": "0",
+      "Y": "29/30",
+      "X+Y": "29/30",
+      "bound": "47/49"
+    },
+    {
+      "r": "51/100",
+      "X": "0",
+      "Y": "31/32",
+      "X+Y": "31/32",
+      "bound": "47/49"
+    },
+    {
+      "r": "51/100",
+      "X": "1/32",
+      "Y": "14/15",
+      "X+Y": "463/480",
+      "bound": "47/49"
+    },
+    {
+      "r": "51/100",
+      "X": "1/32",
+      "Y": "15/16",
+      "X+Y": "31/32",
+      "bound": "47/49"
+    },
+    {
+      "r": "51/100",
+      "X": "1/32",
+      "Y": "29/30",
+      "X+Y": "479/480",
+      "bound": "47/49"
+    }
+  ],
+  "exhausted": true,
+  "stdout": "r values: 63 in [1/2,1); cases with hypothesis true: 71329",
+  "stderr": "",
+  "seconds": 1.93,
+  "note": ""
+}

@@ -12,6 +12,7 @@ COMMANDS = {
     "setup": ("setup_cmd", "cmd_setup", "register skills with coding agents and bootstrap Lean/Mathlib/Python/LaTeX"),
     "doctor": ("doctor", "cmd_doctor", "verify the local toolchain end to end"),
     "init": ("workspace", "cmd_init", "create a .math-research/ workspace with a Lean project"),
+    "link": ("workspace", "cmd_link", "give an existing Lake project the shared Mathlib of the QED base project"),
     "lock": ("audit", "cmd_lock", "lock the statement of a target theorem"),
     "audit": ("audit", "cmd_audit", "zero-cheating audit of a Lean project"),
     "ledger": ("workspace", "cmd_ledger", "add audited lemmas to the verified ledger / re-verify it"),
@@ -43,6 +44,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--problem", help="problem statement text")
     s.add_argument("--problem-file", help="file containing the problem statement")
     s.add_argument("--json", action="store_true")
+
+    s = sub.add_parser("link", help=COMMANDS["link"][2])
+    s.add_argument("project", nargs="?", default=".", help="Lake project directory (e.g. a checked-out example)")
 
     for name in ("lock", "audit"):
         s = sub.add_parser(name, help=COMMANDS[name][2])

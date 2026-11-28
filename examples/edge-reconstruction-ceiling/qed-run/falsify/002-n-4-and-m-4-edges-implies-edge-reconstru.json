@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "n>=4 and m>=4 edges implies edge-reconstructible (n<=6 brute force)",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/edge_recon_small_m4.py",
+  "checked": 208,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "n: (iso classes, classes that are NOT edge-reconstructible): {1: (1, 0), 2: (2, 0), 3: (4, 0), 4: (11, 4), 5: (34, 4), 6: (156, 4)}\nmax edge count among non-reconstructible graphs, n>=4: None",
+  "stderr": "",
+  "seconds": 0.31,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

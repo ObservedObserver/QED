@@ -1,0 +1,393 @@
+{
+  "tool": "qed audit",
+  "project": "lean",
+  "targets": [
+    {
+      "name": "Research.muller_edge_reconstruction",
+      "exists": true,
+      "raw_print_axioms": "'Research.muller_edge_reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} [inst : Fintype V] (G : SimpleGraph V),\n  4 ≤ Fintype.card V → Fintype.card V ^ Fintype.card V ≤ 2 ^ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:4ea73d21596dc73b9d43abd3464b4336b25d5d2fd45faa4e036d874906057414",
+      "depends_on_definitions": [
+        "Research.EdgeHypomorphic",
+        "Research.EdgeReconstructible"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "pass",
+      "summary": "1 file(s) scanned, no forbidden constructs",
+      "findings": []
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 1 module(s) succeeded in 8.2s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "pass",
+      "summary": "no audited declaration depends on sorryAx",
+      "declarations": []
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems (lock check disabled: --no-lock)"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 1 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "file": "Research.lean",
+      "line": 72,
+      "col": 10,
+      "severity": "warning",
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 77,
+      "col": 10,
+      "severity": "warning",
+      "message": "`Set.mem_diff` has been deprecated: Use `Set.mem_sdiff` instead\n\nHint: Replace the deprecated name:\n  Set.mem_s̲diff",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 89,
+      "col": 10,
+      "severity": "warning",
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 146,
+      "col": 14,
+      "severity": "warning",
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 146,
+      "col": 26,
+      "severity": "warning",
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 147,
+      "col": 14,
+      "severity": "warning",
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 147,
+      "col": 26,
+      "severity": "warning",
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 161,
+      "col": 12,
+      "severity": "warning",
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 161,
+      "col": 23,
+      "severity": "warning",
+      "message": "`if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 162,
+      "col": 12,
+      "severity": "warning",
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 162,
+      "col": 23,
+      "severity": "warning",
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 169,
+      "col": 10,
+      "severity": "warning",
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 172,
+      "col": 10,
+      "severity": "warning",
+      "message": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research.lean",
+      "line": 358,
+      "col": 0,
+      "severity": "info",
+      "message": "'Research.muller_edge_reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    },
+    {
+      "file": "Research.lean",
+      "line": 359,
+      "col": 0,
+      "severity": "info",
+      "message": "'Research.muller_edge_reconstruction'' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "category": "other"
+    }
+  ],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "f999383f084aa01da4051177f0ebe04ff8c0528ba7791f01273c78570c5fbd74"
+  },
+  "build_seconds": 8.2,
+  "dependencies": {
+    "Research.iso_of_map_edges": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} {W : Type w} [inst : Fintype V] [inst_1 : Fintype W] (G : SimpleGraph V) (H : SimpleGraph W),\n  Fintype.card ↑H.edgeSet = Fintype.card ↑G.edgeSet →\n    ∀ (σ : V ≃ W), (∀ e ∈ G.edgeSet, Sym2.map (⇑σ) e ∈ H.edgeSet) → Nonempty (G ≃g H)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.muller_edge_reconstruction": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} [inst : Fintype V] (G : SimpleGraph V),\n  4 ≤ Fintype.card V → Fintype.card V ^ Fintype.card V ≤ 2 ^ G.edgeSet.ncard → Research.EdgeReconstructible G",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic",
+        "Research.EdgeReconstructible",
+        "Research.muller_edge_reconstruction'"
+      ]
+    },
+    "Research.muller_edge_reconstruction'": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} {W : Type w} [inst : Fintype V] (G : SimpleGraph V) (H : SimpleGraph W),\n  4 ≤ Fintype.card V →\n    Fintype.card V ^ Fintype.card V ≤ 2 ^ G.edgeSet.ncard → Research.EdgeHypomorphic G H → Nonempty (G ≃g H)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic",
+        "Research.core",
+        "Research.two_mul_factorial_lt_pow"
+      ]
+    },
+    "Research.EdgeHypomorphic": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{V : Type u} → {W : Type w} → SimpleGraph V → SimpleGraph W → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.kelly": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} {U : Type v} [inst : Fintype V] [inst_1 : Fintype U] (B : Finset (Sym2 V)) (X : SimpleGraph U),\n  Research.cnt B X * (Fintype.card ↑X.edgeSet - B.card) = ∑ f, Research.cnt B (X.deleteEdges {↑f})",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.cnt",
+        "Research.cnt.eq_1",
+        "Research.kelly.match_1_6"
+      ]
+    },
+    "Research.S": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{V : Type u} → {U : Type v} → [Fintype V] → [Fintype U] → Finset (Sym2 V) → SimpleGraph U → V ≃ U → Finset (Sym2 V)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.cnt.eq_1": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} {U : Type v} [inst : Fintype V] [inst_1 : Fintype U] (B : Finset (Sym2 V)) (X : SimpleGraph U),\n  Research.cnt B X = {σ | ∀ e ∈ B, Sym2.map (⇑σ) e ∈ X.edgeSet}.card",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.cnt"
+      ]
+    },
+    "Research.EdgeReconstructible": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{V : Type u} → SimpleGraph V → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.EdgeHypomorphic"
+      ]
+    },
+    "Research.cnt": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "{V : Type u} → {U : Type v} → [Fintype V] → [Fintype U] → Finset (Sym2 V) → SimpleGraph U → ℕ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.core": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} {W : Type w} [inst : Fintype V] [Fintype W] (G : SimpleGraph V) (H : SimpleGraph W)\n  (φ : ↑G.edgeSet ≃ ↑H.edgeSet),\n  (∀ (e : ↑G.edgeSet), Nonempty (G.deleteEdges {↑e} ≃g H.deleteEdges {↑(φ e)})) →\n    ¬Nonempty (G ≃g H) → 2 ^ Fintype.card ↑G.edgeSet ≤ 2 * (Fintype.card V).factorial",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.S",
+        "Research.cnt",
+        "Research.cnt_iso",
+        "Research.iso_of_map_edges",
+        "Research.kelly",
+        "Research.mobius"
+      ]
+    },
+    "Research.cnt_iso": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} {U : Type v} {W : Type w} [inst : Fintype V] [inst_1 : Fintype U] [inst_2 : Fintype W]\n  (B : Finset (Sym2 V)) {X : SimpleGraph U} {Y : SimpleGraph W} (ι : X ≃g Y), Research.cnt B X = Research.cnt B Y",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.cnt"
+      ]
+    },
+    "Research.two_mul_factorial_lt_pow": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ (n : ℕ), 3 ≤ n → 2 * n.factorial < n ^ n",
+      "axioms": [
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.kelly.match_1_6": {
+      "kind": "def",
+      "module": "Research",
+      "statement": "∀ {V : Type u_1} {U : Type u_2} (B : Finset (Sym2 V)) (σ : V ≃ U) (f : Sym2 U)\n  (motive : (∃ a ∈ B, Sym2.map (⇑σ) a = f) → Prop) (x : ∃ a ∈ B, Sym2.map (⇑σ) a = f),\n  (∀ (e : Sym2 V) (he : e ∈ B) (hef : Sym2.map (⇑σ) e = f), motive ⋯) → motive x",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.mobius": {
+      "kind": "theorem",
+      "module": "Research",
+      "statement": "∀ {V : Type u} {U : Type v} [inst : Fintype V] [inst_1 : Fintype U] (E A : Finset (Sym2 V)),\n  A ⊆ E →\n    ∀ (X : SimpleGraph U),\n      ∑ T ∈ (E \\ A).powerset, (-1) ^ T.card * ↑(Research.cnt (A ∪ T) X) = ↑{σ | Research.S E X σ = A}.card",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.S",
+        "Research.cnt"
+      ]
+    }
+  },
+  "ok": true,
+  "verdict": "ACCEPTED",
+  "seconds": 24.4,
+  "timestamp": "2026-11-28T04:03:05-0800"
+}

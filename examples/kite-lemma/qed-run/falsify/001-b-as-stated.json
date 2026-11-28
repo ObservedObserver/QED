@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(b) as stated",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/b_asstated.py",
+  "checked": 280922,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "r values: 62; cases with hypothesis true: 241478",
+  "stderr": "",
+  "seconds": 1.49,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

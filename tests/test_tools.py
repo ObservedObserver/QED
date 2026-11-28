@@ -153,5 +153,40 @@ class Ledger(LeanCase):
         self.assertEqual(names, {"Fixture.sumTo_succ", "Fixture.second", "Fixture.main"})
 
 
+class SourceBuildGuard(unittest.TestCase):
+    """The audit must never make Lake clone or compile a dependency such as Mathlib."""
+
+    def make(self, d, with_packages: bool, cached: bool):
+        import helpers
+        p = Path(d) / "proj"
+        (p / "P").mkdir(parents=True)
+        (p / "lakefile.toml").write_text('name = "p"\n[[require]]\nname = "mathlib"\nscope = "leanprover-community"\n[[lean_lib]]\nname = "P"\n')
+        (p / "P.lean").write_text("import Mathlib\nimport Mathlib.Tactic\ntheorem t : True := trivial\n")
+        if with_packages:
+            ml = p / ".lake/packages/mathlib"
+            (ml / "Mathlib").mkdir(parents=True)
+            (ml / "Mathlib.lean").write_text("")
+            (ml / "Mathlib/Tactic.lean").write_text("")
+            if cached:
+                (ml / ".lake/build/lib/lean/Mathlib").mkdir(parents=True)
+                (ml / ".lake/build/lib/lean/Mathlib/Tactic.olean").write_text("")
+        return helpers.audit.audit_project(p, ["t"], use_lock=False, timeout=30)
+
+    def test_missing_packages_are_not_cloned(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.make(d, with_packages=False, cached=False)
+            self.assertEqual(r["verdict"], "REJECTED")
+            self.assertEqual(r["diagnostics"][0]["category"], "missing_import")
+            self.assertIn("qed link", r["diagnostics"][0]["hint"])
+            self.assertFalse((Path(d) / "proj/.lake/packages").exists())
+
+    def test_uncached_module_is_refused_and_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.make(d, with_packages=True, cached=True)
+            self.assertEqual(r["verdict"], "REJECTED")
+            self.assertEqual([x["module"] for x in r["diagnostics"]], ["Mathlib"])
+            self.assertIn("cache", r["diagnostics"][0]["hint"])
+
+
 if __name__ == "__main__":
     unittest.main()

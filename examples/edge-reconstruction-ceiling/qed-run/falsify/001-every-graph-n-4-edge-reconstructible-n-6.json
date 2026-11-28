@@ -1,0 +1,198 @@
+{
+  "verdict": "counterexample_found",
+  "mode": "script",
+  "label": "every graph n>=4 edge-reconstructible (n<=6 brute force)",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/edge_recon_small.py",
+  "checked": 208,
+  "skipped": 0,
+  "counterexamples": [
+    {
+      "n": 4,
+      "m": 2,
+      "graphs": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "m": 3,
+      "graphs": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "m": 2,
+      "graphs": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "m": 3,
+      "graphs": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "m": 2,
+      "graphs": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "m": 3,
+      "graphs": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    }
+  ],
+  "exhausted": true,
+  "stdout": "n: (iso classes, classes that are NOT edge-reconstructible): {1: (1, 0), 2: (2, 0), 3: (4, 0), 4: (11, 4), 5: (34, 4), 6: (156, 4)}\nmax edge count among non-reconstructible graphs, n>=4: 3",
+  "stderr": "",
+  "seconds": 0.43,
+  "note": ""
+}

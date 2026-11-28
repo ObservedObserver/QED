@@ -1,0 +1,53 @@
+{
+  "verdict": "counterexample_found",
+  "mode": "script",
+  "label": "(b) variant X,Y outside [0,1]",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/b_var_xy_unbounded.py",
+  "checked": 74892,
+  "skipped": 0,
+  "counterexamples": [
+    {
+      "r": "1/20",
+      "X": "-1/20",
+      "Y": "2",
+      "X+Y": "39/20",
+      "bound": "37/19"
+    },
+    {
+      "r": "1/20",
+      "X": "0",
+      "Y": "39/20",
+      "X+Y": "39/20",
+      "bound": "37/19"
+    },
+    {
+      "r": "1/20",
+      "X": "0",
+      "Y": "2",
+      "X+Y": "2",
+      "bound": "37/19"
+    },
+    {
+      "r": "1/20",
+      "X": "1/20",
+      "Y": "19/10",
+      "X+Y": "39/20",
+      "bound": "37/19"
+    },
+    {
+      "r": "1/20",
+      "X": "1/20",
+      "Y": "39/20",
+      "X+Y": "2",
+      "bound": "37/19"
+    }
+  ],
+  "exhausted": true,
+  "stdout": "cases with hypothesis true: 55630",
+  "stderr": "",
+  "seconds": 0.52,
+  "note": ""
+}

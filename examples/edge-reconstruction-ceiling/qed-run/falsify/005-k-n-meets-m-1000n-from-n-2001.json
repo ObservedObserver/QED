@@ -1,0 +1,19 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "quick",
+  "label": "K_n meets m>=1000n from n=2001",
+  "claim": "n*(n-1)//2 >= 1000*n",
+  "domains": [
+    "n=range(2001,2004)"
+  ],
+  "where": null,
+  "script": null,
+  "checked": 3,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.02,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

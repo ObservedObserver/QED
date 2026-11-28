@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(a) variant triangle, existence level",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/a_var_triangle_existence.py",
+  "checked": 72389,
+  "skipped": 887611,
+  "counterexamples": [],
+  "exhausted": false,
+  "stdout": "(game, profile, s) triples examined: 960000; with regret pair in the tested region: 72389\n  exact-NE (support enumeration): 72389",
+  "stderr": "",
+  "seconds": 7.06,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "R1-A lemmas L1-L4 (sum form, r<=1/2 general cap, witness, positivity)",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/r1a_lemmas.py",
+  "checked": 581117,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "hypothesis true in 533786 of the L1/L2 cases",
+  "stderr": "",
+  "seconds": 9.38,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

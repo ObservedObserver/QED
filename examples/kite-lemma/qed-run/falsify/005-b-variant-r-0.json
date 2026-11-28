@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "(b) variant r<=0",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "falsify/b_var_r_nonpos.py",
+  "checked": 354631,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "r values: 79 in [-3,0]; cases with hypothesis true: 354630",
+  "stderr": "",
+  "seconds": 2.49,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}
