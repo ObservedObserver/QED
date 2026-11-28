@@ -37,10 +37,13 @@ def dump : MetaM Unit := do
       let kind := kindOf ci
       let axs ← if kind == "theorem" || kind == "def" || kind == "opaque" || kind == "axiom"
         then collectAxioms n else pure #[]
+      let canonicalLvls : List Level :=
+        (List.range ci.levelParams.length).map fun k => Level.param (Name.mkSimple s!"_qed_u{k}")
+      let normType := ci.type.instantiateLevelParams ci.levelParams canonicalLvls
       let pp ← try (do pure (toString (← ppExpr ci.type))) catch _ => pure ""
       let valueStr := match ci with
-        | .defnInfo v => toString v.value
-        | .opaqueInfo v => toString v.value
+        | .defnInfo v => toString (v.value.instantiateLevelParams ci.levelParams canonicalLvls)
+        | .opaqueInfo v => toString (v.value.instantiateLevelParams ci.levelParams canonicalLvls)
         | _ => ""
       let valueDeps := match ci with
         | .defnInfo v => v.value.getUsedConstants
@@ -56,7 +59,7 @@ def dump : MetaM Unit := do
         ("kind", kind),
         ("module", toJson names[i]!),
         ("internal", n.isInternal),
-        ("type_str", toString ci.type),
+        ("type_str", toString normType),
         ("value_str", valueStr),
         ("pp", pp),
         ("axioms", toJson axs),

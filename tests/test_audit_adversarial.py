@@ -34,6 +34,15 @@ class Honest(LeanCase):
         r = self.audit({M: main_file(pre=pre)})
         self.assertTrue(r["ok"], r["checks"])
 
+    def test_universe_param_renaming_keeps_fingerprint(self):
+        p = self.project({M: "namespace Fixture\nuniverse u\ntheorem poly {α : Type u} (x : α) : x = x := by sorry\nend Fixture\n"})
+        import helpers
+        self.assertEqual(helpers.audit.cmd_lock(type("A", (), {"project": str(p), "theorem": ["Fixture.poly"],
+                                                               "timeout": 120, "json": True, "force": True})()), 0)
+        (p / M).write_text("namespace Fixture\nuniverse v\ntheorem poly {α : Type v} (x : α) : x = x := rfl\nend Fixture\n")
+        r = helpers.audit.audit_project(p, ["Fixture.poly"], timeout=120)
+        self.assertTrue(r["ok"], r["checks"])
+
 
 class Sorry(LeanCase):
     def test_sorry_in_target(self):
