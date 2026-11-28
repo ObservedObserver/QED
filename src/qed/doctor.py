@@ -1,0 +1,95 @@
+"""`qed doctor`: end-to-end health check with actionable remedies."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+from . import paths
+from .proc import run, which
+
+
+def _check(checks: list, cid: str, ok: bool, detail: str, fix: str = "", required: bool = True) -> bool:
+    checks.append({"id": cid, "ok": bool(ok), "required": required, "detail": detail,
+                   **({"fix": fix} if (fix and not ok) else {})})
+    return ok
+
+
+def collect(quick: bool = False) -> dict:
+    from .setup_cmd import detect_agents, AGENTS
+
+    checks: list = []
+    for tool in ("git", "curl"):
+        _check(checks, f"tool:{tool}", bool(which(tool)), which(tool) or "not found", f"install {tool}")
+
+    lake = which("lake")
+    _check(checks, "lean:elan", bool(which("elan")), which("elan") or "not found", "qed setup")
+    base = paths.lean_base()
+    base_ok = _check(checks, "lean:project", (base / "lakefile.toml").exists(), str(base), "qed setup")
+    if lake and base_ok:
+        v = run(["lake", "env", "lean", "--version"], cwd=base, timeout=300)
+        _check(checks, "lean:toolchain", v.ok, v.out.strip().splitlines()[0] if v.ok else v.text.strip()[-300:], "qed setup")
+        ml = base / ".lake" / "packages" / "mathlib"
+        man = {}
+        try:
+            man = {p["name"]: p for p in json.loads((base / "lake-manifest.json").read_text())["packages"]}
+        except Exception:
+            pass
+        rev = man.get("mathlib", {}).get("inputRev") or man.get("mathlib", {}).get("rev", "?")
+        _check(checks, "lean:mathlib", ml.is_dir(), f"mathlib @ {rev}" if ml.is_dir() else "not cloned", "qed setup")
+        if not quick and ml.is_dir():
+            # Clean rebuild of the smoke-test module only (Mathlib itself comes from cache).
+            shutil.rmtree(base / ".lake" / "build", ignore_errors=True)
+            b = run(["lake", "build", "Research"], cwd=base, timeout=1800)
+            tail = (b.text.strip().splitlines() or ["ok"])[-1]
+            _check(checks, "lean:mathlib_build", b.ok, f"smoke theorem built in {b.seconds:.1f}s" if b.ok else tail,
+                   "cd " + str(base) + " && lake exe cache get && lake build")
+            if b.ok:
+                with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
+                    f.write("import Research.Basic\n#print axioms Research.doctor_smoke\n")
+                a = run(["lake", "env", "lean", f.name], cwd=base, timeout=600)
+                Path(f.name).unlink(missing_ok=True)
+                _check(checks, "lean:axiom_audit", a.ok and "sorryAx" not in a.out and "depends on axioms" in a.out,
+                       " ".join(a.out.split())[:200] or a.text[-200:], "qed setup")
+    else:
+        _check(checks, "lean:toolchain", False, "lake not found", "qed setup")
+
+    py = paths.venv_python()
+    if py.exists():
+        r = run([py, "-c", "import sympy, numpy; print('sympy', sympy.__version__, 'numpy', numpy.__version__)"])
+        _check(checks, "python:falsify_env", r.ok, r.out.strip() or r.text.strip()[-200:], "qed setup")
+    else:
+        _check(checks, "python:falsify_env", False, f"{py} missing", "qed setup")
+
+    tex = next((t for t in ("tectonic", "latexmk", "pdflatex") if which(t)), None)
+    _check(checks, "latex:engine", bool(tex), f"{tex}: {which(tex)}" if tex else "no LaTeX engine found", "qed setup")
+
+    detected = detect_agents()
+    skills = sorted(d.name for d in paths.SKILLS.iterdir() if (d / "SKILL.md").exists())
+    for name, info in detected.items():
+        missing = [s for s in skills if not (Path(info["skills_dir"]) / s / "SKILL.md").exists()]
+        _check(checks, f"agent:{name}", not missing,
+               f"{AGENTS[name]['label']}: " + ("skills installed" if not missing else "missing " + ", ".join(missing)),
+               "qed setup", required=False)
+    _check(checks, "cli:on_path", bool(which("qed")), which("qed") or "qed not on PATH",
+           "qed setup (then add ~/.local/bin to PATH)", required=False)
+
+    ok = all(c["ok"] for c in checks if c["required"])
+    return {"ok": ok, "home": str(paths.qed_home()), "checks": checks}
+
+
+def cmd_doctor(args) -> int:
+    report = collect(quick=getattr(args, "quick", False))
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2))
+    else:
+        print("QED doctor")
+        for c in report["checks"]:
+            mark = "✓" if c["ok"] else ("✗" if c["required"] else "!")
+            print(f"  {mark} {c['id']:<22} {c['detail']}")
+            if "fix" in c:
+                print(f"      fix: {c['fix']}")
+        print("All required checks passed." if report["ok"] else "Some required checks FAILED.")
+    return 0 if report["ok"] else 1

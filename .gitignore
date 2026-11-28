@@ -155,3 +155,8 @@ venv/
 
 # Local research run scratch
 .math-research/
+
+# QED generated artifacts
+tests/fixtures/**/lake-manifest.json
+tests/fixtures/**/qed-lock.json
+**/paper/build/

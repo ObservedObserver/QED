@@ -1,0 +1,72 @@
+"""Filesystem locations used by QED. Everything is overridable via env vars."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+TEMPLATES = REPO_ROOT / "templates"
+SKILLS = REPO_ROOT / "skills"
+LEAN_HELPERS = Path(__file__).resolve().parent / "lean"
+
+WORKSPACE_DIRNAME = ".math-research"
+
+
+def qed_home() -> Path:
+    return Path(os.environ.get("QED_HOME", "~/.qed")).expanduser()
+
+
+def lean_base() -> Path:
+    """Shared Lean 4 + Mathlib project. Research workspaces reuse its packages."""
+    return Path(os.environ.get("QED_LEAN_BASE", str(qed_home() / "lean-base"))).expanduser()
+
+
+def venv_dir() -> Path:
+    return qed_home() / "venv"
+
+
+def venv_python() -> Path:
+    return venv_dir() / "bin" / "python"
+
+
+def tools_bin() -> Path:
+    return qed_home() / "bin"
+
+
+def elan_bin() -> Path:
+    return Path(os.environ.get("ELAN_HOME", "~/.elan")).expanduser() / "bin"
+
+
+def tool_env(extra: dict | None = None) -> dict:
+    """Environment with elan and QED-managed tools on PATH."""
+    env = dict(os.environ)
+    prefix = [str(elan_bin()), str(tools_bin())]
+    env["PATH"] = os.pathsep.join(prefix + [env.get("PATH", "")])
+    if extra:
+        env.update(extra)
+    return env
+
+
+def find_workspace(start: Path | None = None) -> Path | None:
+    """Walk upwards looking for a .math-research directory."""
+    cur = (start or Path.cwd()).resolve()
+    for d in [cur, *cur.parents]:
+        cand = d / WORKSPACE_DIRNAME
+        if cand.is_dir():
+            return cand
+        if d.name == WORKSPACE_DIRNAME and d.is_dir():
+            return d
+    return None
+
+
+def find_lean_project(start: Path | None = None) -> Path | None:
+    """Locate the Lake project to operate on: explicit dir, cwd, or workspace/lean."""
+    cur = (start or Path.cwd()).resolve()
+    for d in [cur, *cur.parents]:
+        if (d / "lakefile.toml").exists() or (d / "lakefile.lean").exists():
+            return d
+    ws = find_workspace(cur)
+    if ws and (ws / "lean" / "lakefile.toml").exists():
+        return ws / "lean"
+    return None

@@ -1,0 +1,116 @@
+"""Command-line entry point. Subcommands are imported lazily to keep startup fast."""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+
+from . import __version__
+
+# name -> (module, function, help)
+COMMANDS = {
+    "setup": ("setup_cmd", "cmd_setup", "register skills with coding agents and bootstrap Lean/Mathlib/Python/LaTeX"),
+    "doctor": ("doctor", "cmd_doctor", "verify the local toolchain end to end"),
+    "init": ("workspace", "cmd_init", "create a .math-research/ workspace with a Lean project"),
+    "lock": ("audit", "cmd_lock", "lock the statement of a target theorem"),
+    "audit": ("audit", "cmd_audit", "zero-cheating audit of a Lean project"),
+    "ledger": ("workspace", "cmd_ledger", "add audited lemmas to the verified ledger / re-verify it"),
+    "falsify": ("falsify", "cmd_falsify", "search for counterexamples with Python/SymPy/NumPy"),
+    "search": ("search", "cmd_search", "search Mathlib declarations (local index, #check, Loogle)"),
+    "lit": ("lit", "cmd_lit", "look up arXiv metadata, abstracts and source excerpts"),
+    "paper": ("paper", "cmd_paper", "build an arXiv-style LaTeX paper from verified artifacts"),
+}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="qed", description="QED: local harness for machine-checked mathematical research.")
+    p.add_argument("--version", action="version", version=f"qed {__version__}")
+    sub = p.add_subparsers(dest="command", metavar="<command>")
+
+    s = sub.add_parser("setup", help=COMMANDS["setup"][2])
+    s.add_argument("--dry-run", action="store_true", help="show what would be done without changing anything")
+    s.add_argument("--agents", help="auto (default) | all | none | comma list of: claude,codex,antigravity,cursor,agents")
+    s.add_argument("--skip", help="comma list of steps to skip: agents,cli,lean,python,latex,doctor")
+    s.add_argument("--mathlib-modules", help="only fetch cache for these Mathlib modules and their imports (saves disk)")
+    s.add_argument("--json", action="store_true")
+
+    s = sub.add_parser("doctor", help=COMMANDS["doctor"][2])
+    s.add_argument("--quick", action="store_true", help="skip the Mathlib smoke build")
+    s.add_argument("--json", action="store_true")
+
+    s = sub.add_parser("init", help=COMMANDS["init"][2])
+    s.add_argument("dir", nargs="?", default=".", help="directory that will contain .math-research/")
+    s.add_argument("--problem", help="problem statement text")
+    s.add_argument("--problem-file", help="file containing the problem statement")
+    s.add_argument("--json", action="store_true")
+
+    for name in ("lock", "audit"):
+        s = sub.add_parser(name, help=COMMANDS[name][2])
+        s.add_argument("--project", help="Lake project directory (default: nearest lakefile or .math-research/lean)")
+        s.add_argument("--theorem", "-t", action="append", default=[], help="fully qualified theorem name (repeatable)")
+        s.add_argument("--timeout", type=int, default=1800, help="build timeout in seconds")
+        s.add_argument("--json", action="store_true")
+        if name == "lock":
+            s.add_argument("--force", action="store_true", help="overwrite an existing lock for the same theorem")
+        else:
+            s.add_argument("--no-lock", action="store_true", help="skip statement-integrity (for ledger lemmas with no locked statement)")
+            s.add_argument("--targets-only", action="store_true",
+                           help="judge only the targets; unfinished or axiomatic declarations they do not depend on are ignored")
+            s.add_argument("--report-dir", help="write audit.json and audit.md here")
+            s.add_argument("--no-clean", action="store_true", help="reuse existing build outputs (faster, weaker)")
+
+    s = sub.add_parser("ledger", help=COMMANDS["ledger"][2])
+    s.add_argument("action", choices=["add", "verify", "list"])
+    s.add_argument("--theorem", "-t", action="append", default=[])
+    s.add_argument("--note", default="", help="one-line informal description for the ledger entry")
+    s.add_argument("--workspace", help="path to .math-research (default: discovered from cwd)")
+    s.add_argument("--json", action="store_true")
+
+    s = sub.add_parser("falsify", help=COMMANDS["falsify"][2])
+    s.add_argument("script", nargs="?", help="Python script to run in the QED environment")
+    s.add_argument("--forall", action="append", default=[], metavar="VAR=ITERABLE",
+                   help="quantified variable, e.g. n=range(1,200) (repeatable; later ones may depend on earlier ones)")
+    s.add_argument("--where", help="precondition (Python expression); cases where it is false are skipped")
+    s.add_argument("--claim", help="claim to test (Python expression that should be True)")
+    s.add_argument("--setup", dest="setup_code", help="Python statements executed first (imports, helper defs)")
+    s.add_argument("--max-counterexamples", type=int, default=5)
+    s.add_argument("--timeout", type=int, default=120)
+    s.add_argument("--label", help="short label; when a workspace exists the result is logged under falsify/")
+    s.add_argument("--json", action="store_true")
+
+    s = sub.add_parser("search", help=COMMANDS["search"][2])
+    s.add_argument("query", nargs="*", help="keywords (local index) or a Loogle query with --loogle")
+    s.add_argument("--check", action="append", default=[], metavar="NAME", help="ask Lean itself for the signature of NAME (repeatable)")
+    s.add_argument("--loogle", action="store_true", help="query loogle.lean-lang.org (type patterns, e.g. '_ * (_ + _)')")
+    s.add_argument("--limit", type=int, default=15)
+    s.add_argument("--reindex", action="store_true")
+    s.add_argument("--json", action="store_true")
+
+    s = sub.add_parser("lit", help=COMMANDS["lit"][2])
+    s.add_argument("query", nargs="*", help="keywords")
+    s.add_argument("--id", dest="arxiv_id", help="arXiv identifier, e.g. 2609.40324")
+    s.add_argument("--source", action="store_true", help="with --id: download the LaTeX source")
+    s.add_argument("--grep", help="with --source: only print lines matching this regex (with context)")
+    s.add_argument("--limit", type=int, default=8)
+    s.add_argument("--json", action="store_true")
+
+    s = sub.add_parser("paper", help=COMMANDS["paper"][2])
+    s.add_argument("action", choices=["init", "build"])
+    s.add_argument("--workspace", help="path to .math-research (default: discovered from cwd)")
+    s.add_argument("--out", help="output directory (default: <workspace>/paper)")
+    s.add_argument("--no-audit", action="store_true", help="build: reuse the existing audit report instead of re-auditing")
+    s.add_argument("--json", action="store_true")
+    return p
+
+
+def main(argv=None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not args.command:
+        parser.print_help()
+        return 0
+    module, func, _ = COMMANDS[args.command]
+    try:
+        return int(getattr(importlib.import_module(f".{module}", __package__), func)(args) or 0)
+    except KeyboardInterrupt:
+        return 130
