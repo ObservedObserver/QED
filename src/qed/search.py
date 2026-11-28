@@ -61,7 +61,7 @@ def build_index(base: Path) -> Path:
                     if line[:1] in (" ", "\t", "-", "/", ""):
                         continue
                     m = DECL.match(line)
-                    if not m or m.group(2).startswith("_"):
+                    if not m or (m.group(2).startswith("_") and not m.group(2).startswith("_root_.")):
                         continue
                     name = m.group(2)
                     if name.startswith("_root_."):
@@ -111,32 +111,47 @@ def check_names(names: list[str], timeout: int = 600) -> dict:
     base = paths.lean_base()
     scope_file = base / ".qed-cache-scope"
     imports = scope_file.read_text().split() if scope_file.exists() else ["Mathlib"]
-    body = "\n".join(f"import {m}" for m in imports) + "\nset_option pp.fullNames true\n"
+    body = "\n".join(f"import {m}" for m in imports) + """
+set_option pp.fullNames true
+open Lean Elab Command in
+elab "#qed_module " n:ident : command => do
+  let env ← getEnv
+  if let some i := env.getModuleIdxFor? n.getId then
+    logInfo m!"QED_MODULE {env.header.moduleNames[i.toNat]!}"
+"""
     for n in names:
-        body += f'#eval IO.println "QED_CHECK_BEGIN {n}"\n#check @{n}\nopen Lean Elab Command in\n' \
-                f'run_cmd do\n  let env ← getEnv\n  match env.find? `{n} with\n' \
-                f'  | some _ => match env.getModuleIdxFor? `{n} with\n' \
-                f'    | some i => IO.println s!"QED_MODULE {{env.header.moduleNames[i.toNat]!}}"\n    | none => pure ()\n  | none => pure ()\n'
+        body += f'#eval IO.println "QED_CHECK_BEGIN {n}"\n#check @{n}\n#qed_module {n}\n'
     with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
         f.write(body)
     r = run(["lake", "env", "lean", f.name], cwd=base, timeout=timeout)
     Path(f.name).unlink(missing_ok=True)
-    results, cur = [], None
+    results, cur, mode = [], None, "sig"
     for line in (r.out + "\n" + r.err).splitlines():
         if line.startswith("QED_CHECK_BEGIN "):
-            cur = {"name": line.split(" ", 1)[1], "exists": False, "signature": "", "module": None}
+            cur = {"name": line.split(" ", 1)[1], "exists": False, "signature": "", "module": None, "notes": ""}
             results.append(cur)
+            mode = "sig"
         elif cur is None:
             continue
         elif line.startswith("QED_MODULE "):
             cur["module"] = line.split(" ", 1)[1]
-        elif re.search(r"error:", line):
-            cur["error"] = re.sub(r"^.*?error:\s*", "", line)
-        elif "error" not in cur:
+        elif re.search(r"\.lean:\d+:\d+: error(\([^)]*\))?:", line):
+            cur["error"] = re.sub(r"^.*?error(\([^)]*\))?:\s*", "", line)
+            mode = "err"
+        elif re.search(r"\.lean:\d+:\d+: warning(\([^)]*\))?:", line):
+            cur["notes"] += re.sub(r"^.*?warning(\([^)]*\))?:\s*", "", line) + "\n"
+            mode = "note"
+        elif line.startswith(("@" + cur["name"] + " :", cur["name"] + " :")):
+            mode = "sig"
             cur["exists"] = True
-            cur["signature"] += (line + "\n")
+            cur["signature"] = line + "\n"
+        elif mode == "sig" and cur["exists"]:
+            cur["signature"] += line + "\n"
+        elif mode == "note":
+            cur["notes"] += line + "\n"
     for c in results:
         c["signature"] = c["signature"].strip()
+        c["notes"] = c["notes"].strip()
         c["exists"] = c["exists"] and "error" not in c
     return {"ok": bool(results) or not names, "imports_checked_against": imports, "results": results,
             **({"raw": r.text[-1500:]} if not results else {})}
@@ -177,6 +192,8 @@ def cmd_search(args) -> int:
             if "exists" in r:
                 if r["exists"]:
                     print(f"✓ {r['name']}   (import {r['module']})\n    {r['signature']}")
+                    if r.get("notes"):
+                        print("    note: " + r["notes"].splitlines()[0])
                 else:
                     print(f"✗ {r['name']}   DOES NOT EXIST — {r.get('error', '')}")
             else:

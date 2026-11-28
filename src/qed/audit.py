@@ -16,13 +16,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import time
 from pathlib import Path
 
 from . import diagnose, lexer, paths
-from .proc import run
+from .proc import file_lock, run
 
 STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 LOCK_NAME = "qed-lock.json"
@@ -85,6 +86,44 @@ def toolchain_info(project: Path) -> dict:
     except Exception:
         pass
     return info
+
+
+def uncached_imports(project: Path, mods: dict[str, Path]) -> list[dict]:
+    """Imports of dependency modules (e.g. Mathlib.*) that have no precompiled .olean.
+
+    Building those would silently compile large parts of Mathlib from source: hours of CPU
+    and gigabytes of disk. QED refuses instead and tells the caller how to fetch the cache.
+    """
+    if os.environ.get("QED_ALLOW_SOURCE_BUILD") == "1":
+        return []
+    pkgs = project / ".lake" / "packages"
+    if not pkgs.is_dir():
+        return []
+    roots = {}
+    for pkg in pkgs.iterdir():
+        if pkg.is_dir():
+            for f in pkg.glob("*.lean"):
+                roots[f.stem] = pkg
+    missing = []
+    for mod, f in mods.items():
+        text = lexer.strip_comments_and_strings(f.read_text(errors="replace"))
+        for ln, line in enumerate(text.splitlines(), 1):
+            m = re.match(r"\s*(?:(?:public|meta|private)\s+)*import\s+(?:all\s+)?([\w.«»']+)", line)
+            if not m or m.group(1) in mods:
+                continue
+            name = m.group(1)
+            pkg = roots.get(name.split(".")[0])
+            if pkg is None:
+                continue
+            rel = Path(*name.split("."))
+            if (pkg / rel.with_suffix(".lean")).exists() and not (pkg / ".lake/build/lib/lean" / rel.with_suffix(".olean")).exists():
+                missing.append({"file": str(f.relative_to(project)), "line": ln, "col": 0, "severity": "error",
+                                "category": "missing_import", "module": name,
+                                "message": f"import {name}: no precompiled cache for this module (building it from source is refused)",
+                                "hint": f"Import only the modules you need, or fetch the cache: `qed setup --mathlib-modules \"{name}\"` "
+                                        f"(equivalently `lake exe cache get {name}` in the QED base project). "
+                                        "`import Mathlib` needs the full cache (~7 GB)."})
+    return missing
 
 
 # ----------------------------------------------------------------------------- environment dump
@@ -170,9 +209,10 @@ def cmd_lock(args) -> int:
         print("qed lock: need a Lake project (--project) and at least one --theorem NAME")
         return 2
     mods = project_modules(project)
-    b = run(["lake", "build", *mods], cwd=project, timeout=args.timeout)
-    if not b.ok:
-        diags = diagnose.parse(b.text, b.timed_out)
+    pre = uncached_imports(project, mods)
+    b = run(["lake", "build", *mods], cwd=project, timeout=args.timeout) if not pre else None
+    if pre or not b.ok:
+        diags = pre or diagnose.parse(b.text, b.timed_out)
         out = {"ok": False, "error": "build_failed", "diagnostics": diags}
         print(json.dumps(out, indent=2) if args.json else
               "qed lock: the project must compile before a statement can be locked (use `sorry` for the proof).\n"
@@ -223,8 +263,14 @@ def _check(checks: list, cid: str, status: str, summary: str, **extra) -> None:
     checks.append({"id": cid, "status": status, "summary": summary, **extra})
 
 
-def audit_project(project: Path, targets: list[str], *, use_lock: bool | str = True, targets_only: bool = False,
-                  clean: bool = True, timeout: int = 1800) -> dict:
+def audit_project(project: Path, targets: list[str], **kw) -> dict:
+    """Audit a Lake project (see module docstring). Concurrent audits of one project are serialized."""
+    with file_lock(project / ".lake" / "qed-audit.lock"):
+        return _audit_project(project, targets, **kw)
+
+
+def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = True, targets_only: bool = False,
+                   clean: bool = True, timeout: int = 1800) -> dict:
     t0 = time.time()
     checks: list = []
     report = {"tool": "qed audit", "project": project.name, "targets": [], "checks": checks,
@@ -249,6 +295,14 @@ def audit_project(project: Path, targets: list[str], *, use_lock: bool | str = T
            findings=findings)
 
     # 2. clean build ----------------------------------------------------------------------------
+    uncached = uncached_imports(project, mods)
+    if uncached:
+        report["diagnostics"] = uncached
+        _check(checks, "build", "fail", "not built: import of uncached module(s) " + ", ".join(sorted({d["module"] for d in uncached})),
+               error_categories={"missing_import": len(uncached)})
+        for cid in ("kernel_sorry", "axioms", "statement_integrity", "kernel_replay"):
+            _check(checks, cid, "skip", "not run because the project was not built")
+        return _finish(report, t0)
     if clean:
         shutil.rmtree(project / ".lake" / "build", ignore_errors=True)
     b = run(["lake", "build", *mods], cwd=project, timeout=timeout)

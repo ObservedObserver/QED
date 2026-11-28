@@ -25,6 +25,7 @@ from pathlib import Path
 
 from . import paths
 from .audit import audit_project, write_reports, render_text
+from .proc import file_lock
 
 LEDGER = "verified_ledger.md"
 LEDGER_JSON = "verified_ledger.json"
@@ -90,11 +91,40 @@ def cmd_ledger(args) -> int:
     if not ws:
         print("qed ledger: no .math-research workspace found (run `qed init`)")
         return 2
+    if args.action == "list":
+        return _ledger(args, ws)
+    with file_lock(ws / ".ledger.lock"):  # read-modify-write of the ledger must not interleave
+        return _ledger(args, ws)
+
+
+def _ledger(args, ws: Path) -> int:
     project = ws / "lean"
     ledger = load_ledger(ws)
     if args.action == "list":
         print(json.dumps(ledger, indent=2, ensure_ascii=False) if args.json else
               "\n".join(f"{e['theorem']}  ({e['module']})\n    {' '.join(e['statement'].split())}" for e in ledger["entries"]) or "(ledger is empty)")
+        return 0
+    if args.action == "exclude":
+        # A dead end enters the ledger only with a reproducible counterexample on file.
+        ev = Path(args.evidence).resolve() if args.evidence else None
+        if not args.claim or not ev or not ev.exists():
+            print("qed ledger exclude: need --claim TEXT and --evidence <falsify log .json>")
+            return 2
+        log = json.loads(ev.read_text())
+        if log.get("verdict") != "counterexample_found" or not log.get("counterexamples"):
+            print(f"REFUSED: {ev.name} does not contain a counterexample (verdict: {log.get('verdict')})")
+            return 1
+        try:
+            rel = str(ev.relative_to(ws))
+        except ValueError:
+            rel = str(ev)
+        entry = {"claim": args.claim, "evidence": rel, "counterexample": log["counterexamples"][0],
+                 "excluded_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+        ledger.setdefault("excluded", [])
+        ledger["excluded"] = [e for e in ledger["excluded"] if e["evidence"] != rel] + [entry]
+        _write_ledger(ws, ledger)
+        print(json.dumps({"ok": True, "excluded": entry}, indent=2, ensure_ascii=False) if args.json else
+              f"ledger: excluded \"{args.claim}\" ({rel})")
         return 0
     if args.action == "add":
         if not args.theorem:
@@ -147,9 +177,12 @@ def cmd_ledger(args) -> int:
 def _write_ledger(ws: Path, ledger: dict) -> None:
     (ws / LEDGER_JSON).write_text(json.dumps(ledger, indent=2, ensure_ascii=False) + "\n")
     md = ws / LEDGER
-    text = md.read_text() if md.exists() else "# Verified ledger\n\n## Verified lemmas\n\n"
-    head = re.split(r"^## Verified lemmas\s*$", text, flags=re.M)[0]
-    body = ["## Verified lemmas", ""]
+    text = md.read_text() if md.exists() else "# Verified ledger\n\n"
+    head = re.split(r"^## Excluded", text, flags=re.M)[0]
+    body = ["## Excluded (dead ends established by a counterexample)", ""]
+    for x in ledger.get("excluded", []):
+        body.append(f"- **False:** {x['claim']} — counterexample `{json.dumps(x['counterexample'], ensure_ascii=False)}` (`{x['evidence']}`)")
+    body += ["", "## Verified lemmas", ""]
     for e in ledger["entries"]:
         body += [f"### `{e['theorem']}`", ""]
         if e.get("note"):

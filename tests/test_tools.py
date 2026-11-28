@@ -117,6 +117,41 @@ class Ledger(LeanCase):
         self.assertIn("LEDGER DRIFT", out)
         self.assertEqual(rc, 1)
 
+    def test_exclusion_requires_a_counterexample_on_file(self):
+        ws = self.workspace()
+        (ws / "falsify").mkdir()
+        good, bad = ws / "falsify" / "001-x.json", ws / "falsify" / "002-y.json"
+        good.write_text(json.dumps({"verdict": "counterexample_found", "counterexamples": [{"n": 2}]}))
+        bad.write_text(json.dumps({"verdict": "no_counterexample", "counterexamples": []}))
+        rc, out, _ = qed("ledger", "exclude", "--claim", "n! < n^n / 2 for all n", "--evidence", str(good), "--workspace", str(ws))
+        self.assertEqual(rc, 0, out)
+        rc, out, _ = qed("ledger", "exclude", "--claim", "something true", "--evidence", str(bad), "--workspace", str(ws))
+        self.assertEqual(rc, 1)
+        md = (ws / "verified_ledger.md").read_text()
+        self.assertIn("n! < n^n / 2", md)
+        self.assertNotIn("something true", md)
+        # exclusions survive later additions
+        rc, out, err = qed("ledger", "add", "-t", "Fixture.sumTo_succ", "--workspace", str(ws))
+        self.assertEqual(rc, 0, out + err)
+        md = (ws / "verified_ledger.md").read_text()
+        self.assertIn("n! < n^n / 2", md)
+        self.assertIn("Fixture.sumTo_succ", md)
+
+    def test_parallel_ledger_adds_do_not_race(self):
+        """Two agents admitting lemmas at the same time: both must succeed and both entries must survive."""
+        import subprocess, sys, os
+        from helpers import ROOT, MAIN_HEADER, main_file
+        pre = "theorem second (n : Nat) : n + 0 = n := rfl\n\n"
+        ws = self.workspace(main_file(pre=pre))
+        env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PYTHONDONTWRITEBYTECODE="1")
+        procs = [subprocess.Popen([sys.executable, "-m", "qed", "ledger", "add", "-t", t, "--workspace", str(ws)],
+                                  env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                 for t in ("Fixture.sumTo_succ", "Fixture.second", "Fixture.main")]
+        outs = [p.communicate() + (p.returncode,) for p in procs]
+        self.assertEqual([o[2] for o in outs], [0, 0, 0], outs)
+        names = {e["theorem"] for e in json.loads((ws / "verified_ledger.json").read_text())["entries"]}
+        self.assertEqual(names, {"Fixture.sumTo_succ", "Fixture.second", "Fixture.main"})
+
 
 if __name__ == "__main__":
     unittest.main()

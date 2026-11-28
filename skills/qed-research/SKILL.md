@@ -14,7 +14,8 @@ Requires the `qed` CLI (`qed doctor` must pass; if it does not, use the `qed-set
 ## The contract (non-negotiable)
 
 1. **Evidence and conjecture never mix.** `attempts/` holds drafts. `verified_ledger.md` holds only
-   lemmas admitted by `qed ledger add`, which re-runs the audit. Never edit the ledger by hand.
+   lemmas admitted by `qed ledger add`, which re-runs the audit, and claims excluded by
+   `qed ledger exclude`, which requires a counterexample on file. Never edit the ledger by hand.
 2. **Exit code 0 from the compiler is not a proof.** Only `qed audit` → `ACCEPTED` is: clean build,
    no `sorryAx`, standard axioms only, statement identical to the locked one, kernel replay.
 3. **The target statement is locked before anyone tries to prove it** (`qed lock`) and is never
@@ -37,7 +38,7 @@ Requires the `qed` CLI (`qed doctor` must pass; if it does not, use the `qed-set
 | `verdicts/R<n>-<id>.md`, `verdicts/R<n>-cross.md` | verifier reports | verifiers |
 | `falsify/*.json` | counterexample-search logs | `qed falsify --label` |
 | `record.md` | every attempt: method, outcome, what killed it | orchestrator |
-| `verified_ledger.md` | machine-verified lemmas, excluded claims | `qed ledger add` only |
+| `verified_ledger.md` | machine-verified lemmas, excluded claims | `qed ledger add` / `exclude` only |
 | `standing_instructions.md` | process rules learned across rounds | process advisor |
 | `lean/` | Lake project (Mathlib shared, no download) | provers |
 | `paper/` | manuscript | `qed-paper` skill |
@@ -51,7 +52,9 @@ Pass **file paths** to subagents, not file contents. Each agent opens what it ne
    It uses `qed lit` (arXiv) and `qed search` (what Mathlib already has).
 3. **Falsify first.** Before any proof effort, test the claim and its obvious variants
    (stronger constant, dropped hypothesis, boundary cases) with `qed falsify --label ...`.
-   A refuted variant goes under "Excluded" in the ledger with its counterexample.
+   Record each refuted variant so nobody revisits it:
+   `qed ledger exclude --claim "<false claim>" --evidence falsify/<log>.json`
+   (refused unless the log really contains a counterexample).
 4. **Formalize and lock.** Have a prover write the target in `lean/Research/` with proof `sorry`,
    have a verifier compare it clause by clause against `problem.md` (quantifiers, types ℕ/ℤ/ℝ,
    hypotheses, edge cases such as empty sets and n = 0). Then:

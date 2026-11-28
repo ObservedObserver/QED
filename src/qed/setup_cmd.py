@@ -161,7 +161,11 @@ def setup_lean(plan: Plan, mathlib_modules: list[str] | None) -> bool:
         step["status"] = "done" if rc == 0 else "failed"
         ok = ok and rc == 0
         if rc == 0:
-            (base / ".qed-cache-scope").write_text("\n".join(mathlib_modules or ["Mathlib"]) + "\n")
+            # Remember which modules are cached: `qed search --check` imports exactly these.
+            scope_file = base / ".qed-cache-scope"
+            have = scope_file.read_text().split() if scope_file.exists() else []
+            scope = ["Mathlib"] if (not mathlib_modules or "Mathlib" in have) else sorted(set(have) | set(mathlib_modules))
+            scope_file.write_text("\n".join(scope) + "\n")
     return ok
 
 

@@ -60,7 +60,9 @@ def build_parser() -> argparse.ArgumentParser:
             s.add_argument("--no-clean", action="store_true", help="reuse existing build outputs (faster, weaker)")
 
     s = sub.add_parser("ledger", help=COMMANDS["ledger"][2])
-    s.add_argument("action", choices=["add", "verify", "list"])
+    s.add_argument("action", choices=["add", "exclude", "verify", "list"])
+    s.add_argument("--claim", help="exclude: the false claim, in one line")
+    s.add_argument("--evidence", help="exclude: the falsify log (falsify/NNN-*.json) containing the counterexample")
     s.add_argument("--theorem", "-t", action="append", default=[])
     s.add_argument("--note", default="", help="one-line informal description for the ledger entry")
     s.add_argument("--workspace", help="path to .math-research (default: discovered from cwd)")
@@ -80,7 +82,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("search", help=COMMANDS["search"][2])
     s.add_argument("query", nargs="*", help="keywords (local index) or a Loogle query with --loogle")
-    s.add_argument("--check", action="append", default=[], metavar="NAME", help="ask Lean itself for the signature of NAME (repeatable)")
+    s.add_argument("--check", nargs="+", action="extend", default=[], metavar="NAME", help="ask Lean itself: do these names exist, and with what exact type?")
     s.add_argument("--loogle", action="store_true", help="query loogle.lean-lang.org (type patterns, e.g. '_ * (_ + _)')")
     s.add_argument("--limit", type=int, default=15)
     s.add_argument("--reindex", action="store_true")

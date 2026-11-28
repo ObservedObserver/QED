@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import os
 import shutil
 import signal
@@ -67,3 +69,16 @@ def stream(cmd, cwd: Path | str | None = None, env: dict | None = None) -> int:
                                env=tool_env(env))
     except FileNotFoundError:
         return 127
+
+
+@contextlib.contextmanager
+def file_lock(path: Path):
+    """Exclusive advisory lock. Serializes audits of one project and writes to one ledger,
+    so that parallel agents cannot delete each other's build outputs or lose ledger entries."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
