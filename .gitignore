@@ -134,3 +134,24 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Internal planning & strategy docs (never publish)
+internal-docs/
+internal docs/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Lean 4 / Lake build caches (large Mathlib .olean artifacts)
+.lake/
+**/.lake/
+
+# Local research run scratch
+.math-research/
