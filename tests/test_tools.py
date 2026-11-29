@@ -218,6 +218,54 @@ class MemoryGuard(unittest.TestCase):
             else:
                 os.environ["QED_MAX_JOBS"] = old
 
+    def test_memory_and_job_limits_always_bounded_on_large_hosts(self):
+        from qed import proc
+        saved = {k: os.environ.pop(k, None) for k in ("QED_MAX_JOBS", "QED_LEAN_MEMORY_MB", "QED_MAX_RSS_MB")}
+        try:
+            for ram in (None, 8, 16, 24, 32, 48, 64, 128, 256):
+                jobs = proc.default_build_jobs(ram)
+                per = proc.lean_memory_mb(ram)
+                rss = proc.default_rss_budget_mb(ram)
+                self.assertGreaterEqual(jobs, 1)
+                self.assertLessEqual(jobs, 4)
+                self.assertIsNotNone(per)
+                self.assertGreaterEqual(per, 2048)
+                self.assertLessEqual(per, 10240)
+                self.assertIsNotNone(rss)
+                if ram and ram >= 16:
+                    self.assertLessEqual(rss, int(ram * 1024 * 0.50))
+        finally:
+            for k, v in saved.items():
+                if v is not None:
+                    os.environ[k] = v
+
+    def test_rss_watchdog_kills_runaway_process(self):
+        from qed import diagnose, proc
+        r = proc.run(
+            [sys.executable, "-c", "import time; b = bytearray(90 * 1024 * 1024); time.sleep(5)"],
+            timeout=10, max_rss_mb=32, poll_interval=0.1,
+        )
+        self.assertFalse(r.ok)
+        self.assertTrue(r.memory_exceeded, r.text)
+        self.assertFalse(r.timed_out)
+        self.assertGreater(r.peak_rss_mb, 32)
+        diags = diagnose.parse(r.text, r.timed_out, r.memory_exceeded)
+        self.assertTrue(any(d["category"] == "timeout" and "memory" in d["message"].lower() for d in diags), diags)
+
+    def test_diagnose_recognizes_lean_memory_exception(self):
+        from qed import diagnose
+        msg = "libc++abi: terminating due to uncaught exception of type lean::memory_exception: excessive memory consumption detected at 'interpreter'"
+        diags = diagnose.parse(msg)
+        self.assertEqual(len(diags), 1)
+        self.assertEqual(diags[0]["category"], "timeout")
+
+    def test_init_writes_more_lean_args_memory_cap(self):
+        with tempfile.TemporaryDirectory() as d:
+            rc, out, err = qed("init", d, "--problem", "test", "--json")
+            self.assertEqual(rc, 0, out + err)
+            lf = (Path(d) / ".math-research" / "lean" / "lakefile.toml").read_text()
+            self.assertRegex(lf, r'moreLeanArgs\s*=\s*\["-M\d+"\]')
+
 
 if __name__ == "__main__":
     unittest.main()

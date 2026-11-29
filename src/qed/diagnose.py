@@ -32,7 +32,7 @@ CATEGORIES = {
 # Order matters: first match wins.
 _PATTERNS = [
     ("timeout", r"deterministic\) timeout|maximum number of heartbeats|maximum recursion depth|"
-                r"stack overflow|excessive memory|out of memory|timed out"),
+                r"stack overflow|excessive memory|memory_exception|exceeded budget|out of memory|timed out"),
     ("missing_import", r"unknown module prefix|unknown package|object file '.*' of module .* does not exist|"
                        r"no such file or directory|bad import|bad imports|could not resolve.*import|unknown target|"
                        r"file .* not found in the|missing manifest"),
@@ -72,7 +72,7 @@ def classify(message: str) -> str:
     return "other"
 
 
-def parse(output: str, timed_out: bool = False) -> list[dict]:
+def parse(output: str, timed_out: bool = False, memory_exceeded: bool = False) -> list[dict]:
     diags: list[dict] = []
     cur = None
     for raw in output.splitlines():
@@ -88,6 +88,8 @@ def parse(output: str, timed_out: bool = False) -> list[dict]:
             low = raw.lower()
             if raw.startswith("error:") and not _LAKE_NOISE.match(raw) and "build failed" not in low:
                 diags.append({"file": None, "line": None, "col": None, "severity": "error", "message": raw[6:].strip()})
+            elif "memory_exception" in low or "excessive memory consumption" in low or "exceeded budget" in low:
+                diags.append({"file": None, "line": None, "col": None, "severity": "error", "message": raw.strip()})
     seen, out = set(), []
     for d in diags:
         d["message"] = d["message"].strip()
@@ -102,6 +104,10 @@ def parse(output: str, timed_out: bool = False) -> list[dict]:
         if d["severity"] != "info":
             d["hint"] = CATEGORIES[d["category"]]
         out.append(d)
+    if memory_exceeded and not any("memory" in d["message"].lower() for d in out):
+        out.insert(0, {"file": None, "line": None, "col": None, "severity": "error", "category": "timeout",
+                       "message": "build exceeded the QED resident-memory budget and was killed (override with QED_MAX_RSS_MB)",
+                       "hint": CATEGORIES["timeout"]})
     if timed_out:
         out.insert(0, {"file": None, "line": None, "col": None, "severity": "error", "category": "timeout",
                        "message": "build exceeded the wall-clock timeout and was killed", "hint": CATEGORIES["timeout"]})

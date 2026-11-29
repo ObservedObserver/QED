@@ -77,11 +77,18 @@ Repeat until the audit accepts the target or the budget is spent. One round:
    `problem.md`, the ledger and the standing instructions. A prover writes
    `attempts/R<n>-<id>.md` (argument, what is and is not done) and Lean code under
    `lean/Research/`. It is told *what* to establish, not *how*.
-   **Memory guardrail:** each `lean` worker importing Mathlib uses 2–4 GB RAM, and bare
-   `lake build` spawns one worker per CPU core. On ≤ 16 GB machines, run at most 1–2
-   provers concurrently, never let multiple subagents run bare `lake build` at the same
-   time, and build single target modules (`lake build Research.<MyMod>`) rather than the
-   whole project. `qed audit` and `qed ledger add` automatically serialize and pace builds.
+   **Memory guardrail (ALL hosts — including 32 GB / 64 GB machines):** a single
+   unbounded `lean` kernel reduction (`decide`, large `rfl`) can balloon to 30+ GB RAM and
+   crash the OS, and bare `lake build` spawns one worker per CPU core. Always keep memory
+   bounded on every machine:
+   - Never run unbounded parallel `lake env lean` loops (e.g. `for f in *.lean; do lake env lean "$f" &`)
+     and never run concurrent bare `lake build` calls across subagents.
+   - Always pass an explicit `-M <MB>` memory cap (e.g. `lake env lean -M 4096` on ≤ 24 GB hosts,
+     `-M 6144` on 32 GB, `-M 8192` on 64 GB) for direct `lean` scratch checks, and build single
+     target modules (`lake build Research.<MyMod>`) rather than the whole project during subagent work.
+   - Run at most 1–2 provers concurrently on ≤ 24 GB machines, and at most 2–3 concurrently on
+     32–64 GB machines. `qed audit` and `qed ledger add` automatically serialize builds, cap
+     parallel jobs, and enforce a hard process-group RSS budget.
 4. **Verify (two layers).**
    - *Per-draft verifier*, one per attempt, adversarial: assume each step is wrong until
      justified → `verdicts/R<n>-<id>.md`.

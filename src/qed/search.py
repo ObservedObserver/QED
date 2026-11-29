@@ -15,7 +15,7 @@ import urllib.parse
 from pathlib import Path
 
 from . import paths
-from .proc import file_lock, lean_memory_mb, run
+from .proc import default_rss_budget_mb, file_lock, lean_memory_mb, run
 
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|unsafe|partial)\s+)*"
                   r"(theorem|lemma|def|abbrev|instance|structure|class|inductive|alias)\s+([^\s:({\[⦃]+)")
@@ -128,7 +128,8 @@ elab "#qed_module " n:ident : command => do
     with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
         f.write(body)
     mem = lean_memory_mb()
-    r = run(["lake", "env", "lean", *(["-M", str(mem)] if mem else []), f.name], cwd=base, timeout=timeout)
+    rss_cap = (mem + 1024) if mem else default_rss_budget_mb()
+    r = run(["lake", "env", "lean", *(["-M", str(mem)] if mem else []), f.name], cwd=base, timeout=timeout, max_rss_mb=rss_cap)
     Path(f.name).unlink(missing_ok=True)
     results, cur, mode = [], None, "sig"
     for line in (r.out + "\n" + r.err).splitlines():

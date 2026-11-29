@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from . import paths
-from .proc import run, which
+from .proc import default_build_jobs, default_rss_budget_mb, lean_memory_mb, run, total_ram_gb, which
 
 
 def _check(checks: list, cid: str, ok: bool, detail: str, fix: str = "", required: bool = True) -> bool:
@@ -42,14 +42,17 @@ def collect(quick: bool = False) -> dict:
         if not quick and ml.is_dir():
             # Clean rebuild of the smoke-test module only (Mathlib itself comes from cache).
             shutil.rmtree(base / ".lake" / "build", ignore_errors=True)
-            b = run(["lake", "build", "Research"], cwd=base, timeout=1800)
+            rss_cap = default_rss_budget_mb()
+            b = run(["lake", "build", "Research"], cwd=base, timeout=1800, max_rss_mb=rss_cap)
             tail = (b.text.strip().splitlines() or ["ok"])[-1]
             _check(checks, "lean:mathlib_build", b.ok, f"smoke theorem built in {b.seconds:.1f}s" if b.ok else tail,
                    "cd " + str(base) + " && lake exe cache get && lake build")
             if b.ok:
                 with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
                     f.write("import Research.Basic\n#print axioms Research.doctor_smoke\n")
-                a = run(["lake", "env", "lean", f.name], cwd=base, timeout=600)
+                mem = lean_memory_mb()
+                a = run(["lake", "env", "lean", *(["-M", str(mem)] if mem else []), f.name],
+                        cwd=base, timeout=600, max_rss_mb=(mem + 1024) if mem else rss_cap)
                 Path(f.name).unlink(missing_ok=True)
                 _check(checks, "lean:axiom_audit", a.ok and "sorryAx" not in a.out and "depends on axioms" in a.out,
                        " ".join(a.out.split())[:200] or a.text[-200:], "qed setup")
@@ -80,6 +83,11 @@ def collect(quick: bool = False) -> dict:
                "qed setup", required=False)
     _check(checks, "cli:on_path", bool(which("qed")), which("qed") or "qed not on PATH",
            "qed setup (then add ~/.local/bin to PATH)", required=False)
+    ram = total_ram_gb()
+    ram_s = f"{ram:.0f} GiB host" if ram else "unknown RAM"
+    _check(checks, "guard:memory", True,
+           f"{ram_s}: lean -M {lean_memory_mb() or 'off'} MiB, jobs={default_build_jobs()}, rss_cap={default_rss_budget_mb() or 'off'} MiB",
+           required=False)
 
     ok = all(c["ok"] for c in checks if c["required"])
     return {"ok": ok, "home": str(paths.qed_home()), "checks": checks}

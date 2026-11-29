@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from . import paths
-from .proc import file_lock, run
+from .proc import default_falsify_memory_mb, file_lock, run
 
 MARK = "QED_FALSIFY_RESULT "
 
@@ -66,7 +66,8 @@ def cmd_falsify(args) -> int:
         tmp.close()
         script, mode, cwd = Path(tmp.name), "quick", Path.cwd()
     r = run([_python(), str(script)], cwd=cwd, timeout=args.timeout,
-            env={"PYTHONPATH": helper_dir, "PYTHONDONTWRITEBYTECODE": "1"})
+            env={"PYTHONPATH": helper_dir, "PYTHONDONTWRITEBYTECODE": "1"},
+            max_rss_mb=default_falsify_memory_mb())
     if tmp:
         Path(tmp.name).unlink(missing_ok=True)
 

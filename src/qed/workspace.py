@@ -25,7 +25,7 @@ from pathlib import Path
 
 from . import paths
 from .audit import audit_project, write_reports, render_text
-from .proc import file_lock
+from .proc import file_lock, lean_memory_mb
 
 LEDGER = "verified_ledger.md"
 LEDGER_JSON = "verified_ledger.json"
@@ -83,6 +83,10 @@ def cmd_init(args) -> int:
         (ws / d).mkdir(exist_ok=True)
     lean_dir = ws / "lean"
     shutil.copytree(paths.TEMPLATES / "lean-project", lean_dir)
+    mem = lean_memory_mb()
+    lf = lean_dir / "lakefile.toml"
+    if lf.exists() and mem:
+        lf.write_text(lf.read_text().replace('"-M6144"', f'"-M{mem}"'))
     msg = link_shared_packages(lean_dir)
     out = {"ok": True, "workspace": str(ws), "lean_project": str(lean_dir), "packages": msg}
     if args.json:

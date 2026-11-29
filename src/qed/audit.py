@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 from . import diagnose, lexer, paths
-from .proc import Result, default_build_jobs, file_lock, lean_memory_mb, run
+from .proc import Result, default_build_jobs, default_rss_budget_mb, file_lock, lean_memory_mb, run
 
 STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 LOCK_NAME = "qed-lock.json"
@@ -154,8 +154,9 @@ def dump_environment(project: Path, modules: list[str], targets: list[str], time
     f = tmp / "QedAuditTmp.lean"
     f.write_text(text)
     mem = lean_memory_mb()
+    rss_cap = (mem + 1024) if mem else default_rss_budget_mb()
     lean_cmd = ["lake", "env", "lean", *(["-M", str(mem)] if mem else []), str(f)]
-    r = run(lean_cmd, cwd=project, timeout=timeout)
+    r = run(lean_cmd, cwd=project, timeout=timeout, max_rss_mb=rss_cap)
     consts, raw = None, {}
     cur = None
     for line in r.out.splitlines():
@@ -169,7 +170,7 @@ def dump_environment(project: Path, modules: list[str], targets: list[str], time
         elif cur is not None:
             raw[cur].append(re.sub(r"^.*QedAuditTmp\.lean:\d+:\d+:\s*", "", line))
     return {"ok": consts is not None, "constants": consts or [], "raw_axioms": {k: "\n".join(v).strip() for k, v in raw.items()},
-            "output": r.text, "timed_out": r.timed_out}
+            "output": r.text, "timed_out": r.timed_out, "memory_exceeded": r.memory_exceeded}
 
 
 def fingerprint(target: str, by_name: dict) -> dict | None:
@@ -246,26 +247,31 @@ def _topo_order(mods: dict[str, Path]) -> list[str]:
 
 
 def _build_modules(project: Path, mods: dict[str, Path], timeout: int) -> Result:
-    """Build project modules while pacing parallelism on memory-constrained machines."""
+    """Build project modules with bounded parallelism and a hard process-group RSS cap."""
     jobs = default_build_jobs()
+    rss_cap = default_rss_budget_mb()
     ordered = _topo_order(mods)
     if jobs <= 0 or len(ordered) <= 1:
-        return run(["lake", "build", *ordered], cwd=project, timeout=timeout)
+        return run(["lake", "build", *ordered], cwd=project, timeout=timeout, max_rss_mb=rss_cap)
     t0 = time.time()
     outs, errs = [], []
     last_cmd = ["lake", "build", *ordered]
+    peak_rss = 0
     for i in range(0, len(ordered), jobs):
         batch = ordered[i:i + jobs]
         left = max(1.0, timeout - (time.time() - t0))
-        r = run(["lake", "build", *batch], cwd=project, timeout=left)
+        r = run(["lake", "build", *batch], cwd=project, timeout=left, max_rss_mb=rss_cap)
         last_cmd = r.cmd
+        peak_rss = max(peak_rss, r.peak_rss_mb)
         if r.out:
             outs.append(r.out)
         if r.err:
             errs.append(r.err)
         if not r.ok:
-            return Result(last_cmd, r.rc, "\n".join(outs), "\n".join(errs), time.time() - t0, timed_out=r.timed_out)
-    return Result(last_cmd, 0, "\n".join(outs), "\n".join(errs), time.time() - t0, timed_out=False)
+            return Result(last_cmd, r.rc, "\n".join(outs), "\n".join(errs), time.time() - t0,
+                          timed_out=r.timed_out, memory_exceeded=r.memory_exceeded, peak_rss_mb=peak_rss)
+    return Result(last_cmd, 0, "\n".join(outs), "\n".join(errs), time.time() - t0,
+                  timed_out=False, memory_exceeded=False, peak_rss_mb=peak_rss)
 
 
 def _cmd_lock(project: Path, args) -> int:
@@ -273,7 +279,7 @@ def _cmd_lock(project: Path, args) -> int:
     pre = uncached_imports(project, mods)
     b = _build_modules(project, mods, args.timeout) if not pre else None
     if pre or not b.ok:
-        diags = pre or diagnose.parse(b.text, b.timed_out)
+        diags = pre or diagnose.parse(b.text, b.timed_out, b.memory_exceeded)
         out = {"ok": False, "error": "build_failed", "diagnostics": diags}
         print(json.dumps(out, indent=2) if args.json else
               "qed lock: the project must compile before a statement can be locked (use `sorry` for the proof).\n"
@@ -367,7 +373,7 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
     if clean:
         shutil.rmtree(project / ".lake" / "build", ignore_errors=True)
     b = _build_modules(project, mods, timeout)
-    diags = diagnose.parse(b.text, b.timed_out)
+    diags = diagnose.parse(b.text, b.timed_out, b.memory_exceeded)
     report["diagnostics"] = diags
     report["build_seconds"] = round(b.seconds, 1)
     if not b.ok:
@@ -382,7 +388,7 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
     # 3-5. kernel-level facts ---------------------------------------------------------------------
     env = dump_environment(project, list(mods), targets, timeout)
     if not env["ok"]:
-        report["diagnostics"] += diagnose.parse(env["output"], env["timed_out"])
+        report["diagnostics"] += diagnose.parse(env["output"], env["timed_out"], env.get("memory_exceeded", False))
         for cid in ("kernel_sorry", "axioms", "statement_integrity"):
             _check(checks, cid, "fail", "could not read the Lean environment", raw_tail=env["output"][-3000:])
         return _finish(report, t0)
@@ -454,8 +460,9 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
     # reported as such (it is evidence about the tool, not about the proof).
     with_decls = sorted({c["module"] for c in consts})
     passed, crashed, rejected, missing = [], [], {}, False
+    replay_rss_cap = (lean_memory_mb() + 1024) if lean_memory_mb() else default_rss_budget_mb()
     for m in with_decls:
-        rp = run(["lake", "env", "leanchecker", m], cwd=project, timeout=timeout)
+        rp = run(["lake", "env", "leanchecker", m], cwd=project, timeout=timeout, max_rss_mb=replay_rss_cap)
         if rp.rc == 127 or "could not execute" in rp.text or "no such file" in rp.text.lower():
             missing = True
             break
