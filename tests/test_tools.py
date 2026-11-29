@@ -193,5 +193,31 @@ class SourceBuildGuard(unittest.TestCase):
             self.assertIn("cache", r["diagnostics"][0]["hint"])
 
 
+class MemoryGuard(unittest.TestCase):
+    def test_topo_order_places_dependencies_before_dependents(self):
+        from qed import audit
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / "A.lean").write_text("import Mathlib.Tactic\n")
+            (p / "B.lean").write_text("import A\n")
+            (p / "C.lean").write_text("public import B\nprivate import A\n")
+            order = audit._topo_order({"C": p / "C.lean", "A": p / "A.lean", "B": p / "B.lean"})
+            self.assertEqual(order, ["A", "B", "C"])
+
+    def test_default_build_jobs_honors_env_override(self):
+        from qed import proc
+        old = os.environ.get("QED_MAX_JOBS")
+        try:
+            os.environ["QED_MAX_JOBS"] = "1"
+            self.assertEqual(proc.default_build_jobs(), 1)
+            os.environ["QED_MAX_JOBS"] = "0"
+            self.assertEqual(proc.default_build_jobs(), 0)
+        finally:
+            if old is None:
+                os.environ.pop("QED_MAX_JOBS", None)
+            else:
+                os.environ["QED_MAX_JOBS"] = old
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -15,7 +15,7 @@ import urllib.parse
 from pathlib import Path
 
 from . import paths
-from .proc import file_lock, run
+from .proc import file_lock, lean_memory_mb, run
 
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|unsafe|partial)\s+)*"
                   r"(theorem|lemma|def|abbrev|instance|structure|class|inductive|alias)\s+([^\s:({\[⦃]+)")
@@ -127,7 +127,8 @@ elab "#qed_module " n:ident : command => do
         body += f'#eval IO.println "QED_CHECK_BEGIN {n}"\n#check @{n}\n#qed_module {n}\n'
     with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
         f.write(body)
-    r = run(["lake", "env", "lean", f.name], cwd=base, timeout=timeout)
+    mem = lean_memory_mb()
+    r = run(["lake", "env", "lean", *(["-M", str(mem)] if mem else []), f.name], cwd=base, timeout=timeout)
     Path(f.name).unlink(missing_ok=True)
     results, cur, mode = [], None, "sig"
     for line in (r.out + "\n" + r.err).splitlines():

@@ -73,10 +73,15 @@ Repeat until the audit accepts the target or the budget is spent. One round:
    the verdicts for that direction, the ledger and `standing_instructions.md`, and writes
    `briefings/R<n>-<id>.md`. Independent summarizers give provers different readings of the
    same history; that diversity is the point.
-3. **Prove (parallel).** Dispatch the provers concurrently, each with only its briefing path,
+3. **Prove (parallel, memory-aware).** Dispatch provers with only their briefing path,
    `problem.md`, the ledger and the standing instructions. A prover writes
    `attempts/R<n>-<id>.md` (argument, what is and is not done) and Lean code under
    `lean/Research/`. It is told *what* to establish, not *how*.
+   **Memory guardrail:** each `lean` worker importing Mathlib uses 2–4 GB RAM, and bare
+   `lake build` spawns one worker per CPU core. On ≤ 16 GB machines, run at most 1–2
+   provers concurrently, never let multiple subagents run bare `lake build` at the same
+   time, and build single target modules (`lake build Research.<MyMod>`) rather than the
+   whole project. `qed audit` and `qed ledger add` automatically serialize and pace builds.
 4. **Verify (two layers).**
    - *Per-draft verifier*, one per attempt, adversarial: assume each step is wrong until
      justified → `verdicts/R<n>-<id>.md`.

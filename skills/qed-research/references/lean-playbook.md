@@ -5,7 +5,11 @@ base project — do not run `lake update`). Run commands from inside the workspa
 
 ## The inner loop
 
-1. **State** the lemma with `:= by sorry` and build: `cd .math-research/lean && lake build`.
+1. **State** the lemma with `:= by sorry` and build only your module:
+   `cd .math-research/lean && lake build Research.<YourModule>`.
+   (Avoid bare `lake build` when the project has many modules or other agents are active:
+   `lake build` schedules every independent module across all CPU cores, and each Mathlib
+   `lean` worker uses 2–4 GB RAM. When checking a scratch file, use `lake env lean -M 6144`.)
    A statement that does not typecheck is the most common first failure.
 2. **Sketch** the proof as a chain of `have h1 : ... := by sorry` steps. Build again. Now the
    *structure* is checked and each `sorry` is a small independent goal.

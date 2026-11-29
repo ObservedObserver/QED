@@ -82,3 +82,54 @@ def file_lock(path: Path):
             yield
         finally:
             fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def total_ram_gb() -> float | None:
+    """Physical memory in GiB (macOS/Linux), or None if unavailable."""
+    try:
+        pages = os.sysconf("SC_PHYS_PAGES")
+        size = os.sysconf("SC_PAGE_SIZE")
+        if pages > 0 and size > 0:
+            return (pages * size) / (1024 ** 3)
+    except (AttributeError, OSError, ValueError):
+        pass
+    return None
+
+
+def default_build_jobs() -> int:
+    """How many Lean modules `qed audit`/`qed lock` should pass to one `lake build` call.
+
+    `lake build` schedules independent targets across every CPU core, and each `lean`
+    worker importing Mathlib can take 2-4+ GB of RAM. On <=20 GB machines we build
+    modules in topological order one at a time (1) unless `QED_MAX_JOBS` overrides it
+    (`0` means unbounded single `lake build`).
+    """
+    env = os.environ.get("QED_MAX_JOBS", "").strip()
+    if env:
+        try:
+            return max(0, int(env))
+        except ValueError:
+            pass
+    ram = total_ram_gb()
+    if ram is None:
+        return 2
+    if ram <= 20:
+        return 1
+    if ram <= 36:
+        return 2
+    return 0
+
+
+def lean_memory_mb() -> int | None:
+    """Per-process memory cap (MB) for direct `lean` invocations, or None if unbounded."""
+    env = os.environ.get("QED_LEAN_MEMORY_MB", "").strip()
+    if env:
+        try:
+            v = int(env)
+            return v if v > 0 else None
+        except ValueError:
+            pass
+    ram = total_ram_gb()
+    if ram is not None and ram <= 20:
+        return 6144
+    return None

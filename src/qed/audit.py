@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 from . import diagnose, lexer, paths
-from .proc import file_lock, run
+from .proc import Result, default_build_jobs, file_lock, lean_memory_mb, run
 
 STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 LOCK_NAME = "qed-lock.json"
@@ -153,7 +153,9 @@ def dump_environment(project: Path, modules: list[str], targets: list[str], time
     tmp.mkdir(parents=True, exist_ok=True)
     f = tmp / "QedAuditTmp.lean"
     f.write_text(text)
-    r = run(["lake", "env", "lean", str(f)], cwd=project, timeout=timeout)
+    mem = lean_memory_mb()
+    lean_cmd = ["lake", "env", "lean", *(["-M", str(mem)] if mem else []), str(f)]
+    r = run(lean_cmd, cwd=project, timeout=timeout)
     consts, raw = None, {}
     cur = None
     for line in r.out.splitlines():
@@ -219,10 +221,57 @@ def cmd_lock(args) -> int:
         return _cmd_lock(project, args)
 
 
+def _topo_order(mods: dict[str, Path]) -> list[str]:
+    """Order project modules with local dependencies before dependents (cycle-safe)."""
+    deps: dict[str, set[str]] = {}
+    for m, f in mods.items():
+        local: set[str] = set()
+        for line in lexer.strip_comments_and_strings(f.read_text(errors="replace")).splitlines():
+            mm = re.match(r"\s*(?:(?:public|meta|private)\s+)*import\s+(?:all\s+)?([\w.«»']+)", line)
+            if mm and mm.group(1) in mods and mm.group(1) != m:
+                local.add(mm.group(1))
+        deps[m] = local
+    order: list[str] = []
+    remaining = {m: set(d) for m, d in deps.items()}
+    while remaining:
+        ready = sorted(m for m, d in remaining.items() if not d)
+        if not ready:
+            ready = [sorted(remaining)[0]]
+        for m in ready:
+            order.append(m)
+            del remaining[m]
+        for d in remaining.values():
+            d.difference_update(ready)
+    return order
+
+
+def _build_modules(project: Path, mods: dict[str, Path], timeout: int) -> Result:
+    """Build project modules while pacing parallelism on memory-constrained machines."""
+    jobs = default_build_jobs()
+    ordered = _topo_order(mods)
+    if jobs <= 0 or len(ordered) <= 1:
+        return run(["lake", "build", *ordered], cwd=project, timeout=timeout)
+    t0 = time.time()
+    outs, errs = [], []
+    last_cmd = ["lake", "build", *ordered]
+    for i in range(0, len(ordered), jobs):
+        batch = ordered[i:i + jobs]
+        left = max(1.0, timeout - (time.time() - t0))
+        r = run(["lake", "build", *batch], cwd=project, timeout=left)
+        last_cmd = r.cmd
+        if r.out:
+            outs.append(r.out)
+        if r.err:
+            errs.append(r.err)
+        if not r.ok:
+            return Result(last_cmd, r.rc, "\n".join(outs), "\n".join(errs), time.time() - t0, timed_out=r.timed_out)
+    return Result(last_cmd, 0, "\n".join(outs), "\n".join(errs), time.time() - t0, timed_out=False)
+
+
 def _cmd_lock(project: Path, args) -> int:
     mods = project_modules(project)
     pre = uncached_imports(project, mods)
-    b = run(["lake", "build", *mods], cwd=project, timeout=args.timeout) if not pre else None
+    b = _build_modules(project, mods, args.timeout) if not pre else None
     if pre or not b.ok:
         diags = pre or diagnose.parse(b.text, b.timed_out)
         out = {"ok": False, "error": "build_failed", "diagnostics": diags}
@@ -317,7 +366,7 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
         return _finish(report, t0)
     if clean:
         shutil.rmtree(project / ".lake" / "build", ignore_errors=True)
-    b = run(["lake", "build", *mods], cwd=project, timeout=timeout)
+    b = _build_modules(project, mods, timeout)
     diags = diagnose.parse(b.text, b.timed_out)
     report["diagnostics"] = diags
     report["build_seconds"] = round(b.seconds, 1)
