@@ -1,0 +1,304 @@
+{
+  "tool": "qed audit",
+  "project": "qed-collision-audit.Je5zvc",
+  "targets": [
+    {
+      "name": "Research.shifted_of_cyclic_except_zero",
+      "exists": true,
+      "raw_print_axioms": "'Research.shifted_of_cyclic_except_zero' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.CollisionAbsorption",
+      "statement": "∀ (p : ℕ) [NeZero p] (v : Fin 4 → ℕ) (i : Fin 4),\n  0 < v i →\n    ↑(v i) = 0 →\n      Research.CyclicCoverageExcept p (fun j => ↑(v j)) i →\n        ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (j : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v j) + s j - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:42677ac6d83fcd8f499df23cc13e44eea5604e8efac8d95baed038ceaac81815",
+      "depends_on_definitions": [
+        "Research.CyclicCoverageExcept",
+        "Research.badLength"
+      ]
+    },
+    {
+      "name": "Research.shifted_of_cyclic_except_signed",
+      "exists": true,
+      "raw_print_axioms": "'Research.shifted_of_cyclic_except_signed' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.CollisionAbsorption",
+      "statement": "∀ (p : ℕ) [NeZero p] (v : Fin 4 → ℕ),\n  (∀ (j : Fin 4), 0 < v j) →\n    Function.Injective v →\n      ∀ (i j : Fin 4),\n        j ≠ i →\n          ∀ (sign : ℤ),\n            sign = 1 ∨ sign = -1 →\n              ↑(v i) = ↑sign * ↑(v j) →\n                Research.CyclicCoverageExcept p (fun a => ↑(v a)) i →\n                  ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (a : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v a) + s a - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:52ce096c9647cc9c82c5a3edd616fdb7b09b21e1855859c23c94d69fd08f5675",
+      "depends_on_definitions": [
+        "Research.CyclicCoverageExcept",
+        "Research.badLength"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "pass",
+      "summary": "2 module(s) in the targets' import closure are clean",
+      "findings": []
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 3 module(s) succeeded in 6.4s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "pass",
+      "summary": "no audited declaration depends on sorryAx",
+      "declarations": []
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems (lock check disabled: --no-lock)"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 2 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "2774e8419dcc1ad7c1ad8456349a256e5c6e2c87a7f53a73c587930e85924cf5",
+    "Research.CollisionAbsorption": "4cfd4cece15550f95f48b4589f311be629023ee1b9b60fab8991879183a7304f",
+    "Research.Gate": "2f34c4d57b580959c330b91f99a68631aff29248d0dc723108ab5585ced2c1d9"
+  },
+  "build_seconds": 6.4,
+  "dependencies": {
+    "Research.cyclicCoverage_of_zero_phase": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} {v : Fin 4 → ZMod p} (u : (ZMod p)ˣ),\n  ↑u = v 0 →\n    (∀ (z : Fin 4 → ZMod p), z 0 = 0 → ∃ k, ∀ (i : Fin 4), Research.badLength p ≤ (k * v i + z i).val) →\n      Research.CyclicCoverage p v",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength"
+      ]
+    },
+    "Research.shifted_of_cyclic_coverage": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ (p : ℕ) [NeZero p] (v : Fin 4 → ℕ),\n  (Research.CyclicCoverage p fun i => ↑(v i)) →\n    ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength"
+      ]
+    },
+    "Research.badLength_le": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ (p : ℕ), Research.badLength p ≤ p",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.cyclicCoverage_of_gateCheck": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} [NeZero p] (v : Fin 4 → ℕ) (u : (ZMod p)ˣ),\n  ↑u = ↑(v 0) → Research.cyclicGateCheck p v = true → Research.CyclicCoverage p fun i => ↑(v i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength",
+        "Research.cyclicCoverage_of_zero_phase",
+        "Research.cyclicGateCheck"
+      ]
+    },
+    "Research.CyclicCoverage.of_unit_mul": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} {v : Fin 4 → ZMod p} (u : (ZMod p)ˣ),\n  (Research.CyclicCoverage p fun i => ↑u * v i) → Research.CyclicCoverage p v",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength"
+      ]
+    },
+    "Research.val_reflect_good": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p b : ℕ} [NeZero p], 0 < b → b ≤ p → ∀ (x : ZMod p), b ≤ (↑(b - 1) - x).val ↔ b ≤ x.val",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.badLength": {
+      "kind": "def",
+      "module": "Research.Gate",
+      "statement": "ℕ → ℕ",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.CyclicCoverage": {
+      "kind": "def",
+      "module": "Research.Gate",
+      "statement": "(p : ℕ) → (Fin 4 → ZMod p) → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.badLength_pos": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ}, 0 < p → 0 < Research.badLength p",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.cyclicGateCheck": {
+      "kind": "def",
+      "module": "Research.Gate",
+      "statement": "ℕ → (Fin 4 → ℕ) → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.CyclicCoverage.of_signs": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} [NeZero p] {v : Fin 4 → ZMod p} (neg : Fin 4 → Bool),\n  (Research.CyclicCoverage p fun i => if neg i = true then -v i else v i) → Research.CyclicCoverage p v",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength",
+        "Research.badLength_le",
+        "Research.badLength_pos",
+        "Research.val_reflect_good"
+      ]
+    },
+    "Research.CyclicCoverage.of_reindex": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} {v : Fin 4 → ZMod p} (e : Fin 4 ≃ Fin 4), Research.CyclicCoverage p (v ∘ ⇑e) → Research.CyclicCoverage p v",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength"
+      ]
+    },
+    "Research.shifted_of_cyclic_except_signed": {
+      "kind": "theorem",
+      "module": "Research.CollisionAbsorption",
+      "statement": "∀ (p : ℕ) [NeZero p] (v : Fin 4 → ℕ),\n  (∀ (j : Fin 4), 0 < v j) →\n    Function.Injective v →\n      ∀ (i j : Fin 4),\n        j ≠ i →\n          ∀ (sign : ℤ),\n            sign = 1 ∨ sign = -1 →\n              ↑(v i) = ↑sign * ↑(v j) →\n                Research.CyclicCoverageExcept p (fun a => ↑(v a)) i →\n                  ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (a : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v a) + s a - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageExcept",
+        "Research.badLength"
+      ]
+    },
+    "Research.CyclicCoverageExcept": {
+      "kind": "def",
+      "module": "Research.CollisionAbsorption",
+      "statement": "(p : ℕ) → (Fin 4 → ZMod p) → Fin 4 → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.shifted_of_cyclic_except_zero": {
+      "kind": "theorem",
+      "module": "Research.CollisionAbsorption",
+      "statement": "∀ (p : ℕ) [NeZero p] (v : Fin 4 → ℕ) (i : Fin 4),\n  0 < v i →\n    ↑(v i) = 0 →\n      Research.CyclicCoverageExcept p (fun j => ↑(v j)) i →\n        ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (j : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v j) + s j - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageExcept",
+        "Research.badLength"
+      ]
+    },
+    "Research.CyclicCoverageExcept.of_succAbove": {
+      "kind": "theorem",
+      "module": "Research.CollisionAbsorption",
+      "statement": "∀ {p : ℕ} {v : Fin 4 → ZMod p} (i : Fin 4),\n  (∀ (z : Fin 3 → ZMod p), ∃ k, ∀ (j : Fin 3), Research.badLength p ≤ (k * v (i.succAbove j) + z j).val) →\n    Research.CyclicCoverageExcept p v i",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageExcept",
+        "Research.badLength"
+      ]
+    }
+  },
+  "ok": true,
+  "verdict": "ACCEPTED",
+  "seconds": 17.4,
+  "timestamp": "2026-11-29T13:09:43-0800"
+}

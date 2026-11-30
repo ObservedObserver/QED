@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "period with two zero residues",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "/tmp/qed-double-zero-period.py",
+  "checked": 37779,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.21,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

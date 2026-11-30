@@ -82,3 +82,17 @@ seconds, and all workspaces agree on the Lean and Mathlib versions.
 
 A workspace's Lean project is an ordinary Lake project. Outside QED it can be reproduced
 with `lake exe cache get && lake build` after removing the symlink.
+
+## Memory and build safety
+
+Lean kernel reductions and parallel Lake workers can rapidly consume tens of gigabytes of RAM
+even on 64 GB machines. QED bounds memory usage on every host by default:
+
+- `qed init` writes a host-scaled `moreLeanArgs = ["-M<MB>"]` cap into the project's `Research`
+  library in `lakefile.toml` (without invalidating precompiled Mathlib `.olean` caches).
+- `qed audit`, `qed lock`, `qed ledger`, `qed search`, and `qed falsify` enforce bounded build
+  concurrency (`QED_MAX_JOBS`), per-process `-M` heap limits (`QED_LEAN_MEMORY_MB`), and a live
+  process-group RSS watchdog (`QED_MAX_RSS_MB`).
+- `qed ledger add` scopes its clean rebuild, environment dump, and `leanchecker` replay to the
+  target lemma's import closure so incremental verification stays fast and preserves unrelated
+  compiled modules.

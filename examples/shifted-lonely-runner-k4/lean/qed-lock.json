@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "targets": {
+    "Research.shifted_lonely_runner_four": {
+      "fingerprint": "sha256:317dc0b1ee310fb82e999f1617d7857f68c9e36eeca390adc9e4f67e7687586f",
+      "statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "depends_on_definitions": [],
+      "module": "Research.Main",
+      "locked_at": "2026-11-28T14:06:44-0800"
+    }
+  }
+}

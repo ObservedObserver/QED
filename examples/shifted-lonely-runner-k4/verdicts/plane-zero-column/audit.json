@@ -1,0 +1,382 @@
+{
+  "tool": "qed audit",
+  "project": "qed-plane-audit.uIYjrp",
+  "targets": [
+    {
+      "name": "Research.centeredPlane_of_planar_coverage",
+      "exists": true,
+      "raw_print_axioms": "'Research.centeredPlane_of_planar_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ) (r : ℝ),\n  0 < v 0 →\n    (¬∃ t, ∀ (i : Fin 4), ↑(w i) = t * ↑(v i)) →\n      (∀ (a b : Fin 4 → ℤ),\n          (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n            (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n              (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n                ∀ (X Y : ℝ),\n                  ∃ p q c,\n                    (∀ (i : Fin 4), |c i| ≤ r) ∧ X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c) →\n        Research.CenteredPlane v w r",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:f2259030cd079cf1f8c10e55464edd89985d1d09c2abc381fc1c625789b4e331",
+      "depends_on_definitions": [
+        "Research.CenteredPlane",
+        "Research.planeDot",
+        "Research.planeDotInt"
+      ]
+    },
+    {
+      "name": "Research.planar_coverage_of_zero_column",
+      "exists": true,
+      "raw_print_axioms": "'Research.planar_coverage_of_zero_column' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.PlaneZeroColumn",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (l : Fin 4),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      a l = 0 →\n        b l = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                (∀ (e : Fin 4 ≃ Fin 4),\n                    e 3 = l →\n                      have g := fun i => (a i, b i);\n                      have A := |Research.planarMinor g (e 0) (e 1)|;\n                      have B := |Research.planarMinor g (e 0) (e 2)|;\n                      have D := |Research.planarMinor g (e 1) (e 2)|;\n                      0 < A →\n                        A ≤ B →\n                          B ≤ D →\n                            2 * A * B + 2 * D ≤ (A + B) * D →\n                              ∀ (X Y : ℝ),\n                                ∃ p q c,\n                                  (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧\n                                    X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c) →\n                  ∀ (X Y : ℝ),\n                    ∃ p q c,\n                      (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧ X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:43846039015f3fefb735a15ee15c3a69870cac406e0e70fd9b2d80152c8a17c9",
+      "depends_on_definitions": [
+        "Research.planarMinor",
+        "Research.planeDot",
+        "Research.planeDotInt"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "pass",
+      "summary": "5 module(s) in the targets' import closure are clean",
+      "findings": []
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 6 module(s) succeeded in 10.6s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "pass",
+      "summary": "no audited declaration depends on sorryAx",
+      "declarations": []
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems (lock check disabled: --no-lock)"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 5 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "d609b129a66966f338a05a5015fc4d6d7c10173f0c614ebef87b318eb9db5708",
+    "Research.PlanarSelection": "38ec749889b3919d0b3e20334bb4143b3d7c1de84824e1a6acf3d1fb342de4c9",
+    "Research.PlaneQuotient": "c8afae6782eace5c1e1b4410a1c04ed510fc56952064fa0294df114f2cfe5ab1",
+    "Research.PlaneTriple": "25d11914a6b857ea68dce30a5c56015ede6b5ecf9e894785527318200247decc",
+    "Research.PlaneZeroColumn": "3342132e10e1cd7a837589838d1ee05e3203181814b1971479a97a68073d1555",
+    "Research.Reduction": "49e019e741deaa053bce0b90b88764624de69432a4e682b6fd26e4d6ee59f22a"
+  },
+  "build_seconds": 10.6,
+  "dependencies": {
+    "Research.Centered": {
+      "kind": "def",
+      "module": "Research.Reduction",
+      "statement": "{n : ℕ} → (Fin n → ℕ) → ℝ → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.shifted_four_of_bounded_and_plane_coverage": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "(∀ (v : Fin 4 → ℕ),\n    (∀ (i : Fin 4), 0 < v i) → Function.Injective v → (∀ (i : Fin 4), v i ≤ 1000) → Research.Centered v (3 / 10)) →\n  (∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ),\n      (∀ (i : Fin 4), 0 < v i) →\n        Function.Injective v → (¬∃ τ, ∀ (i : Fin 4), ↑(w i) = τ * ↑(v i)) → Research.CenteredPlane v w (1 / 4)) →\n    ∀ (v : Fin 4 → ℕ),\n      (∀ (i : Fin 4), 0 < v i) →\n        Function.Injective v → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered",
+        "Research.CenteredPlane",
+        "Research.centered_implies_shifted",
+        "Research.centered_of_approximate_period",
+        "Research.exists_approximate_period"
+      ]
+    },
+    "Research.centered_of_approximate_period": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ {n : ℕ} {v : Fin n → ℕ} {w : Fin n → ℤ} {r ε τ : ℝ},\n  Research.CenteredPlane v w r → (∀ (i : Fin n), |↑(w i) - τ * ↑(v i)| ≤ ε) → Research.Centered v (r + ε / 2)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered",
+        "Research.CenteredPlane"
+      ]
+    },
+    "Research.exists_approximate_period": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ {n N : ℕ},\n  0 < N →\n    ∀ (v : Fin (n + 1) → ℕ),\n      N ^ n < v (Fin.last n) →\n        ∃ τ w,\n          0 < τ ∧\n            τ < 1 ∧ ↑(w (Fin.last n)) = τ * ↑(v (Fin.last n)) ∧ ∀ (i : Fin (n + 1)), |↑(w i) - τ * ↑(v i)| ≤ 1 / ↑N",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.CenteredPlane": {
+      "kind": "def",
+      "module": "Research.Reduction",
+      "statement": "{n : ℕ} → (Fin n → ℕ) → (Fin n → ℤ) → ℝ → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.centered_implies_shifted": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ {n : ℕ} {v : Fin n → ℕ} {r : ℝ},\n  Research.Centered v r → ∀ (s : Fin n → ℝ), ∃ t, ∀ (i : Fin n) (m : ℤ), 1 / 2 - r ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered"
+      ]
+    },
+    "Research.centeredPlane_of_planar_coverage": {
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ) (r : ℝ),\n  0 < v 0 →\n    (¬∃ t, ∀ (i : Fin 4), ↑(w i) = t * ↑(v i)) →\n      (∀ (a b : Fin 4 → ℤ),\n          (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n            (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n              (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n                ∀ (X Y : ℝ),\n                  ∃ p q c,\n                    (∀ (i : Fin 4), |c i| ≤ r) ∧ X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c) →\n        Research.CenteredPlane v w r",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CenteredPlane",
+        "Research.exists_plane_projection",
+        "Research.planeDot",
+        "Research.planeDotInt"
+      ]
+    },
+    "Research.planeDotInt.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (a x : Fin 4 → ℤ), Research.planeDotInt a x = ∑ i, a i * x i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planeDotInt"
+      ]
+    },
+    "Research.exists_plane_projection": {
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ),\n  0 < v 0 →\n    (¬∃ t, ∀ (i : Fin 4), ↑(w i) = t * ↑(v i)) →\n      ∃ a b,\n        (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) ∧\n          ∀ (x : Fin 4 → ℝ),\n            Research.planeDot a x = 0 ∧ Research.planeDot b x = 0 ↔ ∃ t u, ∀ (i : Fin 4), x i = t * ↑(v i) + u * ↑(w i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planeDot",
+        "Research.planeDotInt"
+      ]
+    },
+    "Research.planeDotInt": {
+      "kind": "def",
+      "module": "Research.PlaneQuotient",
+      "statement": "(Fin 4 → ℤ) → (Fin 4 → ℤ) → ℤ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.planeDot.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (a : Fin 4 → ℤ) (x : Fin 4 → ℝ), Research.planeDot a x = ∑ i, ↑(a i) * x i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planeDot"
+      ]
+    },
+    "Research.planeDot": {
+      "kind": "def",
+      "module": "Research.PlaneQuotient",
+      "statement": "(Fin 4 → ℤ) → (Fin 4 → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.planar_coverage_of_zero_column_triple_123": {
+      "kind": "theorem",
+      "module": "Research.PlaneTriple",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (k : ℕ),\n  0 < k →\n    0 < v 0 →\n      a 3 = 0 →\n        b 3 = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (Research.planeMinor a b 1 2).natAbs = k →\n                (Research.planeMinor a b 0 2).natAbs = 2 * k →\n                  (Research.planeMinor a b 0 1).natAbs = 3 * k →\n                    (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                      ∀ (X Y : ℝ),\n                        ∃ p q c,\n                          (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧\n                            X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.centered_three_123",
+        "Research.planeDot",
+        "Research.planeDotInt",
+        "Research.planeMinor"
+      ]
+    },
+    "Research.centered_three_123": {
+      "kind": "theorem",
+      "module": "Research.PlaneTriple",
+      "statement": "∀ (s₀ s₁ s₂ : ℝ), ∃ t z₀ z₁ z₂, |t + s₀ - ↑z₀| ≤ 1 / 4 ∧ |2 * t + s₁ - ↑z₁| ≤ 1 / 4 ∧ |3 * t + s₂ - ↑z₂| ≤ 1 / 4",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.planeMinor": {
+      "kind": "def",
+      "module": "Research.PlaneTriple",
+      "statement": "(Fin 4 → ℤ) → (Fin 4 → ℤ) → Fin 4 → Fin 4 → ℤ",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.planar_coverage_of_permuted_zero_column_triple_123": {
+      "kind": "theorem",
+      "module": "Research.PlaneTriple",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (e : Fin 4 ≃ Fin 4) (k : ℕ),\n  0 < k →\n    0 < v (e 0) →\n      a (e 3) = 0 →\n        b (e 3) = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (Research.planeMinor a b (e 1) (e 2)).natAbs = k →\n                (Research.planeMinor a b (e 0) (e 2)).natAbs = 2 * k →\n                  (Research.planeMinor a b (e 0) (e 1)).natAbs = 3 * k →\n                    (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                      ∀ (X Y : ℝ),\n                        ∃ p q c,\n                          (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧\n                            X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planar_coverage_of_zero_column_triple_123",
+        "Research.planeDot",
+        "Research.planeDotInt",
+        "Research.planeMinor"
+      ]
+    },
+    "Research.planarMinor.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlanarSelection",
+      "statement": "∀ (g : Fin 4 → ℤ × ℤ) (i j : Fin 4), Research.planarMinor g i j = (g i).1 * (g j).2 - (g i).2 * (g j).1",
+      "axioms": [],
+      "uses": [
+        "Research.planarMinor"
+      ]
+    },
+    "Research.exists_planar_selection": {
+      "kind": "theorem",
+      "module": "Research.PlanarSelection",
+      "statement": "∀ (g : Fin 4 → ℤ × ℤ),\n  (∀ (i j : Fin 4), i ≠ j → Research.planarMinor g i j ≠ 0) →\n    ∃ e,\n      have A := |Research.planarMinor g (e 0) (e 1)|;\n      have B := |Research.planarMinor g (e 0) (e 2)|;\n      have C := |Research.planarMinor g (e 0) (e 3)|;\n      have D := |Research.planarMinor g (e 1) (e 2)|;\n      0 < A ∧ A ≤ B ∧ B ≤ D ∧ 2 * A * B + max 0 (2 - C) * D ≤ (A + B) * D",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planarMinor"
+      ]
+    },
+    "Research.planarMinor": {
+      "kind": "def",
+      "module": "Research.PlanarSelection",
+      "statement": "(Fin 4 → ℤ × ℤ) → Fin 4 → Fin 4 → ℤ",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.planar_coverage_of_zero_column": {
+      "kind": "theorem",
+      "module": "Research.PlaneZeroColumn",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (l : Fin 4),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      a l = 0 →\n        b l = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                (∀ (e : Fin 4 ≃ Fin 4),\n                    e 3 = l →\n                      have g := fun i => (a i, b i);\n                      have A := |Research.planarMinor g (e 0) (e 1)|;\n                      have B := |Research.planarMinor g (e 0) (e 2)|;\n                      have D := |Research.planarMinor g (e 1) (e 2)|;\n                      0 < A →\n                        A ≤ B →\n                          B ≤ D →\n                            2 * A * B + 2 * D ≤ (A + B) * D →\n                              ∀ (X Y : ℝ),\n                                ∃ p q c,\n                                  (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧\n                                    X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c) →\n                  ∀ (X Y : ℝ),\n                    ∃ p q c,\n                      (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧ X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.exists_zero_column_planar_selection",
+        "Research.planarMinor",
+        "Research.planar_coverage_of_permuted_zero_column_triple_123",
+        "Research.planeDot",
+        "Research.planeDotInt",
+        "Research.planeMinor"
+      ]
+    },
+    "Research.exists_zero_column_planar_selection": {
+      "kind": "theorem",
+      "module": "Research.PlaneZeroColumn",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (l : Fin 4),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      a l = 0 →\n        b l = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                ∃ e,\n                  e 3 = l ∧\n                    have g := fun i => (a i, b i);\n                    have A := |Research.planarMinor g (e 0) (e 1)|;\n                    have B := |Research.planarMinor g (e 0) (e 2)|;\n                    have D := |Research.planarMinor g (e 1) (e 2)|;\n                    0 < A ∧ A < B ∧ B < D ∧ (2 * A * B + 2 * D ≤ (A + B) * D ∨ A = 1 ∧ B = 2 ∧ D = 3)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planarMinor",
+        "Research.planeDotInt",
+        "Research.planeMinor",
+        "Research.planeMinor.eq_1"
+      ]
+    },
+    "Research.planeMinor.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlaneZeroColumn",
+      "statement": "∀ (a b : Fin 4 → ℤ) (i j : Fin 4), Research.planeMinor a b i j = a i * b j - a j * b i",
+      "axioms": [],
+      "uses": [
+        "Research.planeMinor"
+      ]
+    }
+  },
+  "ok": true,
+  "verdict": "ACCEPTED",
+  "seconds": 34.5,
+  "timestamp": "2026-11-29T13:06:37-0800"
+}

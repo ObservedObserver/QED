@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "no two distinct double collisions among remainders",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "/tmp/qed-collision-classify.py",
+  "checked": 282,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.08,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

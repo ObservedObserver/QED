@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "small-signed-orbit",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": ".math-research/falsify/small_signed_orbit.py",
+  "checked": 8762,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.09,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

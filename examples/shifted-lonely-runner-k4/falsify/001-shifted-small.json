@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "shifted-small",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": ".math-research/falsify/shifted_small.py",
+  "checked": 2240,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.15,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

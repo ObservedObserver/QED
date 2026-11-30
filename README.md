@@ -1,105 +1,117 @@
 # QED
 
-**A local harness that lets coding agents do machine-checked mathematics: counterexample search, a multi-agent prove/verify loop, a Lean 4 auditor that cannot be talked into accepting a fake proof, and a paper generator that only claims what was verified.**
+**Turn your coding agent into a machine-checked mathematician.**
+
+Coding agents are great at writing plausible-sounding math proofs. QED puts the **Lean 4 kernel** in charge: one setup command wires Claude Code, Codex, Antigravity, or Cursor into a shared precompiled Mathlib cache, memory-safe local builds, Python/SymPy counterexample search, a 6-gate anti-cheating auditor, and an arXiv LaTeX pipeline that only claims what the kernel actually verified.
 
 > Status: v0.1, early. Tested on macOS (Apple silicon) with Lean `v4.36.0` / Mathlib `v4.36.0`. Linux is supported by design but untested.
 
-QED works with Claude Code, Codex, Antigravity, Cursor, and any agent that can run shell commands. It has two layers:
+## Why QED exists
 
-- a small CLI, `qed`, with deterministic behaviour and `--json` output;
-- three skills (`SKILL.md`) that teach an agent the research workflow.
+Ask a coding agent on a clean machine to prove a nontrivial theorem and one of four things usually happens:
 
-The workflow follows the harness described in *Cogentic: Multi-Agent Orchestration for Automated Proof Discovery* ([arXiv:2609.40324](https://arxiv.org/abs/2609.40324)) — orchestrator, parallel provers, adversarial verifiers, a record of failures, a ledger of verified lemmas — and adds deterministic referees: Python for falsification, Lean 4 for proof. QED is an independent implementation based on the public paper.
+1. It hands you natural-language prose with hidden jumps you have to check by hand.
+2. It tries to bootstrap Lean and triggers a multi-hour, multi-GB from-source Mathlib compile.
+3. Parallel `lean` workers blow past memory limits and OOM-crash your laptop.
+4. `lake build` exits `0`, hiding a `sorry`, `native_decide`, custom `axiom`, or quietly weakened theorem statement.
 
-## What you get
+QED solves the infrastructure and verification contract in two thin layers — **no bloated MCP schemas**:
 
-| Command | What it does |
-| --- | --- |
-| `qed setup` / `qed doctor` | Registers the skills with your agents (with backups and `--dry-run`), installs Lean 4 + the **precompiled** Mathlib cache, a SymPy environment and a LaTeX engine; then verifies everything with a real Mathlib build. |
-| `qed init` | Creates a research workspace `.math-research/` whose Lean project shares one Mathlib install (a new workspace costs megabytes, not gigabytes). |
-| `qed falsify` | Tests a claim on small cases with exact arithmetic *before* anyone tries to prove it. |
-| `qed search` | Finds real Mathlib declarations; `--check` asks Lean whether a name exists and prints its exact type. |
-| `qed lit` | arXiv metadata, abstracts and LaTeX-source excerpts. |
-| `qed lock` / `qed audit` | Locks the target statement, then decides whether it was really proved. |
-| `qed ledger` | The only way a lemma enters the verified ledger (it re-runs the audit), and the only way a refuted claim is recorded (it requires a counterexample on file). |
-| `qed paper` | Builds an arXiv-style PDF in which every verification claim is generated from the audit report. |
-
-## The audit
-
-`lake build` exiting with 0 proves nothing: a file with `sorry` compiles, and so does a proof of a different theorem. `qed audit` accepts a project only if all of these hold:
-
-| Check | Catches |
-| --- | --- |
-| `source_scan` | `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, kernel-bypass options |
-| `build` | anything that does not compile from a clean state |
-| `kernel_sorry` | a `sorry` hidden anywhere — read from the kernel's axiom list, not from the text |
-| `axioms` | any axiom beyond `propext`, `Classical.choice`, `Quot.sound` |
-| `statement_integrity` | a theorem that was weakened, restricted, or whose *definitions* were quietly changed after the statement was locked |
-| `kernel_replay` | environment tampering (`leanchecker` re-checks the compiled modules) |
-
-When the build fails, compiler output is normalized into categories (`missing_import`, `unknown_identifier`, `type_mismatch`, `instance_failed`, `tactic_failed`, `syntax_error`, `timeout`) with a hint for the next step.
-
-The test suite attacks the auditor with one cheat per test — including a `sorry` behind a custom tactic that contains no forbidden word, an inconsistent axiom smuggled in through another module, a contradictory hypothesis added to the target, a definition hollowed out while the theorem text stays byte-identical, and an instance that silently redefines `*`. Details and limits: [docs/audit.md](docs/audit.md).
+- a stdlib-only CLI, `qed`, with deterministic checks, host-scaled memory limits, and `--json` output;
+- three plain-Markdown skills (`SKILL.md`) teaching a disk-backed prove/verify/ledger workflow inspired by *Cogentic* ([arXiv:2609.40324](https://arxiv.org/abs/2609.40324)), extended with deterministic referees (Python for falsification, Lean 4 for proof). QED is an independent implementation based on the public paper.
 
 ## Install
 
-Requirements: macOS or Linux, `git`, `curl`, Python ≥ 3.9. Disk: about 3 GB for the Lean toolchain plus about 7 GB for the full Mathlib cache (see below for less).
+Requirements: macOS or Linux, `git`, `curl`, Python ≥ 3.9. Disk: ~3 GB for the Lean toolchain plus ~2.6 GB for a partial Mathlib cache (or ~7 GB for full Mathlib).
 
 ```bash
 git clone <repository-url> QED
 cd QED
-./bin/qed setup --dry-run     # shows every action, changes nothing
-./bin/qed setup               # installs; ends by running `qed doctor`
+./bin/qed setup --dry-run                             # preview every change first
+./bin/qed setup --mathlib-modules "Mathlib.Tactic"    # fast install (~2.6 GB cache)
+# or `./bin/qed setup` for the full Mathlib cache (~7 GB)
 ```
 
-`setup` copies the skills into the agents it detects (`~/.claude/skills`, `~/.codex/skills`, `~/.gemini/antigravity/skills`, `~/.cursor/skills`, `~/.agents/skills`), moving anything it would overwrite to `~/.qed/backups/`, and links `qed` into `~/.local/bin`. Restart your agent afterwards.
-
-**Short on disk?** Fetch only the part of Mathlib you need; more can be added later with the same flag.
-
-```bash
-./bin/qed setup --mathlib-modules "Mathlib.Tactic"    # about 2.6 GB instead of 7 GB
-```
-
-Check the installation at any time:
-
-```bash
-qed doctor
-```
+`qed setup` detects installed coding agents (`~/.claude/skills`, `~/.codex/skills`, `~/.gemini/antigravity/skills`, `~/.cursor/skills`, `~/.agents/skills`), backs up anything it would overwrite to `~/.qed/backups/`, installs Lean 4 + precompiled Mathlib `.olean` caches + SymPy + Tectonic LaTeX, links `qed` into `~/.local/bin`, and finishes by running `qed doctor` on a real Mathlib build. Restart your agent afterwards.
 
 ## Use it
 
-With an agent, after `setup`, just ask:
+After `setup`, open your coding agent and ask:
 
 > Use the qed-research skill. Problem: prove that for every natural number n ≥ 4, 2·n! < nⁿ. I want a Lean-verified result and a PDF.
 
-By hand, the same loop looks like this:
+Every command also works directly from the terminal:
 
 ```bash
 qed init --problem "For every natural number n >= 4, 2 * n! < n^n."
 cd .math-research
 
-# 1. Try to break the claim first
+# 1. Try to break the claim before proving it
 qed falsify --forall "n=range(1,60)" --claim "2*factorial(n) < n**n" --label "all n"
 #    -> COUNTEREXAMPLE n=1, n=2: the hypothesis n >= 4 (in fact n >= 3) matters
 
 # 2. State the target in lean/Research/Main.lean with proof `sorry`, then lock it
 qed lock -t Research.two_mul_factorial_lt
 
-# 3. Prove it; look names up instead of guessing
+# 3. Look up real Mathlib names instead of guessing
 qed search factorial lt pow
 qed search --check Nat.factorial_lt Nat.pow_succ
 
 # 4. Let the auditor decide
-qed audit                      # ACCEPTED or REJECTED, with reasons
+qed audit                      # ACCEPTED or REJECTED, with structured diagnostics
 
-# 5. Write it up
-qed paper init                 # then fill paper/sections/*.tex
-qed paper build                # -> paper/paper.pdf
+# 5. Build an honest manuscript
+qed paper init                 # fill paper/sections/*.tex
+qed paper build                # -> paper/paper.pdf (verification claims generated from audit.json)
 ```
 
-## A real run
+## An auditor your agent can't sweet-talk
 
-[`examples/`](examples/README.md) contains complete, unedited runs with all artifacts. The main one takes a lemma from a recent paper on approximate Nash equilibria (the "kite lemma") and gives the same problem to three setups using the same model:
+`lake build` exiting `0` proves nothing: a file with `sorry` compiles, and so does a proof of a weaker theorem. `qed audit` accepts a project only if **all six gates pass**:
+
+| Gate | What it catches |
+| --- | --- |
+| `source_scan` | `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `@[implemented_by]`, `@[extern]`, kernel-bypass options |
+| `build` | anything that does not compile from a clean state (refuses to compile uncached Mathlib modules from source) |
+| `kernel_sorry` | a `sorry` hidden anywhere — read from the kernel's axiom closure, not from text |
+| `axioms` | any axiom beyond `propext`, `Classical.choice`, `Quot.sound` (or any custom project axiom) |
+| `statement_integrity` | a theorem that was weakened, restricted, renamed, or whose underlying *definitions* or *instances* were silently altered after `qed lock` |
+| `kernel_replay` | environment tampering (`leanchecker` independently replays every compiled module in a fresh kernel) |
+
+Compiler errors are normalized into structured categories (`missing_import`, `unknown_identifier`, `type_mismatch`, `instance_failed`, `tactic_failed`, `syntax_error`, `timeout`) with actionable hints.
+
+The adversarial suite ([`tests/test_audit_adversarial.py`](tests/test_audit_adversarial.py)) attacks the auditor with **22 concrete cheats** — including a `sorry` hidden behind a custom tactic with zero forbidden words in source, an inconsistent axiom smuggled through another module, a definition hollowed out while the theorem text stays byte-identical, and a local instance silently redefining `*`. Details and limits: [docs/audit.md](docs/audit.md).
+
+## Memory-safe by default
+
+Unbounded `lean` kernel reductions and parallel `lake build` workers can OOM-crash even 64 GB machines. Every QED command enforces resource safety automatically:
+
+- **Shared Mathlib, tiny workspaces**: `qed init` symlinks `~/.qed/lean-base`'s Mathlib cache so each workspace costs megabytes, not gigabytes, and QED refuses to trigger from-source Mathlib builds.
+- **Host-scaled heap & RSS caps**: `qed init` writes `moreLeanArgs = ["-M<MB>"]` scaled to host RAM; `qed audit`, `qed lock`, `qed ledger`, `qed search`, and `qed falsify` cap build concurrency (`QED_MAX_JOBS`), serialize project builds with a file lock, and enforce a live process-group RSS watchdog (`QED_MAX_RSS_MB`).
+- **Scoped incremental ledger**: `qed ledger add` cleans, compiles, and replays only the target lemma's import closure, keeping intermediate lemma admission fast without wiping unrelated compiled modules or being blocked by unfinished sibling drafts.
+
+## Real runs
+
+[`examples/`](examples/README.md) contains complete, unedited local runs you can re-verify yourself in two commands.
+
+### 1. Recent theorem showcase: Shifted Lonely Runner for $k = 4$ (`examples/shifted-lonely-runner-k4/`)
+
+Target: the **Shifted Lonely Runner Conjecture for 4 moving runners** (5 runners total, proved in June 2025 by Alcántara, Criado, and Santos, [arXiv:2506.13379](https://arxiv.org/abs/2506.13379) — not in Mathlib).
+
+- **Local run**: Apple M4 Max (64 GB), Codex CLI + `qed-research`, partial `Mathlib.Tactic` cache only.
+- **Result**: **40 min (1 round) → `ACCEPTED` (6/6 gates)** — 28 Lean modules, 11,813 lines, clean build in **138.3 s**, 0 warnings, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), locked SHA-256 fingerprint match, and **27/27 modules replayed by `leanchecker` in a fresh kernel**.
+- **Research trail**: literature briefing, 17 logged `qed falsify` checks (including refuting the stronger radius $21/100$ at speeds $(1,2,3,4)$), and 4 intermediate theorems admitted to `verified_ledger.md`.
+
+Re-verify it on your own machine after `qed setup --mathlib-modules "Mathlib.Tactic"`:
+
+```bash
+qed link examples/shifted-lonely-runner-k4/lean
+qed audit --project examples/shifted-lonely-runner-k4/lean
+```
+
+### 2. Controlled comparison: the kite lemma (`examples/kite-lemma/`)
+
+The same problem statement (approximate Nash equilibria in bimatrix games) given to three setups using the same model and an already-configured Lean + Mathlib environment:
 
 | | single prompt, no tools | plain agent + Lean | QED |
 | --- | --- | --- | --- |
@@ -111,9 +123,22 @@ qed paper build                # -> paper/paper.pdf
 | False neighbouring claims found (exact counterexamples) | 0 | 0 | 7 |
 | Output | prose + Lean | prose + Lean | [28-page PDF](examples/kite-lemma/qed-run/paper/paper.pdf) with generated audit appendix, verified ledger, record of attempts |
 
-Read that table honestly: **on this problem the harness was not needed to obtain a correct proof.** A current frontier model produced one from a single prompt, and neither control cheated. What QED added was a verdict you do not have to take on trust, a stronger theorem, a map of what is false nearby, and a write-up that separates what the machine checked from what it did not — at roughly 15× the tokens.
+Read that table honestly: **once Lean + Mathlib are already set up, a frontier model does not need a Markdown workflow to prove an approachable lemma.** What QED gives you is the full local verification environment out of the box, a verdict you do not have to take on trust, systematic boundary falsification, and a write-up that mechanically separates kernel-checked theorems from prose.
 
-On a target that is out of reach (the main theorem of a 47-page paper), both the plain agent and QED stopped without claiming success. QED left a locked statement, a rejected audit, 20 verified lemmas and a record of what blocked it.
+On an out-of-reach ceiling test (the main theorem of a 47-page graph reconstruction paper, [`examples/edge-reconstruction-ceiling/`](examples/edge-reconstruction-ceiling/)), both the plain agent and QED stopped honestly; QED left a locked target, a rejected audit, 20 verified lemmas, and a structured record of what blocked it.
+
+## Commands at a glance
+
+| Command | What it does |
+| --- | --- |
+| `qed setup` / `qed doctor` | Registers skills with detected agents (with backups and `--dry-run`), installs Lean 4 + **precompiled** Mathlib cache, SymPy, and LaTeX, then runs a real Mathlib smoke build. |
+| `qed init` / `qed link` | Creates `.math-research/` sharing one Mathlib install, or links an existing Lean project (such as an example) to the shared cache. |
+| `qed falsify` | Tests claims on small cases with exact arithmetic *before* investing in a proof. |
+| `qed search` | Finds Mathlib declarations; `--check` asks Lean whether a name exists and prints its exact type. |
+| `qed lit` | Fetches arXiv metadata, abstracts, and LaTeX-source excerpts. |
+| `qed lock` / `qed audit` | Locks the target theorem fingerprint, then runs the 6-gate zero-cheating audit. |
+| `qed ledger` | Admits scoped, independently audited lemmas (`add`), records counterexample-backed dead ends (`exclude`), or re-verifies every entry (`verify`). |
+| `qed paper` | Builds an arXiv-style PDF in which every verification claim is generated directly from `audit.json`. |
 
 ## How it fits together
 
@@ -129,16 +154,16 @@ More in [docs/architecture.md](docs/architecture.md). The skills are plain Markd
 
 ## Limits
 
-- The audit checks that the locked Lean statement is proved. Whether that statement faithfully expresses the informal problem is a judgment; QED makes it visible (lock, adversarial review, disclosure in the paper) but cannot make it for you.
-- The lock file is tamper-evident, not tamper-proof. Keep the fingerprint somewhere the prover does not write.
-- `qed falsify` gives evidence, never proof; reports say how many cases were checked.
+- The audit proves that the locked Lean statement holds. Whether that formal statement faithfully captures the informal mathematical problem is a human (or adversarial-reviewer) judgment — QED makes it visible (lock, review, disclosure in the paper) but cannot make it for you.
+- `qed-lock.json` is tamper-evident, not tamper-proof. Keep the fingerprint somewhere the prover does not write.
+- `qed falsify` gives evidence, never proof; reports state exact coverage.
 - Generated papers are unreviewed drafts. The disclosure block cannot be removed.
-- One benchmark, one model, one machine. Do not read the numbers above as general.
+- Example timings reflect one model on one machine; treat them as concrete demonstrations, not universal benchmarks.
 
 ## Development
 
 ```bash
-scripts/test.sh        # about 2 minutes; needs the Lean toolchain, not Mathlib
+scripts/test.sh        # ~2 minutes; 69 unit & adversarial tests (needs Lean toolchain, not Mathlib)
 ```
 
 ## License

@@ -1,0 +1,27 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "quick",
+  "label": "grid-difference",
+  "claim": "(X-Y <= k) == (x-y <= k)",
+  "domains": [
+    "a=range(-4,5)",
+    "b=range(-4,5)",
+    "x=[F(a,4)]",
+    "y=[F(b,4)]",
+    "k=range(-3,4)",
+    "fx=[x-floor(x)]",
+    "fy=[y-floor(y)]",
+    "X=[F(floor(x)) + F(int(fy < fx),3)]",
+    "Y=[F(floor(y)) + F(int(fx < fy),3)]"
+  ],
+  "where": null,
+  "script": null,
+  "checked": 567,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.02,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

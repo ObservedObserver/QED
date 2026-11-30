@@ -16,7 +16,18 @@ base project — do not run `lake update`). Run commands from inside the workspa
 3. **Close** the steps one at a time. Try automation first (`simp`, `omega`, `linarith`,
    `nlinarith [...]`, `positivity`, `ring`, `field_simp`, `gcongr`, `norm_num`, `decide`,
    `grind`, `aesop`, `exact?`), then explicit lemmas.
-4. **Audit**: `qed audit --json` (target) or `qed ledger add -t <Name>` (reusable lemma).
+4. **Audit**: `qed audit --json` (target) or `qed ledger add -t <Name>` (reusable lemma — scoped to
+   the lemma's import closure, so it does not wipe or rebuild unrelated modules).
+
+## Module discipline (important for computational / certificate proofs)
+
+- **Keep module count moderate (~3–25 cohesive files).** Splitting into 100+ tiny shards slows
+  down clean `qed audit` dramatically because every module reloads Mathlib imports; conversely,
+  packing giant brute-force `decide`/`rfl` terms into one mega-file risks OOM or crashing
+  `leanchecker`. Prefer compact algebraic/symbolic checkers over huge literal tables, and group
+  related cases into medium-sized modules.
+- **Prune dead `.lean` files before final audit.** Move superseded scratch files out of
+  `lean/Research/` into `attempts/retired-lean/` so `qed audit` only builds and replays live code.
 
 Never leave a step "to be filled later" in a file you report as finished.
 

@@ -47,11 +47,20 @@ against a committed value), and review `qed-lock.json` diffs like any other chan
 
 - default: strict. Every declaration in the project must be free of `sorry`, and no custom
   axiom may be declared anywhere, even unused.
-- `--targets-only`: judge only the targets and the modules they import. Used by
-  `qed ledger add` so that one finished lemma can be admitted while other files are
-  still work in progress. The project must still compile.
+- `--targets-only`: judge only the targets and the modules in their import closure. Used by
+  `qed ledger add` and `qed ledger verify` so that one finished lemma can be cleanly built,
+  audited, and replayed in seconds without wiping unrelated build artifacts or being blocked
+  by unfinished sibling drafts.
 - `--no-lock`: skip the fingerprint comparison (for lemmas that never had a locked statement).
   Never appropriate for the main target.
+
+## Resource safety
+
+`qed audit` and `qed lock` serialize builds per project with a file lock, cap parallel build
+batches (`QED_MAX_JOBS`), pass host-scaled Lean heap limits (`-M`), and monitor each subprocess
+group with an RSS watchdog (`QED_MAX_RSS_MB`) so runaway kernel reductions cannot exhaust
+system RAM. They also inspect imports before building and refuse to compile uncached Mathlib
+modules from source.
 
 ## Compiler errors
 

@@ -89,6 +89,13 @@ Repeat until the audit accepts the target or the budget is spent. One round:
    - Run at most 1–2 provers concurrently on ≤ 24 GB machines, and at most 2–3 concurrently on
      32–64 GB machines. `qed audit` and `qed ledger add` automatically serialize builds, cap
      parallel jobs, and enforce a hard process-group RSS budget.
+   - **Keep the Lean module tree lean and balanced.** Aim for roughly 3–25 cohesive modules under
+     `lean/Research/`. Do **not** shatter a computational proof into 80–150 tiny shard files
+     (each file pays Mathlib import startup cost during clean `qed audit` and can exhaust the
+     build timeout), and do **not** stuff massive monolithic `decide`/`rfl` certificates into one
+     oversized file (which can blow RAM or crash `leanchecker`). Before running the final
+     `qed audit`, move abandoned exploration `.lean` files out of `lean/Research/` (for example
+     into `attempts/retired-lean/`) so clean rebuilds do not waste time on dead code.
 4. **Verify (two layers).**
    - *Per-draft verifier*, one per attempt, adversarial: assume each step is wrong until
      justified → `verdicts/R<n>-<id>.md`.
@@ -98,7 +105,9 @@ Repeat until the audit accepts the target or the budget is spent. One round:
      When a verifier and the machine disagree, the machine wins and the disagreement is recorded.
 5. **Salvage.** Verifiers often confirm individual lemmas inside rejected drafts. For each,
    make it a self-contained Lean lemma and run `qed ledger add -t <Name> --note "<one line>"`.
-   It enters the ledger only if the audit passes in isolation.
+   `qed ledger add` scopes its clean build and kernel replay to that lemma's import closure
+   (leaving unrelated compiled modules and sibling drafts untouched), so admitting foundational
+   lemmas early is fast and safe. It enters the ledger only if the audit passes in isolation.
 6. **Record.** Append every attempt to `record.md`: direction, method, outcome, and the exact
    objection that killed it (verdict quote, counterexample, or audit check + error category).
 7. **Adapt.** Dispatch the **process advisor**. It reads all verdicts and audit reports so far

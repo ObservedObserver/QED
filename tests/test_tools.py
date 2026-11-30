@@ -157,6 +157,32 @@ class Ledger(LeanCase):
         names = {e["theorem"] for e in json.loads((ws / "verified_ledger.json").read_text())["entries"]}
         self.assertEqual(names, {"Fixture.sumTo_succ", "Fixture.second", "Fixture.main"})
 
+    def test_ledger_add_is_scoped_and_preserves_unrelated_build_cache(self):
+        """Admitting a lemma cleans and builds only its import closure, unaffected by unrelated drafts."""
+        ws = self.workspace()
+        lean = ws / "lean"
+        (lean / "Fixture" / "Sibling.lean").write_text("namespace Fixture\ntheorem sibling : True := trivial\nend Fixture\n")
+        # Pre-build Sibling so its .olean exists before calling ledger add on Main.
+        build = subprocess.run(["lake", "build", "Fixture.Sibling"], cwd=str(lean), capture_output=True, text=True)
+        self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+        sib_olean = lean / ".lake" / "build" / "lib" / "lean" / "Fixture" / "Sibling.olean"
+        self.assertTrue(sib_olean.exists())
+        sib_mtime = sib_olean.stat().st_mtime_ns
+        # Add an unrelated broken draft file with a syntax error.
+        (lean / "Fixture" / "BrokenDraft.lean").write_text("namespace Fixture\ntheorem broken :=\n")
+        rc, out, err = qed("ledger", "add", "-t", "Fixture.sumTo_succ", "--workspace", str(ws), "--json")
+        self.assertEqual(rc, 0, out + err)
+        self.assertTrue(sib_olean.exists(), "scoped ledger add must not wipe unrelated .olean files")
+        self.assertEqual(sib_olean.stat().st_mtime_ns, sib_mtime)
+        # Still catches a custom axiom smuggled in through an imported dependency.
+        (lean / "Fixture" / "Trust.lean").write_text("namespace Fixture\naxiom secret : False\nend Fixture\n")
+        (lean / "Fixture" / "Cheater.lean").write_text(
+            "import Fixture.Trust\nnamespace Fixture\ntheorem bogus : 1 = 2 := secret.elim\nend Fixture\n"
+        )
+        rc, out, _ = qed("ledger", "add", "-t", "Fixture.bogus", "--workspace", str(ws))
+        self.assertEqual(rc, 1)
+        self.assertIn("REFUSED", out)
+
 
 class SourceBuildGuard(unittest.TestCase):
     """The audit must never make Lake clone or compile a dependency such as Mathlib."""

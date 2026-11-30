@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "signed collision absorption",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "/tmp/qed-collision-absorb.py",
+  "checked": 15768,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.08,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

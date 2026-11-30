@@ -1,0 +1,23 @@
+{
+  "verdict": "counterexample_found",
+  "mode": "quick",
+  "label": "stronger-radius",
+  "claim": "feasible((1,2,3,4), F(1,5)+F(k,100))",
+  "domains": [
+    "k=range(1,2)"
+  ],
+  "where": null,
+  "script": null,
+  "checked": 1,
+  "skipped": 0,
+  "counterexamples": [
+    {
+      "k": 1
+    }
+  ],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.03,
+  "note": ""
+}

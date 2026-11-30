@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "plane exceptional triple 1 2 3",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "/tmp/qed-plane-triple-falsify.py",
+  "checked": 8000,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.15,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

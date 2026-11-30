@@ -1,0 +1,2799 @@
+{
+  "tool": "qed audit",
+  "project": "lean",
+  "targets": [
+    {
+      "name": "Research.shifted_lonely_runner_four",
+      "exists": true,
+      "raw_print_axioms": "'Research.shifted_lonely_runner_four' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "nonstandard_axioms": [],
+      "fingerprint": "sha256:317dc0b1ee310fb82e999f1617d7857f68c9e36eeca390adc9e4f67e7687586f",
+      "depends_on_definitions": [],
+      "locked_fingerprint": "sha256:317dc0b1ee310fb82e999f1617d7857f68c9e36eeca390adc9e4f67e7687586f",
+      "locked_statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|"
+    }
+  ],
+  "checks": [
+    {
+      "id": "source_scan",
+      "status": "pass",
+      "summary": "28 file(s) scanned, no forbidden constructs",
+      "findings": []
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "summary": "clean `lake build` of 28 module(s) succeeded in 138.3s"
+    },
+    {
+      "id": "kernel_sorry",
+      "status": "pass",
+      "summary": "no audited declaration depends on sorryAx",
+      "declarations": []
+    },
+    {
+      "id": "axioms",
+      "status": "pass",
+      "summary": "only standard axioms (propext, Classical.choice, Quot.sound) are used",
+      "project_axioms": []
+    },
+    {
+      "id": "statement_integrity",
+      "status": "pass",
+      "summary": "targets are theorems and match their locked statements"
+    },
+    {
+      "id": "kernel_replay",
+      "status": "pass",
+      "summary": "leanchecker replayed 27 module(s) in a fresh kernel",
+      "crashed": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "file": "Research/GateClassify.lean",
+      "line": 350,
+      "col": 86,
+      "severity": "warning",
+      "message": "This simp argument is unused:\n  ite_false\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [hi, hj, ite_true] at hc\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    },
+    {
+      "file": "Research/PlanarCover.lean",
+      "line": 389,
+      "col": 27,
+      "severity": "warning",
+      "message": "This simp argument is unused:\n  g\n\nHint: Omit it from the simp argument list.\n  [apply] simp [planarMinor, show a (e 0) = 0 from congrArg Prod.fst hh,\n    show b (e 0) = 0 from congrArg Prod.snd hh] at hA\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+      "category": "other",
+      "hint": "Unclassified compiler message. Read the raw text."
+    }
+  ],
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib": "v4.36.0 (fc4f59e577fe)",
+  "source_hashes": {
+    "Research": "ad50c2ace16450e71d9e8a40578fe2e814facb986b1222c331d3d877dcbb5a8a",
+    "Research.BoundedReduction": "eff47807f972c58a79cfd945fcfd8693f2ee72f0aaaac609e94fa8a77d16ab0d",
+    "Research.CollisionAbsorption": "4cfd4cece15550f95f48b4589f311be629023ee1b9b60fab8991879183a7304f",
+    "Research.CollisionClassify": "020719f989f178389230b8af32ffcb6ed84e970c8f6073f02ec22e182ce1ed16",
+    "Research.DoubleZeroPeriod": "7c6b1e7390c8e9fe845e364263a87e13c17cc666bdb1b67c07550aeeb2edfaaa",
+    "Research.Gate": "2f34c4d57b580959c330b91f99a68631aff29248d0dc723108ab5585ced2c1d9",
+    "Research.GateBoxes": "6706fbf87f7e66015dd4dd6eb732f3a76c21879801233207f77094713c79e678",
+    "Research.GateClassify": "b44198dc5d9a16ebdbf94c5ea1e7ba85b28e85fc62019049a055a45eec49119c",
+    "Research.GateData107": "a1aa1090d8902f2d6435747a06a783213ea7cb48e5799bc5b0d70d63944310bc",
+    "Research.GatePrime107": "9f0cc6db32ca768eaa00321b7584c61645abf4bb8b222e518df265c71049acf4",
+    "Research.GateSpecial": "f631f2af6a94fb1216bad1c0381b591f95c7c174550b2ca674be9d9853c0f813",
+    "Research.GridCover": "e4329fc30433f5eaaf3737ee665639d8f854e3fae11f1b20d3bcad254807f465",
+    "Research.Main": "47c55a1afb97582d5d63788f94e011219f6a76a63e2559586485aca56aa3c09e",
+    "Research.PhaseGrid": "8a0256ba1a75c0a154a82d0f03c82429af89ba38e8cee5da5ae1b7ec58ac0b80",
+    "Research.PlanarCover": "22913745254c61c49fa2e9abfbf683854a149d0539587f3db430d5b201b76968",
+    "Research.PlanarGeometry": "ce2b0a423e3b4c72b118568530f3f8d114fd88f448bde8dd79bb424aae581e5a",
+    "Research.PlanarSelection": "38ec749889b3919d0b3e20334bb4143b3d7c1de84824e1a6acf3d1fb342de4c9",
+    "Research.PlaneQuotient": "c8afae6782eace5c1e1b4410a1c04ed510fc56952064fa0294df114f2cfe5ab1",
+    "Research.PlaneTriple": "25d11914a6b857ea68dce30a5c56015ede6b5ecf9e894785527318200247decc",
+    "Research.PlaneZeroColumn": "3342132e10e1cd7a837589838d1ee05e3203181814b1971479a97a68073d1555",
+    "Research.Prime107Proof": "d13c17978320ec783a363330acd4dc67fb3198a2b1ab697bccd199af27d5204f",
+    "Research.Reduction": "1b065741b06a855aafaf85eddff931e1f61b936941b8feca9b1645f4f948515c",
+    "Research.ResidueOrbit": "20cbb6a149f4512b1854885cd01b3193796d31b7201ba500f583b41eb3a8d02a",
+    "Research.SmallSignedOrbit": "e2ca38d5e4667b63ce833652db38842fed9731aa566e37ad6cf00f171888379a",
+    "Research.TightCases": "87527997ab480a1d6f15197d7f40d01da591770213e4e0c37e1cb4f0c2d63faf",
+    "Research.TripleClassify": "1e12a8676d38db5f176aaff4185ef667f7b27ece54cbad7deff5063ece67ef59",
+    "Research.TripleData107": "608fb958b4943d39792db0b97d150414684967384e4c16a8339da9715a9d08ae",
+    "Research.TripleGate": "666661cc83941788df77c10f1d6b31394c7149d14969a4742c67dad68338583c"
+  },
+  "build_seconds": 138.3,
+  "dependencies": {
+    "Research.horizontal_cover_of_cross_section": {
+      "kind": "theorem",
+      "module": "Research.PlanarGeometry",
+      "statement": "∀ (A B C u v w : ℝ),\n  0 < A →\n    A ≤ B →\n      B ≤ |u * B - v * A| →\n        A * (2 * B / |u * B - v * A|) + max 0 (2 - C) ≤ A + B →\n          ∀ (X Y : ℝ),\n            ∃ nx ny a b c d,\n              |a| ≤ 1 ∧\n                |b| ≤ 1 ∧\n                  |c| ≤ 1 ∧ |d| ≤ 1 ∧ X - 4 * ↑nx = a + u * b + v * c + w * d ∧ Y - 4 * ↑ny = A * b + B * c + C * d",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.normalize_four": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      ∃ d u c,\n        0 < d ∧ (∀ (i : Fin 4), 0 < u i) ∧ Function.Injective u ∧ (∀ (i : Fin 4), d * u i = v i) ∧ ∑ i, c i * ↑(u i) = 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.Centered": {
+      "kind": "def",
+      "module": "Research.Reduction",
+      "statement": "{n : ℕ} → (Fin n → ℕ) → ℝ → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.shifted_four_of_bounded_and_plane_coverage": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "(∀ (v : Fin 4 → ℕ),\n    (∀ (i : Fin 4), 0 < v i) → Function.Injective v → (∀ (i : Fin 4), v i ≤ 1000) → Research.Centered v (3 / 10)) →\n  (∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ),\n      (∀ (i : Fin 4), 0 < v i) →\n        Function.Injective v → (¬∃ τ, ∀ (i : Fin 4), ↑(w i) = τ * ↑(v i)) → Research.CenteredPlane v w (1 / 4)) →\n    ∀ (v : Fin 4 → ℕ),\n      (∀ (i : Fin 4), 0 < v i) →\n        Function.Injective v → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered",
+        "Research.CenteredPlane",
+        "Research.centered_implies_shifted",
+        "Research.centered_large_primitive_of_plane_coverage",
+        "Research.normalize_four"
+      ]
+    },
+    "Research.centered_of_approximate_period": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ {n : ℕ} {v : Fin n → ℕ} {w : Fin n → ℤ} {r ε τ : ℝ},\n  Research.CenteredPlane v w r → (∀ (i : Fin n), |↑(w i) - τ * ↑(v i)| ≤ ε) → Research.Centered v (r + ε / 2)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered",
+        "Research.CenteredPlane",
+        "Research.integer_rounding"
+      ]
+    },
+    "Research.centered_reindex": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ {n : ℕ} {v : Fin n → ℕ} {r : ℝ} (e : Fin n ≃ Fin n), Research.Centered (v ∘ ⇑e) r → Research.Centered v r",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered"
+      ]
+    },
+    "Research.centered_large_primitive_of_plane_coverage": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "(∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ),\n    (∀ (i : Fin 4), 0 < v i) →\n      Function.Injective v → (¬∃ τ, ∀ (i : Fin 4), ↑(w i) = τ * ↑(v i)) → Research.CenteredPlane v w (1 / 4)) →\n  ∀ (v : Fin 4 → ℕ),\n    (∀ (i : Fin 4), 0 < v i) →\n      Function.Injective v →\n        ∀ (c : Fin 4 → ℤ), ∑ i, c i * ↑(v i) = 1 → ∀ (j : Fin 4), 1000 < v j → Research.Centered v (3 / 10)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered",
+        "Research.CenteredPlane",
+        "Research.centered_of_approximate_period",
+        "Research.centered_reindex",
+        "Research.exists_approximate_period"
+      ]
+    },
+    "Research.integer_rounding": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ (x : ℝ), ∃ z, |x - ↑z| ≤ 1 / 2",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.exists_approximate_period": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ {n N : ℕ},\n  0 < N →\n    ∀ (v : Fin (n + 1) → ℕ),\n      N ^ n < v (Fin.last n) →\n        ∃ τ w,\n          0 < τ ∧\n            τ < 1 ∧ ↑(w (Fin.last n)) = τ * ↑(v (Fin.last n)) ∧ ∀ (i : Fin (n + 1)), |↑(w i) - τ * ↑(v i)| ≤ 1 / ↑N",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.CenteredPlane": {
+      "kind": "def",
+      "module": "Research.Reduction",
+      "statement": "{n : ℕ} → (Fin n → ℕ) → (Fin n → ℤ) → ℝ → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.centered_implies_shifted": {
+      "kind": "theorem",
+      "module": "Research.Reduction",
+      "statement": "∀ {n : ℕ} {v : Fin n → ℕ} {r : ℝ},\n  Research.Centered v r → ∀ (s : Fin n → ℝ), ∃ t, ∀ (i : Fin n) (m : ℤ), 1 / 2 - r ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered"
+      ]
+    },
+    "Research.centeredPlane_of_planar_coverage": {
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ) (r : ℝ),\n  0 < v 0 →\n    (¬∃ t, ∀ (i : Fin 4), ↑(w i) = t * ↑(v i)) →\n      (∀ (a b : Fin 4 → ℤ),\n          (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n            (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n              (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n                ∀ (X Y : ℝ),\n                  ∃ p q c,\n                    (∀ (i : Fin 4), |c i| ≤ r) ∧ X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c) →\n        Research.CenteredPlane v w r",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CenteredPlane",
+        "Research.exists_plane_projection",
+        "Research.planeDot",
+        "Research.planeDotInt"
+      ]
+    },
+    "Research.planeDotInt.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (a x : Fin 4 → ℤ), Research.planeDotInt a x = ∑ i, a i * x i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planeDotInt"
+      ]
+    },
+    "Research.exists_plane_projection": {
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ),\n  0 < v 0 →\n    (¬∃ t, ∀ (i : Fin 4), ↑(w i) = t * ↑(v i)) →\n      ∃ a b,\n        (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) ∧\n          ∀ (x : Fin 4 → ℝ),\n            Research.planeDot a x = 0 ∧ Research.planeDot b x = 0 ↔ ∃ t u, ∀ (i : Fin 4), x i = t * ↑(v i) + u * ↑(w i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planeDot",
+        "Research.planeDotInt"
+      ]
+    },
+    "Research.planeDotInt": {
+      "kind": "def",
+      "module": "Research.PlaneQuotient",
+      "statement": "(Fin 4 → ℤ) → (Fin 4 → ℤ) → ℤ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.planeDot.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlaneQuotient",
+      "statement": "∀ (a : Fin 4 → ℤ) (x : Fin 4 → ℝ), Research.planeDot a x = ∑ i, ↑(a i) * x i",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planeDot"
+      ]
+    },
+    "Research.planeDot": {
+      "kind": "def",
+      "module": "Research.PlaneQuotient",
+      "statement": "(Fin 4 → ℤ) → (Fin 4 → ℝ) → ℝ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.planarMinor.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlanarSelection",
+      "statement": "∀ (g : Fin 4 → ℤ × ℤ) (i j : Fin 4), Research.planarMinor g i j = (g i).1 * (g j).2 - (g i).2 * (g j).1",
+      "axioms": [],
+      "uses": [
+        "Research.planarMinor"
+      ]
+    },
+    "Research.exists_planar_selection": {
+      "kind": "theorem",
+      "module": "Research.PlanarSelection",
+      "statement": "∀ (g : Fin 4 → ℤ × ℤ),\n  (∀ (i j : Fin 4), i ≠ j → Research.planarMinor g i j ≠ 0) →\n    ∃ e,\n      have A := |Research.planarMinor g (e 0) (e 1)|;\n      have B := |Research.planarMinor g (e 0) (e 2)|;\n      have C := |Research.planarMinor g (e 0) (e 3)|;\n      have D := |Research.planarMinor g (e 1) (e 2)|;\n      0 < A ∧ A ≤ B ∧ B ≤ D ∧ 2 * A * B + max 0 (2 - C) * D ≤ (A + B) * D",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planarMinor"
+      ]
+    },
+    "Research.planarMinor": {
+      "kind": "def",
+      "module": "Research.PlanarSelection",
+      "statement": "(Fin 4 → ℤ × ℤ) → Fin 4 → Fin 4 → ℤ",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.planar_coverage_of_zero_column_triple_123": {
+      "kind": "theorem",
+      "module": "Research.PlaneTriple",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (k : ℕ),\n  0 < k →\n    0 < v 0 →\n      a 3 = 0 →\n        b 3 = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (Research.planeMinor a b 1 2).natAbs = k →\n                (Research.planeMinor a b 0 2).natAbs = 2 * k →\n                  (Research.planeMinor a b 0 1).natAbs = 3 * k →\n                    (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                      ∀ (X Y : ℝ),\n                        ∃ p q c,\n                          (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧\n                            X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.centered_three_123",
+        "Research.planeDot",
+        "Research.planeDotInt",
+        "Research.planeMinor"
+      ]
+    },
+    "Research.centered_three_123": {
+      "kind": "theorem",
+      "module": "Research.PlaneTriple",
+      "statement": "∀ (s₀ s₁ s₂ : ℝ), ∃ t z₀ z₁ z₂, |t + s₀ - ↑z₀| ≤ 1 / 4 ∧ |2 * t + s₁ - ↑z₁| ≤ 1 / 4 ∧ |3 * t + s₂ - ↑z₂| ≤ 1 / 4",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.planeMinor": {
+      "kind": "def",
+      "module": "Research.PlaneTriple",
+      "statement": "(Fin 4 → ℤ) → (Fin 4 → ℤ) → Fin 4 → Fin 4 → ℤ",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.planar_coverage_of_permuted_zero_column_triple_123": {
+      "kind": "theorem",
+      "module": "Research.PlaneTriple",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (e : Fin 4 ≃ Fin 4) (k : ℕ),\n  0 < k →\n    0 < v (e 0) →\n      a (e 3) = 0 →\n        b (e 3) = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (Research.planeMinor a b (e 1) (e 2)).natAbs = k →\n                (Research.planeMinor a b (e 0) (e 2)).natAbs = 2 * k →\n                  (Research.planeMinor a b (e 0) (e 1)).natAbs = 3 * k →\n                    (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                      ∀ (X Y : ℝ),\n                        ∃ p q c,\n                          (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧\n                            X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planar_coverage_of_zero_column_triple_123",
+        "Research.planeDot",
+        "Research.planeDotInt",
+        "Research.planeMinor"
+      ]
+    },
+    "Research.planar_coverage_of_zero_column": {
+      "kind": "theorem",
+      "module": "Research.PlaneZeroColumn",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (l : Fin 4),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      a l = 0 →\n        b l = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                (∀ (e : Fin 4 ≃ Fin 4),\n                    e 3 = l →\n                      have g := fun i => (a i, b i);\n                      have A := |Research.planarMinor g (e 0) (e 1)|;\n                      have B := |Research.planarMinor g (e 0) (e 2)|;\n                      have D := |Research.planarMinor g (e 1) (e 2)|;\n                      0 < A →\n                        A ≤ B →\n                          B ≤ D →\n                            2 * A * B + 2 * D ≤ (A + B) * D →\n                              ∀ (X Y : ℝ),\n                                ∃ p q c,\n                                  (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧\n                                    X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c) →\n                  ∀ (X Y : ℝ),\n                    ∃ p q c,\n                      (∀ (i : Fin 4), |c i| ≤ 1 / 4) ∧ X - ↑p = Research.planeDot a c ∧ Y - ↑q = Research.planeDot b c",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.exists_zero_column_planar_selection",
+        "Research.planarMinor",
+        "Research.planar_coverage_of_permuted_zero_column_triple_123",
+        "Research.planeDot",
+        "Research.planeDotInt",
+        "Research.planeMinor"
+      ]
+    },
+    "Research.exists_zero_column_planar_selection": {
+      "kind": "theorem",
+      "module": "Research.PlaneZeroColumn",
+      "statement": "∀ (a b : Fin 4 → ℤ) (v : Fin 4 → ℕ) (l : Fin 4),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      a l = 0 →\n        b l = 0 →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 →\n              (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n                ∃ e,\n                  e 3 = l ∧\n                    have g := fun i => (a i, b i);\n                    have A := |Research.planarMinor g (e 0) (e 1)|;\n                    have B := |Research.planarMinor g (e 0) (e 2)|;\n                    have D := |Research.planarMinor g (e 1) (e 2)|;\n                    0 < A ∧ A < B ∧ B < D ∧ (2 * A * B + 2 * D ≤ (A + B) * D ∨ A = 1 ∧ B = 2 ∧ D = 3)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.planarMinor",
+        "Research.planeDotInt",
+        "Research.planeMinor",
+        "Research.planeMinor.eq_1"
+      ]
+    },
+    "Research.planeMinor.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlaneZeroColumn",
+      "statement": "∀ (a b : Fin 4 → ℤ) (i j : Fin 4), Research.planeMinor a b i j = a i * b j - a j * b i",
+      "axioms": [],
+      "uses": [
+        "Research.planeMinor"
+      ]
+    },
+    "Research.shifted_four_of_bounded": {
+      "kind": "theorem",
+      "module": "Research.PlanarCover",
+      "statement": "(∀ (v : Fin 4 → ℕ),\n    (∀ (i : Fin 4), 0 < v i) → Function.Injective v → (∀ (i : Fin 4), v i ≤ 1000) → Research.Centered v (3 / 10)) →\n  ∀ (v : Fin 4 → ℕ),\n    (∀ (i : Fin 4), 0 < v i) →\n      Function.Injective v → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered",
+        "Research.centeredPlane_four_quarter",
+        "Research.shifted_four_of_bounded_and_plane_coverage"
+      ]
+    },
+    "Research.generatorDet": {
+      "kind": "def",
+      "module": "Research.PlanarCover",
+      "statement": "(Fin 4 → ℤ × ℤ) → Fin 4 → Fin 4 → ℤ",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.QuarterImage": {
+      "kind": "def",
+      "module": "Research.PlanarCover",
+      "statement": "(Fin 4 → ℤ × ℤ) → Prop",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.generatorDet.eq_1": {
+      "kind": "theorem",
+      "module": "Research.PlanarCover",
+      "statement": "∀ (g : Fin 4 → ℤ × ℤ) (i j : Fin 4), Research.generatorDet g i j = (g i).1 * (g j).2 - (g i).2 * (g j).1",
+      "axioms": [],
+      "uses": [
+        "Research.generatorDet"
+      ]
+    },
+    "Research.centeredPlane_four_quarter": {
+      "kind": "theorem",
+      "module": "Research.PlanarCover",
+      "statement": "∀ (v : Fin 4 → ℕ) (w : Fin 4 → ℤ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v → (¬∃ t, ∀ (i : Fin 4), ↑(w i) = t * ↑(v i)) → Research.CenteredPlane v w (1 / 4)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CenteredPlane",
+        "Research.centeredPlane_of_planar_coverage",
+        "Research.planar_quarter_coverage"
+      ]
+    },
+    "Research.shifted_four_large_primitive": {
+      "kind": "theorem",
+      "module": "Research.PlanarCover",
+      "statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      ∀ (c : Fin 4 → ℤ),\n        ∑ i, c i * ↑(v i) = 1 →\n          ∀ (j : Fin 4), 1000 < v j → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.centeredPlane_four_quarter",
+        "Research.centered_implies_shifted",
+        "Research.centered_large_primitive_of_plane_coverage"
+      ]
+    },
+    "Research.planar_quarter_coverage": {
+      "kind": "theorem",
+      "module": "Research.PlanarCover",
+      "statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      ∀ (a b : Fin 4 → ℤ),\n        (∀ (p q : ℤ), ∃ z, Research.planeDotInt a z = p ∧ Research.planeDotInt b z = q) →\n          (Research.planeDotInt a fun i => ↑(v i)) = 0 →\n            (Research.planeDotInt b fun i => ↑(v i)) = 0 → Research.QuarterImage fun i => (a i, b i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.QuarterImage",
+        "Research.exists_planar_selection",
+        "Research.generatorDet",
+        "Research.planarMinor",
+        "Research.planar_coverage_of_zero_column",
+        "Research.planeDot",
+        "Research.planeDotInt",
+        "Research.quarterImage_of_minors",
+        "Research.quarterImage_of_wide_generator"
+      ]
+    },
+    "Research.quarterImage_of_wide_generator": {
+      "kind": "theorem",
+      "module": "Research.PlanarCover",
+      "statement": "∀ (g : Fin 4 → ℤ × ℤ) (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    (∀ (p q : ℤ), ∃ z, ∑ i, (g i).1 * z i = p ∧ ∑ i, (g i).2 * z i = q) →\n      ∑ i, (g i).1 * ↑(v i) = 0 ∧ ∑ i, (g i).2 * ↑(v i) = 0 →\n        ∀ (i : Fin 4),\n          g i ≠ (0, 0) →\n            (2 ≤ (g i).1.gcd (g i).2 ∨ ∃ j, i ≠ j ∧ g j ≠ (0, 0) ∧ Research.generatorDet g i j = 0) →\n              Research.QuarterImage g",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.QuarterImage",
+        "Research.generatorDet"
+      ]
+    },
+    "Research.quarterImage_of_minors": {
+      "kind": "theorem",
+      "module": "Research.PlanarCover",
+      "statement": "∀ (g : Fin 4 → ℤ × ℤ),\n  (g 0).1.gcd (g 0).2 = 1 →\n    0 < |Research.generatorDet g 0 1| →\n      |Research.generatorDet g 0 1| ≤ |Research.generatorDet g 0 2| →\n        |Research.generatorDet g 0 2| ≤ |Research.generatorDet g 1 2| →\n          2 * |Research.generatorDet g 0 1| * |Research.generatorDet g 0 2| +\n                max 0 (2 - |Research.generatorDet g 0 3|) * |Research.generatorDet g 1 2| ≤\n              (|Research.generatorDet g 0 1| + |Research.generatorDet g 0 2|) * |Research.generatorDet g 1 2| →\n            Research.QuarterImage g",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.QuarterImage",
+        "Research.generatorDet",
+        "Research.horizontal_cover_of_cross_section"
+      ]
+    },
+    "Research.shifted_four_of_sorted_bounded": {
+      "kind": "theorem",
+      "module": "Research.BoundedReduction",
+      "statement": "(∀ (v : Fin 4 → ℕ),\n    (∀ (i : Fin 4), 0 < v i) →\n      StrictMono v →\n        (∀ (i : Fin 4), v i ≤ 1000) →\n          ((v 0).gcd (v 1)).gcd ((v 2).gcd (v 3)) = 1 →\n            ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|) →\n  ∀ (v : Fin 4 → ℕ),\n    (∀ (i : Fin 4), 0 < v i) →\n      Function.Injective v → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.gcd_four_eq_one_of_sum",
+        "Research.normalize_four",
+        "Research.shifted_four_large_primitive"
+      ]
+    },
+    "Research.bezout_four": {
+      "kind": "theorem",
+      "module": "Research.BoundedReduction",
+      "statement": "∀ (v : Fin 4 → ℕ), ((v 0).gcd (v 1)).gcd ((v 2).gcd (v 3)) = 1 → ∃ c, ∑ i, c i * ↑(v i) = 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.shifted_four_of_integer_approx_period": {
+      "kind": "theorem",
+      "module": "Research.BoundedReduction",
+      "statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      ((v 0).gcd (v 1)).gcd ((v 2).gcd (v 3)) = 1 →\n        ∀ (k q : ℕ),\n          0 < q →\n            ∀ (w : Fin 4 → ℤ) (j : Fin 4),\n              0 < w j →\n                w j < ↑(v j) →\n                  (∀ (i : Fin 4), 10 * |↑q * w i - ↑k * ↑(v i)| ≤ ↑q) →\n                    ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.bezout_four",
+        "Research.centeredPlane_four_quarter",
+        "Research.centered_implies_shifted",
+        "Research.centered_of_approximate_period"
+      ]
+    },
+    "Research.gcd_four_eq_one_of_sum": {
+      "kind": "theorem",
+      "module": "Research.BoundedReduction",
+      "statement": "∀ (v : Fin 4 → ℕ) (c : Fin 4 → ℤ), ∑ i, c i * ↑(v i) = 1 → ((v 0).gcd (v 1)).gcd ((v 2).gcd (v 3)) = 1",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.cyclicCoverage_of_zero_phase": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} {v : Fin 4 → ZMod p} (u : (ZMod p)ˣ),\n  ↑u = v 0 →\n    (∀ (z : Fin 4 → ZMod p), z 0 = 0 → ∃ k, ∀ (i : Fin 4), Research.badLength p ≤ (k * v i + z i).val) →\n      Research.CyclicCoverage p v",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength"
+      ]
+    },
+    "Research.shifted_of_cyclic_coverage": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ (p : ℕ) [NeZero p] (v : Fin 4 → ℕ),\n  (Research.CyclicCoverage p fun i => ↑(v i)) →\n    ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength"
+      ]
+    },
+    "Research.badLength_le": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ (p : ℕ), Research.badLength p ≤ p",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.cyclicCoverage_of_gateCheck": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} [NeZero p] (v : Fin 4 → ℕ) (u : (ZMod p)ˣ),\n  ↑u = ↑(v 0) → Research.cyclicGateCheck p v = true → Research.CyclicCoverage p fun i => ↑(v i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength",
+        "Research.cyclicCoverage_of_zero_phase",
+        "Research.cyclicGateCheck"
+      ]
+    },
+    "Research.CyclicCoverage.of_unit_mul": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} {v : Fin 4 → ZMod p} (u : (ZMod p)ˣ),\n  (Research.CyclicCoverage p fun i => ↑u * v i) → Research.CyclicCoverage p v",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength"
+      ]
+    },
+    "Research.val_reflect_good": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p b : ℕ} [NeZero p], 0 < b → b ≤ p → ∀ (x : ZMod p), b ≤ (↑(b - 1) - x).val ↔ b ≤ x.val",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.badLength": {
+      "kind": "def",
+      "module": "Research.Gate",
+      "statement": "ℕ → ℕ",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.CyclicCoverage": {
+      "kind": "def",
+      "module": "Research.Gate",
+      "statement": "(p : ℕ) → (Fin 4 → ZMod p) → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.badLength_pos": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ}, 0 < p → 0 < Research.badLength p",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.cyclicGateCheck": {
+      "kind": "def",
+      "module": "Research.Gate",
+      "statement": "ℕ → (Fin 4 → ℕ) → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.CyclicCoverage.of_signs": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} [NeZero p] {v : Fin 4 → ZMod p} (neg : Fin 4 → Bool),\n  (Research.CyclicCoverage p fun i => if neg i = true then -v i else v i) → Research.CyclicCoverage p v",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength",
+        "Research.badLength_le",
+        "Research.badLength_pos",
+        "Research.val_reflect_good"
+      ]
+    },
+    "Research.CyclicCoverage.of_reindex": {
+      "kind": "theorem",
+      "module": "Research.Gate",
+      "statement": "∀ {p : ℕ} {v : Fin 4 → ZMod p} (e : Fin 4 ≃ Fin 4), Research.CyclicCoverage p (v ∘ ⇑e) → Research.CyclicCoverage p v",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.badLength"
+      ]
+    },
+    "Research.shifted_of_cyclic_except_signed": {
+      "kind": "theorem",
+      "module": "Research.CollisionAbsorption",
+      "statement": "∀ (p : ℕ) [NeZero p] (v : Fin 4 → ℕ),\n  (∀ (j : Fin 4), 0 < v j) →\n    Function.Injective v →\n      ∀ (i j : Fin 4),\n        j ≠ i →\n          ∀ (sign : ℤ),\n            sign = 1 ∨ sign = -1 →\n              ↑(v i) = ↑sign * ↑(v j) →\n                Research.CyclicCoverageExcept p (fun a => ↑(v a)) i →\n                  ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (a : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v a) + s a - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageExcept",
+        "Research.badLength"
+      ]
+    },
+    "Research.CyclicCoverageExcept": {
+      "kind": "def",
+      "module": "Research.CollisionAbsorption",
+      "statement": "(p : ℕ) → (Fin 4 → ZMod p) → Fin 4 → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.shifted_of_cyclic_except_zero": {
+      "kind": "theorem",
+      "module": "Research.CollisionAbsorption",
+      "statement": "∀ (p : ℕ) [NeZero p] (v : Fin 4 → ℕ) (i : Fin 4),\n  0 < v i →\n    ↑(v i) = 0 →\n      Research.CyclicCoverageExcept p (fun j => ↑(v j)) i →\n        ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (j : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v j) + s j - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageExcept",
+        "Research.badLength"
+      ]
+    },
+    "Research.CyclicCoverageExcept.of_succAbove": {
+      "kind": "theorem",
+      "module": "Research.CollisionAbsorption",
+      "statement": "∀ {p : ℕ} {v : Fin 4 → ZMod p} (i : Fin 4),\n  (∀ (z : Fin 3 → ZMod p), ∃ k, ∀ (j : Fin 3), Research.badLength p ≤ (k * v (i.succAbove j) + z j).val) →\n    Research.CyclicCoverageExcept p v i",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageExcept",
+        "Research.badLength"
+      ]
+    },
+    "Research.SignedResidueOrbit": {
+      "kind": "def",
+      "module": "Research.ResidueOrbit",
+      "statement": "{n : ℕ} → (p : ℕ) → (Fin n → ZMod p) → (Fin n → ZMod p) → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.SameSignedResidue"
+      ]
+    },
+    "Research.SameSignedResidue": {
+      "kind": "def",
+      "module": "Research.ResidueOrbit",
+      "statement": "{p : ℕ} → ZMod p → ZMod p → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.TripleExceptionalRatio": {
+      "kind": "def",
+      "module": "Research.ResidueOrbit",
+      "statement": "ℕ → Prop",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.classify_cyclic_failure": {
+      "kind": "theorem",
+      "module": "Research.CollisionClassify",
+      "statement": "∀ (p : ℕ) [inst : Fact (Nat.Prime p)] [NeZero p],\n  17 < p →\n    ∀ (isFourException : (Fin 4 → ZMod p) → Prop),\n      (∀ (u : Fin 4 → ZMod p),\n          (∀ (i : Fin 4), u i ≠ 0) →\n            (∀ (i j : Fin 4), i ≠ j → ¬Research.SameSignedResidue (u i) (u j)) →\n              Research.CyclicCoverage p u ∨ ∃ w, isFourException w ∧ Research.SignedResidueOrbit p u w) →\n        (∀ (u : Fin 3 → ZMod p),\n            (∀ (i : Fin 3), u i ≠ 0) →\n              (∀ (z : Fin 3 → ZMod p), ∃ k, ∀ (j : Fin 3), Research.badLength p ≤ (k * u j + z j).val) ∨\n                ∃ r, Research.TripleExceptionalRatio r ∧ Research.SignedResidueOrbit p u ![1, 1, ↑r]) →\n          ∀ (v : Fin 4 → ℕ),\n            (∀ (i : Fin 4), 0 < v i) →\n              Function.Injective v →\n                ∀ (s : Fin 4 → ℝ),\n                  (∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|) ∨\n                    Research.CyclicFailurePattern p (fun i => ↑(v i)) isFourException",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.CyclicCoverageExcept",
+        "Research.CyclicCoverageExcept.of_succAbove",
+        "Research.CyclicFailurePattern",
+        "Research.SameSignedResidue",
+        "Research.SignedResidueOrbit",
+        "Research.TripleExceptionalRatio",
+        "Research.badLength",
+        "Research.shifted_of_cyclic_coverage",
+        "Research.shifted_of_cyclic_except_signed",
+        "Research.shifted_of_cyclic_except_zero"
+      ]
+    },
+    "Research.CyclicFailurePattern": {
+      "kind": "def",
+      "module": "Research.CollisionClassify",
+      "statement": "(p : ℕ) → (Fin 4 → ZMod p) → ((Fin 4 → ZMod p) → Prop) → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.SignedResidueOrbit",
+        "Research.TripleExceptionalRatio"
+      ]
+    },
+    "Research.shifted_of_two_divisibilities": {
+      "kind": "theorem",
+      "module": "Research.DoubleZeroPeriod",
+      "statement": "∀ (p : ℕ),\n  100 < p →\n    ∀ (v : Fin 4 → ℕ),\n      (∀ (a : Fin 4), 0 < v a) →\n        Function.Injective v →\n          ((v 0).gcd (v 1)).gcd ((v 2).gcd (v 3)) = 1 →\n            ∀ (i j : Fin 4),\n              i ≠ j → p ∣ v i → p ∣ v j → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (a : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v a) + s a - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.exists_approximate_period",
+        "Research.shifted_four_of_integer_approx_period"
+      ]
+    },
+    "Research.shifted_of_two_zero_residues": {
+      "kind": "theorem",
+      "module": "Research.DoubleZeroPeriod",
+      "statement": "∀ (p : ℕ),\n  100 < p →\n    ∀ (v : Fin 4 → ℕ),\n      (∀ (a : Fin 4), 0 < v a) →\n        Function.Injective v →\n          ((v 0).gcd (v 1)).gcd ((v 2).gcd (v 3)) = 1 →\n            (∃ i j, i ≠ j ∧ ↑(v i) = 0 ∧ ↑(v j) = 0) →\n              ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (a : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v a) + s a - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.shifted_of_two_divisibilities"
+      ]
+    },
+    "Research.CyclicGateTree.times.noConfusion": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{P : Sort u} →\n  {a b c a' b' c' : ℕ} →\n    Research.CyclicGateTree.times a b c = Research.CyclicGateTree.times a' b' c' → (a = a' → b = b' → c = c' → P) → P",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.noConfusion"
+      ]
+    },
+    "Research.goodAtBox": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "ℕ → ℕ → ℕ → ℕ → ℕ → Prop",
+      "axioms": [],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.CyclicGateTree.below": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} → Research.CyclicGateTree → Sort (max 1 u)",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.CyclicGateTree.brecOn": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} →\n  (t : Research.CyclicGateTree) →\n    ((t : Research.CyclicGateTree) → Research.CyclicGateTree.below t → motive t) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.below",
+        "Research.CyclicGateTree.brecOn.go"
+      ]
+    },
+    "Research.spreadTimes": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "ℕ → ℕ → ℕ → ℕ → ℕ → Prop",
+      "axioms": [],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.packedCyclicGateCheck": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "ℕ → (Fin 4 → ℕ) → ℕ → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.check",
+        "Research.decodeCyclicTree",
+        "Research.packedCyclicGateCheck.match_1"
+      ]
+    },
+    "Research.packedCyclicGateCheckShard": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "ℕ → List (ℕ × ℕ) → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.packedCyclicGateCheck",
+        "Research.packedCyclicGateCheckShard.match_1",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.CyclicGateTree.ctorElimType": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} → ℕ → Sort (max 1 u)",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.decodeCyclicTree.match_1": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "(motive : Research.CyclicGateTree × ℕ → Sort u_1) →\n  (x : Research.CyclicGateTree × ℕ) →\n    ((right : Research.CyclicGateTree) → (rest'' : ℕ) → motive (right, rest'')) → motive x",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.CyclicGateTree.split.sizeOf_spec": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ (left right : Research.CyclicGateTree), sizeOf (left.split right) = 1 + sizeOf left + sizeOf right",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.CyclicGateTree.noConfusionType": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "Sort u → Research.CyclicGateTree → Research.CyclicGateTree → Sort u",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.casesOn"
+      ]
+    },
+    "Research.cyclicCoverage_of_packedGateShard": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ {p : ℕ} [NeZero p] {key : ℕ} (data : List (ℕ × ℕ)),\n  Research.packedCyclicGateCheckShard p data = true →\n    (∃ cert, (key, cert) ∈ data) → Research.CyclicCoverage p fun i => ↑(Research.packedCyclicSpeeds p key i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.cyclicCoverage_of_packedGate",
+        "Research.packedCyclicGateCheck",
+        "Research.packedCyclicGateCheckShard",
+        "Research.packedCyclicGateCheckShard.match_1",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.CyclicGateTree.ctorIdx": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "Research.CyclicGateTree → ℕ",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.casesOn"
+      ]
+    },
+    "Research.packedCyclicGateCheck.match_1": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "(motive : Option (Research.CyclicGateTree × ℕ) → Sort u_1) →\n  (x : Option (Research.CyclicGateTree × ℕ)) →\n    ((tree : Research.CyclicGateTree) → motive (some (tree, 0))) →\n      ((x : Option (Research.CyclicGateTree × ℕ)) → motive x) → motive x",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.packedCyclicGateCheckShard.match_1": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "(motive : ℕ × ℕ → Sort u_1) → (x : ℕ × ℕ) → ((key cert : ℕ) → motive (key, cert)) → motive x",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.decodeCyclicTree.match_3": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "(motive : ℕ → ℕ → Sort u_1) →\n  (x x_1 : ℕ) → ((x : ℕ) → motive 0 x) → ((fuel data : ℕ) → motive fuel.succ data) → motive x x_1",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.CyclicGateTree.ctorElim": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} →\n  (ctorIdx : ℕ) →\n    (t : Research.CyclicGateTree) → ctorIdx = t.ctorIdx → Research.CyclicGateTree.ctorElimType ctorIdx → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.casesOn",
+        "Research.CyclicGateTree.ctorElimType",
+        "Research.CyclicGateTree.ctorIdx"
+      ]
+    },
+    "Research.CyclicGateTree.casesOn": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} →\n  (t : Research.CyclicGateTree) →\n    ((a b c : ℕ) → motive (Research.CyclicGateTree.times a b c)) →\n      ((left right : Research.CyclicGateTree) → motive (left.split right)) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.goodAtBox_sound": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ {p v t lo hi z : ℕ}, Research.goodAtBox p v t lo hi → lo ≤ z → z ≤ hi → Research.badLength p ≤ (t * v + z) % p",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength",
+        "Research.goodAtBox"
+      ]
+    },
+    "Research.cyclicCoverage_of_packedGate": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ {p : ℕ} [NeZero p] (v : Fin 4 → ℕ) (u : (ZMod p)ˣ),\n  ↑u = ↑(v 0) → ∀ (data : ℕ), Research.packedCyclicGateCheck p v data = true → Research.CyclicCoverage p fun i => ↑(v i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.check",
+        "Research.cyclicCoverage_of_gateTree",
+        "Research.decodeCyclicTree",
+        "Research.packedCyclicGateCheck",
+        "Research.packedCyclicGateCheck.match_1"
+      ]
+    },
+    "Research.CyclicGateTree.check": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "ℕ → (Fin 4 → ℕ) → Research.CyclicGateTree → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.below",
+        "Research.CyclicGateTree.brecOn",
+        "Research.CyclicGateTree.casesOn",
+        "Research.badLength",
+        "Research.goodAtBox",
+        "Research.spreadTimes"
+      ]
+    },
+    "Research.CyclicGateTree.noConfusion": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{P : Sort u} → {t t' : Research.CyclicGateTree} → t = t' → Research.CyclicGateTree.noConfusionType P t t'",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.casesOn",
+        "Research.CyclicGateTree.noConfusionType"
+      ]
+    },
+    "Research.CyclicGateTree.brecOn.go": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} →\n  (t : Research.CyclicGateTree) →\n    ((t : Research.CyclicGateTree) → Research.CyclicGateTree.below t → motive t) →\n      motive t ×' Research.CyclicGateTree.below t",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.below"
+      ]
+    },
+    "Research.CyclicGateTree.times.elim": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} →\n  (t : Research.CyclicGateTree) →\n    t.ctorIdx = 0 → ((a b c : ℕ) → motive (Research.CyclicGateTree.times a b c)) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.ctorElim",
+        "Research.CyclicGateTree.ctorIdx"
+      ]
+    },
+    "Research.CyclicGateTree.times.injEq": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ (a b c a_1 b_1 c_1 : ℕ),\n  (Research.CyclicGateTree.times a b c = Research.CyclicGateTree.times a_1 b_1 c_1) = (a = a_1 ∧ b = b_1 ∧ c = c_1)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.times.inj"
+      ]
+    },
+    "Research.decodeCyclicTree": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "ℕ → ℕ → ℕ → Option (Research.CyclicGateTree × ℕ)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.decodeCyclicTree.match_1",
+        "Research.decodeCyclicTree.match_3"
+      ]
+    },
+    "Research.packedCyclicSpeeds": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "ℕ → ℕ → Fin 4 → ℕ",
+      "axioms": [
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.CyclicGateTree.times.inj": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ {a b c a_1 b_1 c_1 : ℕ},\n  Research.CyclicGateTree.times a b c = Research.CyclicGateTree.times a_1 b_1 c_1 → a = a_1 ∧ b = b_1 ∧ c = c_1",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.times.noConfusion"
+      ]
+    },
+    "Research.cyclicCoverage_of_gateTree": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ {p : ℕ} [NeZero p] (v : Fin 4 → ℕ) (u : (ZMod p)ˣ),\n  ↑u = ↑(v 0) →\n    ∀ (tree : Research.CyclicGateTree),\n      Research.CyclicGateTree.check p v tree = true → Research.CyclicCoverage p fun i => ↑(v i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.below",
+        "Research.CyclicGateTree.brecOn",
+        "Research.CyclicGateTree.casesOn",
+        "Research.CyclicGateTree.check",
+        "Research.badLength",
+        "Research.cyclicCoverage_of_zero_phase",
+        "Research.goodAtBox",
+        "Research.goodAtBox_sound",
+        "Research.one_of_three_cyclic",
+        "Research.spreadTimes"
+      ]
+    },
+    "Research.CyclicGateTree.split.elim": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} →\n  (t : Research.CyclicGateTree) →\n    t.ctorIdx = 1 → ((left right : Research.CyclicGateTree) → motive (left.split right)) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.ctorElim",
+        "Research.CyclicGateTree.ctorIdx"
+      ]
+    },
+    "Research.CyclicGateTree.split.injEq": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ (left right left_1 right_1 : Research.CyclicGateTree),\n  (left.split right = left_1.split right_1) = (left = left_1 ∧ right = right_1)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.split.inj"
+      ]
+    },
+    "Research.CyclicGateTree.split.noConfusion": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{P : Sort u} →\n  {left right left' right' : Research.CyclicGateTree} →\n    left.split right = left'.split right' → (left = left' → right = right' → P) → P",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.noConfusion"
+      ]
+    },
+    "Research.CyclicGateTree.recOn": {
+      "kind": "def",
+      "module": "Research.GateBoxes",
+      "statement": "{motive : Research.CyclicGateTree → Sort u} →\n  (t : Research.CyclicGateTree) →\n    ((a b c : ℕ) → motive (Research.CyclicGateTree.times a b c)) →\n      ((left right : Research.CyclicGateTree) → motive left → motive right → motive (left.split right)) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.CyclicGateTree.brecOn.eq": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ {motive : Research.CyclicGateTree → Sort u} (t : Research.CyclicGateTree)\n  (F_1 : (t : Research.CyclicGateTree) → Research.CyclicGateTree.below t → motive t),\n  Research.CyclicGateTree.brecOn t F_1 = F_1 t (Research.CyclicGateTree.brecOn.go t F_1).2",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.below",
+        "Research.CyclicGateTree.brecOn",
+        "Research.CyclicGateTree.brecOn.go",
+        "Research.CyclicGateTree.casesOn"
+      ]
+    },
+    "Research.CyclicGateTree.times.sizeOf_spec": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ (a b c : ℕ), sizeOf (Research.CyclicGateTree.times a b c) = 1 + sizeOf a + sizeOf b + sizeOf c",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.one_of_three_cyclic": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ {p a b c z : ℕ},\n  a ≤ b →\n    b ≤ c →\n      c < p →\n        z < p →\n          b - a ≤ p - Research.badLength p →\n            c - b ≤ p - Research.badLength p →\n              p + a - c ≤ p - Research.badLength p →\n                Research.badLength p ≤ (a + z) % p ∨\n                  Research.badLength p ≤ (b + z) % p ∨ Research.badLength p ≤ (c + z) % p",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.packedCyclicSpeeds.eq_1": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ (p key : ℕ), Research.packedCyclicSpeeds p key = ![1, key / p ^ 2, key / p % p, key % p]",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.CyclicGateTree.split.inj": {
+      "kind": "theorem",
+      "module": "Research.GateBoxes",
+      "statement": "∀ {left right left_1 right_1 : Research.CyclicGateTree},\n  left.split right = left_1.split right_1 → left = left_1 ∧ right = right_1",
+      "axioms": [],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.split.noConfusion"
+      ]
+    },
+    "Research.encodedGateSlice.match_1": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "(motive : ℕ × ℕ → Sort u_1) → (x : ℕ × ℕ) → ((b c : ℕ) → motive (b, c)) → motive x",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.GateShardTree.casesOn": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} →\n  (t : Research.GateShardTree) →\n    ((rows : List (ℕ × ℕ)) → motive (Research.GateShardTree.leaf rows)) →\n      ((base span mask : ℕ) → (rows : List (ℕ × ℕ)) → motive (Research.GateShardTree.bitLeaf base span mask rows)) →\n        ((cut : ℕ) → (left right : Research.GateShardTree) → motive (Research.GateShardTree.branch cut left right)) →\n          motive t",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree"
+      ]
+    },
+    "Research.cyclicCoverage_of_lookupKeys": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p key : ℕ} [NeZero p] {v : Fin 4 → ℕ},\n  key ∈ Research.cyclicLookupKeys p v →\n    (Research.CyclicCoverage p fun i => ↑(Research.packedCyclicSpeeds p key i)) →\n      Research.CyclicCoverage p fun i => ↑(v i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.cyclicCoverage_of_lookupKey",
+        "Research.cyclicLookupKey",
+        "Research.cyclicLookupKeys",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.canonicalCyclicKey_orbit": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p key : ℕ} [inst : Fact (Nat.Prime p)] {v w : Fin 4 → ℕ},\n  Research.canonicalCyclicKey p v = some key →\n    Research.canonicalCyclicKey p w = some key → Research.SignedGateOrbit p (fun i => ↑(v i)) fun i => ↑(w i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.SignedGateOrbit",
+        "Research.SignedGateOrbit.symm",
+        "Research.SignedGateOrbit.trans",
+        "Research.canonicalCyclicKey",
+        "Research.cyclicLookupKey",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.GateShardTree.leaf.noConfusion": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{P : Sort u} →\n  {rows rows' : List (ℕ × ℕ)} →\n    Research.GateShardTree.leaf rows = Research.GateShardTree.leaf rows' → (rows = rows' → P) → P",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.noConfusion"
+      ]
+    },
+    "Research.GateShardTree.check": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "ℕ → Research.GateShardTree → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.below",
+        "Research.GateShardTree.brecOn",
+        "Research.GateShardTree.check.match_1",
+        "Research.packedCyclicGateCheckShard"
+      ]
+    },
+    "Research.GateShardTree.noConfusion": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{P : Sort u} → {t t' : Research.GateShardTree} → t = t' → Research.GateShardTree.noConfusionType P t t'",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.casesOn",
+        "Research.GateShardTree.noConfusionType"
+      ]
+    },
+    "Research.GateShardTree.check.eq_2": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (p base span mask : ℕ) (rows : List (ℕ × ℕ)),\n  Research.GateShardTree.check p (Research.GateShardTree.bitLeaf base span mask rows) =\n    (mask == Research.keyMask✝ base rows && Research.packedCyclicGateCheckShard p rows)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.check",
+        "Research.packedCyclicGateCheckShard"
+      ]
+    },
+    "Research.GateShardTree.bitLeaf.noConfusion": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{P : Sort u} →\n  {base span mask : ℕ} →\n    {rows : List (ℕ × ℕ)} →\n      {base' span' mask' : ℕ} →\n        {rows' : List (ℕ × ℕ)} →\n          Research.GateShardTree.bitLeaf base span mask rows = Research.GateShardTree.bitLeaf base' span' mask' rows' →\n            (base = base' → span = span' → mask = mask' → rows = rows' → P) → P",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.noConfusion"
+      ]
+    },
+    "Research.GateShardTree.brecOn.go": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} →\n  (t : Research.GateShardTree) →\n    ((t : Research.GateShardTree) → Research.GateShardTree.below t → motive t) →\n      motive t ×' Research.GateShardTree.below t",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.below"
+      ]
+    },
+    "Research.fourGate_noncolliding": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p : ℕ} [inst : Fact (Nat.Prime p)] (v : Fin 4 → ℕ) (tree : Research.GateShardTree),\n  Research.GateShardTree.check p tree = true →\n    (∀ (a : ℕ), 2 ≤ a → a + 2 ≤ p / 2 → Research.noncollidingGateSlice p tree a = true) →\n      (∀ (i : Fin 4), ↑(v i) ≠ 0) →\n        (∀ (i j : Fin 4), i ≠ j → ↑(v i) ≠ ↑(v j) ∧ ↑(v i) ≠ -↑(v j)) →\n          (Research.CyclicCoverage p fun i => ↑(v i)) ∨\n            ∃ w ∈ Research.fourGateTemplates, Research.SignedGateOrbit p (fun i => ↑(v i)) fun i => ↑(w i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.GateShardTree",
+        "Research.GateShardTree.check",
+        "Research.GateShardTree.contains",
+        "Research.SignedGateOrbit",
+        "Research.SignedGateOrbit.trans",
+        "Research.canonicalCyclicKey",
+        "Research.canonicalCyclicKey_orbit",
+        "Research.cyclicCoverage_of_lookupKey",
+        "Research.cyclicCoverage_of_lookupKeys",
+        "Research.cyclicCoverage_of_shardTree",
+        "Research.cyclicLookupKey",
+        "Research.cyclicLookupKeys",
+        "Research.exists_ordered_residues",
+        "Research.fourGateTemplates",
+        "Research.indexedCyclicGate.match_1",
+        "Research.noncollidingGateSlice",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.GateShardTree.contains.eq_1": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (key : ℕ) (rows : List (ℕ × ℕ)), (Research.GateShardTree.leaf rows).contains key = rows.any fun row => row.1 == key",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.contains"
+      ]
+    },
+    "Research.GateShardTree.contains": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "Research.GateShardTree → ℕ → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.below",
+        "Research.GateShardTree.brecOn",
+        "Research.GateShardTree.check.match_1"
+      ]
+    },
+    "Research.canonicalCyclicKey": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "ℕ → (Fin 4 → ℕ) → Option ℕ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.cyclicLookupKeys"
+      ]
+    },
+    "Research.GateShardTree.leaf.sizeOf_spec": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (rows : List (ℕ × ℕ)), sizeOf (Research.GateShardTree.leaf rows) = 1 + sizeOf rows",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree"
+      ]
+    },
+    "Research.fourGateTemplates": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "List (Fin 4 → ℕ)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.GateShardTree.branch.noConfusion": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{P : Sort u} →\n  {cut : ℕ} →\n    {left right : Research.GateShardTree} →\n      {cut' : ℕ} →\n        {left' right' : Research.GateShardTree} →\n          Research.GateShardTree.branch cut left right = Research.GateShardTree.branch cut' left' right' →\n            (cut = cut' → left = left' → right = right' → P) → P",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.noConfusion"
+      ]
+    },
+    "Research.cyclicCoverage_of_table": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p key : ℕ} [NeZero p] (shards : List (List (ℕ × ℕ))),\n  shards.all (Research.packedCyclicGateCheckShard p) = true →\n    (∃ shard ∈ shards, ∃ cert, (key, cert) ∈ shard) →\n      Research.CyclicCoverage p fun i => ↑(Research.packedCyclicSpeeds p key i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.cyclicCoverage_of_packedGateShard",
+        "Research.packedCyclicGateCheckShard",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.cyclicCoverage_of_shardTree": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p key : ℕ} [NeZero p] (tree : Research.GateShardTree),\n  Research.GateShardTree.check p tree = true →\n    tree.contains key = true → Research.CyclicCoverage p fun i => ↑(Research.packedCyclicSpeeds p key i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.GateShardTree",
+        "Research.GateShardTree.check",
+        "Research.GateShardTree.contains",
+        "Research.cyclicCoverage_of_packedGateShard",
+        "Research.packedCyclicGateCheckShard",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.cyclicLookupKeys": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "ℕ → (Fin 4 → ℕ) → List ℕ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.cyclicLookupKey"
+      ]
+    },
+    "Research.GateShardTree.recOn": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} →\n  (t : Research.GateShardTree) →\n    ((rows : List (ℕ × ℕ)) → motive (Research.GateShardTree.leaf rows)) →\n      ((base span mask : ℕ) → (rows : List (ℕ × ℕ)) → motive (Research.GateShardTree.bitLeaf base span mask rows)) →\n        ((cut : ℕ) →\n            (left right : Research.GateShardTree) →\n              motive left → motive right → motive (Research.GateShardTree.branch cut left right)) →\n          motive t",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree"
+      ]
+    },
+    "Research.GateShardTree.brecOn.eq": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {motive : Research.GateShardTree → Sort u} (t : Research.GateShardTree)\n  (F_1 : (t : Research.GateShardTree) → Research.GateShardTree.below t → motive t),\n  Research.GateShardTree.brecOn t F_1 = F_1 t (Research.GateShardTree.brecOn.go t F_1).2",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.below",
+        "Research.GateShardTree.brecOn",
+        "Research.GateShardTree.brecOn.go",
+        "Research.GateShardTree.casesOn"
+      ]
+    },
+    "Research.SignedGateOrbit.symm": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p : ℕ} [Fact (Nat.Prime p)] {v w : Fin 4 → ZMod p}, Research.SignedGateOrbit p v w → Research.SignedGateOrbit p w v",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.SignedGateOrbit"
+      ]
+    },
+    "Research.SignedGateOrbit.trans": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p : ℕ} [Fact (Nat.Prime p)] {v w x : Fin 4 → ZMod p},\n  Research.SignedGateOrbit p v w → Research.SignedGateOrbit p w x → Research.SignedGateOrbit p v x",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.SignedGateOrbit"
+      ]
+    },
+    "Research.GateShardTree.check.eq_1": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (p : ℕ) (rows : List (ℕ × ℕ)),\n  Research.GateShardTree.check p (Research.GateShardTree.leaf rows) = Research.packedCyclicGateCheckShard p rows",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.check",
+        "Research.packedCyclicGateCheckShard"
+      ]
+    },
+    "Research.indexedCyclicGate": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "ℕ → Research.GateShardTree → (Fin 4 → ℕ) → Bool",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.contains",
+        "Research.canonicalCyclicKey",
+        "Research.indexedCyclicGate.match_1"
+      ]
+    },
+    "Research.cyclicLookupKey.eq_1": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (p f : ℕ) (v : Fin 4 → ℕ),\n  Research.cyclicLookupKey p f v =\n    if Research.residueRepresentative✝ p f v 0 = 1 then\n      some (Research.encodeSpeeds✝ p (Research.residueRepresentative✝ p f v))\n    else none",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.cyclicLookupKey"
+      ]
+    },
+    "Research.cyclicCoverage_of_lookupKey": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p f key : ℕ} [NeZero p] {v : Fin 4 → ℕ},\n  Research.cyclicLookupKey p f v = some key →\n    (Research.CyclicCoverage p fun i => ↑(Research.packedCyclicSpeeds p key i)) →\n      Research.CyclicCoverage p fun i => ↑(v i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.CyclicCoverage.of_reindex",
+        "Research.CyclicCoverage.of_signs",
+        "Research.badLength",
+        "Research.cyclicLookupKey",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.GateShardTree.contains.eq_3": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (key cut : ℕ) (left right : Research.GateShardTree),\n  (Research.GateShardTree.branch cut left right).contains key =\n    if key < cut then left.contains key else right.contains key",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.contains"
+      ]
+    },
+    "Research.GateShardTree.bitLeaf.injEq": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (base span mask : ℕ) (rows : List (ℕ × ℕ)) (base_1 span_1 mask_1 : ℕ) (rows_1 : List (ℕ × ℕ)),\n  (Research.GateShardTree.bitLeaf base span mask rows = Research.GateShardTree.bitLeaf base_1 span_1 mask_1 rows_1) =\n    (base = base_1 ∧ span = span_1 ∧ mask = mask_1 ∧ rows = rows_1)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.bitLeaf.inj"
+      ]
+    },
+    "Research.GateShardTree.branch.inj": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {cut : ℕ} {left right : Research.GateShardTree} {cut_1 : ℕ} {left_1 right_1 : Research.GateShardTree},\n  Research.GateShardTree.branch cut left right = Research.GateShardTree.branch cut_1 left_1 right_1 →\n    cut = cut_1 ∧ left = left_1 ∧ right = right_1",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.branch.noConfusion"
+      ]
+    },
+    "Research.GateShardTree.bitLeaf.elim": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} →\n  (t : Research.GateShardTree) →\n    t.ctorIdx = 1 →\n      ((base span mask : ℕ) → (rows : List (ℕ × ℕ)) → motive (Research.GateShardTree.bitLeaf base span mask rows)) →\n        motive t",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.ctorElim",
+        "Research.GateShardTree.ctorIdx"
+      ]
+    },
+    "Research.GateShardTree.below": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} → Research.GateShardTree → Sort (max 1 u)",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree"
+      ]
+    },
+    "Research.SignedGateOrbit": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "(p : ℕ) → (Fin 4 → ZMod p) → (Fin 4 → ZMod p) → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.GateShardTree.brecOn": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} →\n  (t : Research.GateShardTree) → ((t : Research.GateShardTree) → Research.GateShardTree.below t → motive t) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.below",
+        "Research.GateShardTree.brecOn.go"
+      ]
+    },
+    "Research.GateShardTree.check.match_1": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "(motive : Research.GateShardTree → Sort u_1) →\n  (x : Research.GateShardTree) →\n    ((rows : List (ℕ × ℕ)) → motive (Research.GateShardTree.leaf rows)) →\n      ((base span mask : ℕ) → (rows : List (ℕ × ℕ)) → motive (Research.GateShardTree.bitLeaf base span mask rows)) →\n        ((cut : ℕ) → (left right : Research.GateShardTree) → motive (Research.GateShardTree.branch cut left right)) →\n          motive x",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.casesOn"
+      ]
+    },
+    "Research.GateShardTree.contains.eq_2": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (key base span mask : ℕ) (rows : List (ℕ × ℕ)),\n  (Research.GateShardTree.bitLeaf base span mask rows).contains key =\n    (decide (base ≤ key ∧ key < base + span) && mask / 2 ^ (key - base) % 2 == 1)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.contains"
+      ]
+    },
+    "Research.cyclicCoverage_of_indexedGate": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p : ℕ} [NeZero p] (v : Fin 4 → ℕ) (tree : Research.GateShardTree),\n  Research.GateShardTree.check p tree = true →\n    Research.indexedCyclicGate p tree v = true → Research.CyclicCoverage p fun i => ↑(v i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.GateShardTree",
+        "Research.GateShardTree.check",
+        "Research.GateShardTree.contains",
+        "Research.canonicalCyclicKey",
+        "Research.cyclicCoverage_of_lookupKeys",
+        "Research.cyclicCoverage_of_shardTree",
+        "Research.cyclicLookupKeys",
+        "Research.indexedCyclicGate",
+        "Research.indexedCyclicGate.match_1"
+      ]
+    },
+    "Research.GateShardTree.ctorElimType": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} → ℕ → Sort (max 1 u)",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree"
+      ]
+    },
+    "Research.fourGate_noncolliding_encoded": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p : ℕ} [inst : Fact (Nat.Prime p)] (v : Fin 4 → ℕ) (tree : Research.GateShardTree),\n  Research.GateShardTree.check p tree = true →\n    ∀ (codes : ℕ → ℕ),\n      (∀ (a : ℕ), 2 ≤ a → a + 2 ≤ p / 2 → Research.encodedGateSlice p tree a (codes a) = true) →\n        (∀ (i : Fin 4), ↑(v i) ≠ 0) →\n          (∀ (i j : Fin 4), i ≠ j → ↑(v i) ≠ ↑(v j) ∧ ↑(v i) ≠ -↑(v j)) →\n            (Research.CyclicCoverage p fun i => ↑(v i)) ∨\n              ∃ w ∈ Research.fourGateTemplates, Research.SignedGateOrbit p (fun i => ↑(v i)) fun i => ↑(w i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.GateShardTree",
+        "Research.GateShardTree.check",
+        "Research.GateShardTree.contains",
+        "Research.SignedGateOrbit",
+        "Research.SignedGateOrbit.symm",
+        "Research.SignedGateOrbit.trans",
+        "Research.canonicalCyclicKey",
+        "Research.cyclicCoverage_of_lookupKey",
+        "Research.cyclicCoverage_of_shardTree",
+        "Research.cyclicLookupKey",
+        "Research.encodedGateSlice",
+        "Research.encodedGateSlice.match_1",
+        "Research.exists_ordered_residues",
+        "Research.fourGateTemplates",
+        "Research.indexedCyclicGate.match_1",
+        "Research.packedCyclicSpeeds"
+      ]
+    },
+    "Research.GateShardTree.branch.sizeOf_spec": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (cut : ℕ) (left right : Research.GateShardTree),\n  sizeOf (Research.GateShardTree.branch cut left right) = 1 + sizeOf cut + sizeOf left + sizeOf right",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree"
+      ]
+    },
+    "Research.GateShardTree.bitLeaf.inj": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {base span mask : ℕ} {rows : List (ℕ × ℕ)} {base_1 span_1 mask_1 : ℕ} {rows_1 : List (ℕ × ℕ)},\n  Research.GateShardTree.bitLeaf base span mask rows = Research.GateShardTree.bitLeaf base_1 span_1 mask_1 rows_1 →\n    base = base_1 ∧ span = span_1 ∧ mask = mask_1 ∧ rows = rows_1",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.bitLeaf.noConfusion"
+      ]
+    },
+    "Research.GateShardTree.branch.injEq": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (cut : ℕ) (left right : Research.GateShardTree) (cut_1 : ℕ) (left_1 right_1 : Research.GateShardTree),\n  (Research.GateShardTree.branch cut left right = Research.GateShardTree.branch cut_1 left_1 right_1) =\n    (cut = cut_1 ∧ left = left_1 ∧ right = right_1)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.branch.inj"
+      ]
+    },
+    "Research.GateShardTree.branch.elim": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} →\n  (t : Research.GateShardTree) →\n    t.ctorIdx = 2 →\n      ((cut : ℕ) → (left right : Research.GateShardTree) → motive (Research.GateShardTree.branch cut left right)) →\n        motive t",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.ctorElim",
+        "Research.GateShardTree.ctorIdx"
+      ]
+    },
+    "Research.GateShardTree.leaf.inj": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {rows rows_1 : List (ℕ × ℕ)}, Research.GateShardTree.leaf rows = Research.GateShardTree.leaf rows_1 → rows = rows_1",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.leaf.noConfusion"
+      ]
+    },
+    "Research.indexedCyclicGate.match_1": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "(motive : Option ℕ → Sort u_1) → (x : Option ℕ) → (Unit → motive none) → ((key : ℕ) → motive (some key)) → motive x",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.cyclicLookupKey": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "ℕ → ℕ → (Fin 4 → ℕ) → Option ℕ",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.GateShardTree.noConfusionType": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "Sort u → Research.GateShardTree → Research.GateShardTree → Sort u",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.bitLeaf.elim",
+        "Research.GateShardTree.branch.elim",
+        "Research.GateShardTree.casesOn",
+        "Research.GateShardTree.ctorIdx",
+        "Research.GateShardTree.leaf.elim"
+      ]
+    },
+    "Research.GateShardTree.ctorIdx": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "Research.GateShardTree → ℕ",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.casesOn"
+      ]
+    },
+    "Research.exists_ordered_residues": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ {p : ℕ} [inst : Fact (Nat.Prime p)] (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), ↑(v i) ≠ 0) →\n    (∀ (i j : Fin 4), i ≠ j → ↑(v i) ≠ ↑(v j) ∧ ↑(v i) ≠ -↑(v j)) →\n      ∃ a b c f, 1 < a ∧ a < b ∧ b < c ∧ c ≤ p / 2 ∧ Research.residueRepresentative✝ p f v = ![1, a, b, c]",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.GateShardTree.bitLeaf.sizeOf_spec": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (base span mask : ℕ) (rows : List (ℕ × ℕ)),\n  sizeOf (Research.GateShardTree.bitLeaf base span mask rows) =\n    1 + sizeOf base + sizeOf span + sizeOf mask + sizeOf rows",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree"
+      ]
+    },
+    "Research.noncollidingGateSlice": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "ℕ → Research.GateShardTree → ℕ → Bool",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.contains",
+        "Research.canonicalCyclicKey",
+        "Research.fourGateTemplates",
+        "Research.indexedCyclicGate.match_1"
+      ]
+    },
+    "Research.GateShardTree.leaf.elim": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} →\n  (t : Research.GateShardTree) →\n    t.ctorIdx = 0 → ((rows : List (ℕ × ℕ)) → motive (Research.GateShardTree.leaf rows)) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.ctorElim",
+        "Research.GateShardTree.ctorIdx"
+      ]
+    },
+    "Research.GateShardTree.ctorElim": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "{motive : Research.GateShardTree → Sort u} →\n  (ctorIdx : ℕ) →\n    (t : Research.GateShardTree) → ctorIdx = t.ctorIdx → Research.GateShardTree.ctorElimType ctorIdx → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.casesOn",
+        "Research.GateShardTree.ctorElimType",
+        "Research.GateShardTree.ctorIdx"
+      ]
+    },
+    "Research.encodedGateSlice": {
+      "kind": "def",
+      "module": "Research.GateClassify",
+      "statement": "ℕ → Research.GateShardTree → ℕ → ℕ → Bool",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.contains",
+        "Research.canonicalCyclicKey",
+        "Research.cyclicLookupKey",
+        "Research.encodedGateSlice.match_1",
+        "Research.fourGateTemplates",
+        "Research.indexedCyclicGate.match_1"
+      ]
+    },
+    "Research.GateShardTree.leaf.injEq": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (rows rows_1 : List (ℕ × ℕ)),\n  (Research.GateShardTree.leaf rows = Research.GateShardTree.leaf rows_1) = (rows = rows_1)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.leaf.inj"
+      ]
+    },
+    "Research.GateShardTree.check.eq_3": {
+      "kind": "theorem",
+      "module": "Research.GateClassify",
+      "statement": "∀ (p cut : ℕ) (left right : Research.GateShardTree),\n  Research.GateShardTree.check p (Research.GateShardTree.branch cut left right) =\n    (Research.GateShardTree.check p left && Research.GateShardTree.check p right)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.check"
+      ]
+    },
+    "Research.cyclicGateIndex107.eq_1": {
+      "kind": "theorem",
+      "module": "Research.GateData107",
+      "statement": "Research.cyclicGateIndex107 =\n  Research.GateShardTree.branch 47508\n    (Research.GateShardTree.branch 35096\n      (Research.GateShardTree.branch 24610\n        (Research.GateShardTree.branch 23861\n          (Research.GateShardTree.branch 23540\n            (Research.GateShardTree.branch 23326 Research.shard0✝\n              (Research.GateShardTree.branch 23433 Research.shard1✝ Research.shard2✝))\n            (Research.GateShardTree.branch 23647 Research.shard3✝\n              (Research.GateShardTree.branch 23754 Research.shard4✝ Research.shard5✝)))\n          (Research.GateShardTree.branch 24182\n            (Research.GateShardTree.branch 23968 Research.shard6✝\n              (Research.GateShardTree.branch 24075 Research.shard7✝ Research.shard8✝))\n            (Research.GateShardTree.branch 24396\n              (Research.GateShardTree.branch 24289 Research.shard9✝ Research.shard10✝)\n              (Research.GateShardTree.branch 24503 Research.shard11✝ Research.shard12✝))))\n        (Research.GateShardTree.branch 25894\n          (Research.GateShardTree.branch 25038\n            (Research.GateShardTree.branch 24717 Research.shard13✝\n              (Research.GateShardTree.branch 24824 Research.shard14✝ Research.shard15✝))\n            (Research.GateShardTree.branch 25466\n              (Research.GateShardTree.branch 25252 Research.shard16✝ Research.shard17✝)\n              (Research.GateShardTree.branch 25680 Research.shard18✝ Research.shard19✝)))\n          (Research.GateShardTree.branch 26857\n            (Research.GateShardTree.branch 26108 Research.shard20✝\n              (Research.GateShardTree.branch 26429 Research.shard21✝ Research.shard22✝))\n            (Research.GateShardTree.branch 28248\n              (Research.GateShardTree.branch 27285 Research.shard23✝ Research.shard24✝)\n              (Research.GateShardTree.branch 34882 Research.shard25✝ Research.shard26✝)))))\n      (Research.GateShardTree.branch 36915\n        (Research.GateShardTree.branch 35738\n          (Research.GateShardTree.branch 35417\n            (Research.GateShardTree.branch 35203 Research.shard27✝\n              (Research.GateShardTree.branch 35310 Research.shard28✝ Research.shard29✝))\n            (Research.GateShardTree.branch 35524 Research.shard30✝\n              (Research.GateShardTree.branch 35631 Research.shard31✝ Research.shard32✝)))\n          (Research.GateShardTree.branch 36059\n            (Research.GateShardTree.branch 35845 Research.shard33✝\n              (Research.GateShardTree.branch 35952 Research.shard34✝ Research.shard35✝))\n            (Research.GateShardTree.branch 36487\n              (Research.GateShardTree.branch 36273 Research.shard36✝ Research.shard37✝)\n              (Research.GateShardTree.branch 36701 Research.shard38✝ Research.shard39✝))))\n        (Research.GateShardTree.branch 46438\n          (Research.GateShardTree.branch 37771\n            (Research.GateShardTree.branch 37129 Research.shard40✝\n              (Research.GateShardTree.branch 37450 Research.shard41✝ Research.shard42✝))\n            (Research.GateShardTree.branch 38841\n              (Research.GateShardTree.branch 38306 Research.shard43✝ Research.shard44✝)\n              (Research.GateShardTree.branch 46331 Research.shard45✝ Research.shard46✝)))\n          (Research.GateShardTree.branch 46866\n            (Research.GateShardTree.branch 46545 Research.shard47✝\n              (Research.GateShardTree.branch 46759 Research.shard48✝ Research.shard49✝))\n            (Research.GateShardTree.branch 47187\n              (Research.GateShardTree.branch 46973 Research.shard50✝ Research.shard51✝)\n              (Research.GateShardTree.branch 47294 Research.shard52✝ Research.shard53✝))))))\n    (Research.GateShardTree.branch 71797\n      (Research.GateShardTree.branch 58743\n        (Research.GateShardTree.branch 49113\n          (Research.GateShardTree.branch 48150\n            (Research.GateShardTree.branch 47722 Research.shard54✝\n              (Research.GateShardTree.branch 47936 Research.shard55✝ Research.shard56✝))\n            (Research.GateShardTree.branch 48364 Research.shard57✝\n              (Research.GateShardTree.branch 48792 Research.shard58✝ Research.shard59✝)))\n          (Research.GateShardTree.branch 57887\n            (Research.GateShardTree.branch 49541 Research.shard60✝\n              (Research.GateShardTree.branch 50290 Research.shard61✝ Research.shard62✝))\n            (Research.GateShardTree.branch 58208\n              (Research.GateShardTree.branch 57994 Research.shard63✝ Research.shard64✝)\n              (Research.GateShardTree.branch 58529 Research.shard65✝ Research.shard66✝))))\n        (Research.GateShardTree.branch 69443\n          (Research.GateShardTree.branch 59706\n            (Research.GateShardTree.branch 59064 Research.shard67✝\n              (Research.GateShardTree.branch 59278 Research.shard68✝ Research.shard69✝))\n            (Research.GateShardTree.branch 60669\n              (Research.GateShardTree.branch 60027 Research.shard70✝ Research.shard71✝)\n              (Research.GateShardTree.branch 61418 Research.shard72✝ Research.shard73✝)))\n          (Research.GateShardTree.branch 70192\n            (Research.GateShardTree.branch 69657 Research.shard74✝\n              (Research.GateShardTree.branch 69871 Research.shard75✝ Research.shard76✝))\n            (Research.GateShardTree.branch 70834\n              (Research.GateShardTree.branch 70406 Research.shard77✝ Research.shard78✝)\n              (Research.GateShardTree.branch 71155 Research.shard79✝ Research.shard80✝)))))\n      (Research.GateShardTree.branch 104111\n        (Research.GateShardTree.branch 83246\n          (Research.GateShardTree.branch 81213\n            (Research.GateShardTree.branch 72439 Research.shard81✝\n              (Research.GateShardTree.branch 73616 Research.shard82✝ Research.shard83✝))\n            (Research.GateShardTree.branch 81534 Research.shard84✝\n              (Research.GateShardTree.branch 82497 Research.shard85✝ Research.shard86✝)))\n          (Research.GateShardTree.branch 92983\n            (Research.GateShardTree.branch 84102 Research.shard87✝\n              (Research.GateShardTree.branch 92662 Research.shard88✝ Research.shard89✝))\n            (Research.GateShardTree.branch 93946\n              (Research.GateShardTree.branch 93411 Research.shard90✝ Research.shard91✝)\n              (Research.GateShardTree.branch 94802 Research.shard92✝ Research.shard93✝))))\n        (Research.GateShardTree.branch 127330\n          (Research.GateShardTree.branch 105609\n            (Research.GateShardTree.branch 104432 Research.shard94✝\n              (Research.GateShardTree.branch 105074 Research.shard95✝ Research.shard96✝))\n            (Research.GateShardTree.branch 116202\n              (Research.GateShardTree.branch 107107 Research.shard97✝ Research.shard98✝)\n              (Research.GateShardTree.branch 117165 Research.shard99✝ Research.shard100✝)))\n          (Research.GateShardTree.branch 162105\n            (Research.GateShardTree.branch 128721 Research.shard101✝\n              (Research.GateShardTree.branch 151084 Research.shard102✝ Research.shard103✝))\n            (Research.GateShardTree.branch 185859\n              (Research.GateShardTree.branch 173875 Research.shard104✝ Research.shard105✝)\n              (Research.GateShardTree.branch 243211 Research.shard106✝ Research.shard107✝))))))",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.cyclicGateIndex107"
+      ]
+    },
+    "Research.cyclicGateIndex107": {
+      "kind": "def",
+      "module": "Research.GateData107",
+      "statement": "Research.GateShardTree",
+      "axioms": [],
+      "uses": [
+        "Research.GateShardTree"
+      ]
+    },
+    "Research.cyclicGateIndex107_checked": {
+      "kind": "theorem",
+      "module": "Research.GateData107",
+      "statement": "Research.GateShardTree.check 107 Research.cyclicGateIndex107 = true",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.GateShardTree",
+        "Research.GateShardTree.check",
+        "Research.GateShardTree.check.eq_3",
+        "Research.cyclicGateIndex107"
+      ]
+    },
+    "Research.SameSignedResidue.eq_1": {
+      "kind": "theorem",
+      "module": "Research.TripleClassify",
+      "statement": "∀ {p : ℕ} (a b : ZMod p), Research.SameSignedResidue a b = (a = b ∨ a = -b)",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.SameSignedResidue"
+      ]
+    },
+    "Research.fourGate107": {
+      "kind": "theorem",
+      "module": "Research.GatePrime107",
+      "statement": "∀ (u : Fin 4 → ZMod 107),\n  (∀ (i : Fin 4), u i ≠ 0) →\n    (∀ (i j : Fin 4), i ≠ j → ¬Research.SameSignedResidue (u i) (u j)) →\n      Research.CyclicCoverage 107 u ∨\n        ∃ w ∈ Research.fourGateTemplates, Research.SignedResidueOrbit 107 u fun i => ↑(w i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.SameSignedResidue",
+        "Research.SignedGateOrbit",
+        "Research.SignedResidueOrbit",
+        "Research.cyclicGateIndex107",
+        "Research.cyclicGateIndex107_checked",
+        "Research.encodedGateSlice",
+        "Research.fourGateTemplates",
+        "Research.fourGate_noncolliding_encoded"
+      ]
+    },
+    "Research.SignedGateOrbit.eq_1": {
+      "kind": "theorem",
+      "module": "Research.GatePrime107",
+      "statement": "∀ (p : ℕ) (v w : Fin 4 → ZMod p),\n  Research.SignedGateOrbit p v w = ∃ e a, a ≠ 0 ∧ ∀ (i : Fin 4), v (e i) = a * w i ∨ v (e i) = -(a * w i)",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.SignedGateOrbit"
+      ]
+    },
+    "Research.SignedResidueOrbit.eq_1": {
+      "kind": "theorem",
+      "module": "Research.GatePrime107",
+      "statement": "∀ {n : ℕ} (p : ℕ) (v template : Fin n → ZMod p),\n  Research.SignedResidueOrbit p v template =\n    ∃ e a, a ≠ 0 ∧ ∀ (i : Fin n), Research.SameSignedResidue (v (e i)) (a * template i)",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.SameSignedResidue",
+        "Research.SignedResidueOrbit"
+      ]
+    },
+    "Research.intervals_of_phase_grid": {
+      "kind": "theorem",
+      "module": "Research.PhaseGrid",
+      "statement": "∀ {n : ℕ} (a : Fin n) (P : Fin n → ℕ),\n  (∀ (i : Fin n), 0 < P i) →\n    ∀ (L U : Fin n → ℤ),\n      (∀ (p : (i : Fin n) → Fin ((n + 1) * P i)),\n          ↑(p a) = 0 →\n            ∃ T z,\n              ∀ (i : Fin n),\n                ↑(↑(P i) * z i + L i) ≤ T + ↑↑(p i) / (↑n + 1) ∧ T + ↑↑(p i) / (↑n + 1) ≤ ↑(↑(P i) * z i + U i)) →\n        ∀ (x : Fin n → ℝ), ∃ T z, ∀ (i : Fin n), ↑(↑(P i) * z i + L i) ≤ T + x i ∧ T + x i ≤ ↑(↑(P i) * z i + U i)",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.exists_phase_grid"
+      ]
+    },
+    "Research.exists_phase_grid": {
+      "kind": "theorem",
+      "module": "Research.PhaseGrid",
+      "statement": "∀ {n : ℕ} (B : Fin n → ℕ) (x : Fin n → ℝ),\n  (∀ (i : Fin n), 0 ≤ x i ∧ x i < ↑(B i)) →\n    ∃ p,\n      (∀ (i : Fin n), x i = 0 → ↑(p i) = 0) ∧\n        ∀ (i j : Fin n) (k : ℤ), ↑↑(p i) / (↑n + 1) - ↑↑(p j) / (↑n + 1) ≤ ↑k ↔ x i - x j ≤ ↑k",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.PhaseCover.ctorElimType": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} → ℕ → Sort (max 1 u)",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover"
+      ]
+    },
+    "Research.PhaseCover.brecOn.go": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} →\n  (t : Research.PhaseCover) →\n    ((t : Research.PhaseCover) → Research.PhaseCover.below t → motive t) → motive t ×' Research.PhaseCover.below t",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.below"
+      ]
+    },
+    "Research.PhaseCover.split.elim": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} →\n  (t : Research.PhaseCover) →\n    t.ctorIdx = 1 →\n      ((i : Fin 4) →\n          (cut : ℕ) → (left right : Research.PhaseCover) → motive (Research.PhaseCover.split i cut left right)) →\n        motive t",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.ctorElim",
+        "Research.PhaseCover.ctorIdx"
+      ]
+    },
+    "Research.PhaseCover.split.injEq": {
+      "kind": "theorem",
+      "module": "Research.GridCover",
+      "statement": "∀ (i : Fin 4) (cut : ℕ) (left right : Research.PhaseCover) (i_1 : Fin 4) (cut_1 : ℕ)\n  (left_1 right_1 : Research.PhaseCover),\n  (Research.PhaseCover.split i cut left right = Research.PhaseCover.split i_1 cut_1 left_1 right_1) =\n    (i = i_1 ∧ cut = cut_1 ∧ left = left_1 ∧ right = right_1)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.split.inj"
+      ]
+    },
+    "Research.PhaseCover.below": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} → Research.PhaseCover → Sort (max 1 u)",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover"
+      ]
+    },
+    "Research.PhaseCover.brecOn": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} →\n  (t : Research.PhaseCover) → ((t : Research.PhaseCover) → Research.PhaseCover.below t → motive t) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.below",
+        "Research.PhaseCover.brecOn.go"
+      ]
+    },
+    "Research.PhaseCover.noConfusionType": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "Sort u → Research.PhaseCover → Research.PhaseCover → Sort u",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.casesOn"
+      ]
+    },
+    "Research.PhaseCover.time.sizeOf_spec": {
+      "kind": "theorem",
+      "module": "Research.GridCover",
+      "statement": "∀ (t : ℕ), sizeOf (Research.PhaseCover.time t) = 1 + sizeOf t",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover"
+      ]
+    },
+    "Research.PhaseCover.brecOn.eq": {
+      "kind": "theorem",
+      "module": "Research.GridCover",
+      "statement": "∀ {motive : Research.PhaseCover → Sort u} (t : Research.PhaseCover)\n  (F_1 : (t : Research.PhaseCover) → Research.PhaseCover.below t → motive t),\n  Research.PhaseCover.brecOn t F_1 = F_1 t (Research.PhaseCover.brecOn.go t F_1).2",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.below",
+        "Research.PhaseCover.brecOn",
+        "Research.PhaseCover.brecOn.go",
+        "Research.PhaseCover.casesOn"
+      ]
+    },
+    "Research.PhaseCover.time.noConfusion": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{P : Sort u} → {t t' : ℕ} → Research.PhaseCover.time t = Research.PhaseCover.time t' → (t = t' → P) → P",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.noConfusion"
+      ]
+    },
+    "Research.PhaseCover.time.elim": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} →\n  (t : Research.PhaseCover) → t.ctorIdx = 0 → ((t : ℕ) → motive (Research.PhaseCover.time t)) → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.ctorElim",
+        "Research.PhaseCover.ctorIdx"
+      ]
+    },
+    "Research.PhaseCover.time.injEq": {
+      "kind": "theorem",
+      "module": "Research.GridCover",
+      "statement": "∀ (t t_1 : ℕ), (Research.PhaseCover.time t = Research.PhaseCover.time t_1) = (t = t_1)",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.time.inj"
+      ]
+    },
+    "Research.PhaseCover.split.sizeOf_spec": {
+      "kind": "theorem",
+      "module": "Research.GridCover",
+      "statement": "∀ (i : Fin 4) (cut : ℕ) (left right : Research.PhaseCover),\n  sizeOf (Research.PhaseCover.split i cut left right) = 1 + sizeOf i + sizeOf cut + sizeOf left + sizeOf right",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover"
+      ]
+    },
+    "Research.PhaseCover.time.inj": {
+      "kind": "theorem",
+      "module": "Research.GridCover",
+      "statement": "∀ {t t_1 : ℕ}, Research.PhaseCover.time t = Research.PhaseCover.time t_1 → t = t_1",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.time.noConfusion"
+      ]
+    },
+    "Research.PhaseCover.recOn": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} →\n  (t : Research.PhaseCover) →\n    ((t : ℕ) → motive (Research.PhaseCover.time t)) →\n      ((i : Fin 4) →\n          (cut : ℕ) →\n            (left right : Research.PhaseCover) →\n              motive left → motive right → motive (Research.PhaseCover.split i cut left right)) →\n        motive t",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover"
+      ]
+    },
+    "Research.PhaseCover.noConfusion": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{P : Sort u} → {t t' : Research.PhaseCover} → t = t' → Research.PhaseCover.noConfusionType P t t'",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.casesOn",
+        "Research.PhaseCover.noConfusionType"
+      ]
+    },
+    "Research.PhaseCover.ctorElim": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} →\n  (ctorIdx : ℕ) → (t : Research.PhaseCover) → ctorIdx = t.ctorIdx → Research.PhaseCover.ctorElimType ctorIdx → motive t",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.casesOn",
+        "Research.PhaseCover.ctorElimType",
+        "Research.PhaseCover.ctorIdx"
+      ]
+    },
+    "Research.PhaseCover.ctorIdx": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "Research.PhaseCover → ℕ",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.casesOn"
+      ]
+    },
+    "Research.PhaseCover.split.inj": {
+      "kind": "theorem",
+      "module": "Research.GridCover",
+      "statement": "∀ {i : Fin 4} {cut : ℕ} {left right : Research.PhaseCover} {i_1 : Fin 4} {cut_1 : ℕ}\n  {left_1 right_1 : Research.PhaseCover},\n  Research.PhaseCover.split i cut left right = Research.PhaseCover.split i_1 cut_1 left_1 right_1 →\n    i = i_1 ∧ cut = cut_1 ∧ left = left_1 ∧ right = right_1",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.split.noConfusion"
+      ]
+    },
+    "Research.PhaseCover.casesOn": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{motive : Research.PhaseCover → Sort u} →\n  (t : Research.PhaseCover) →\n    ((t : ℕ) → motive (Research.PhaseCover.time t)) →\n      ((i : Fin 4) →\n          (cut : ℕ) → (left right : Research.PhaseCover) → motive (Research.PhaseCover.split i cut left right)) →\n        motive t",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover"
+      ]
+    },
+    "Research.PhaseCover.check": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "(Fin 4 → ℕ) → Research.PhaseCover → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.below",
+        "Research.PhaseCover.brecOn",
+        "Research.PhaseCover.casesOn"
+      ]
+    },
+    "Research.shifted_of_checked_cover": {
+      "kind": "theorem",
+      "module": "Research.GridCover",
+      "statement": "∀ (v a : Fin 4 → ℕ) (C : ℕ),\n  0 < C →\n    (∀ (i : Fin 4), 0 < a i) →\n      (∀ (i : Fin 4), 5 * a i * v i = C) →\n        ∀ (cert : Research.PhaseCover),\n          Research.PhaseCover.check a cert = true →\n            ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.below",
+        "Research.PhaseCover.brecOn",
+        "Research.PhaseCover.brecOn.eq",
+        "Research.PhaseCover.brecOn.go",
+        "Research.PhaseCover.casesOn",
+        "Research.PhaseCover.check",
+        "Research.intervals_of_phase_grid"
+      ]
+    },
+    "Research.PhaseCover.split.noConfusion": {
+      "kind": "def",
+      "module": "Research.GridCover",
+      "statement": "{P : Sort u} →\n  {i : Fin 4} →\n    {cut : ℕ} →\n      {left right : Research.PhaseCover} →\n        {i' : Fin 4} →\n          {cut' : ℕ} →\n            {left' right' : Research.PhaseCover} →\n              Research.PhaseCover.split i cut left right = Research.PhaseCover.split i' cut' left' right' →\n                (i = i' → cut = cut' → left = left' → right = right' → P) → P",
+      "axioms": [],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.noConfusion"
+      ]
+    },
+    "Research.shifted_2357": {
+      "kind": "theorem",
+      "module": "Research.GateSpecial",
+      "statement": "∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(![2, 3, 5, 7] i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.check",
+        "Research.shifted_of_checked_cover"
+      ]
+    },
+    "Research.shifted_of_scaled_template": {
+      "kind": "theorem",
+      "module": "Research.SmallSignedOrbit",
+      "statement": "∀ (v t : Fin 4 → ℕ) (d : ℕ) (e : Fin 4 ≃ Fin 4),\n  (∀ (i : Fin 4), d * v (e i) = t i) →\n    (∀ (s : Fin 4 → ℝ), ∃ T, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |T * ↑(t i) + s i - ↑m|) →\n      ∀ (s : Fin 4 → ℝ), ∃ T, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |T * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": []
+    },
+    "Research.shifted_or_scaled_of_small_signed_orbit": {
+      "kind": "theorem",
+      "module": "Research.SmallSignedOrbit",
+      "statement": "∀ (p : ℕ) [inst : Fact (Nat.Prime p)],\n  70 ≤ p →\n    ∀ (v t : Fin 4 → ℕ),\n      (∀ (i : Fin 4), 0 < v i) →\n        Function.Injective v →\n          ((v 0).gcd (v 1)).gcd ((v 2).gcd (v 3)) = 1 →\n            (∀ (i : Fin 4), t i ≤ 7) →\n              (Research.SignedResidueOrbit p (fun i => ↑(v i)) fun i => ↑(t i)) →\n                (∃ d e, 0 < d ∧ ∀ (i : Fin 4), d * v (e i) = t i) ∨\n                  ∀ (s : Fin 4 → ℝ), ∃ T, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |T * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.Centered",
+        "Research.CenteredPlane",
+        "Research.SameSignedResidue",
+        "Research.SignedResidueOrbit",
+        "Research.bezout_four",
+        "Research.centeredPlane_four_quarter",
+        "Research.centered_implies_shifted",
+        "Research.centered_of_approximate_period",
+        "Research.centered_reindex"
+      ]
+    },
+    "Research.shifted_1346": {
+      "kind": "theorem",
+      "module": "Research.TightCases",
+      "statement": "∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(![1, 3, 4, 6] i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.check",
+        "Research.shifted_of_checked_cover"
+      ]
+    },
+    "Research.shifted_1347": {
+      "kind": "theorem",
+      "module": "Research.TightCases",
+      "statement": "∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(![1, 3, 4, 7] i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.check",
+        "Research.shifted_of_checked_cover"
+      ]
+    },
+    "Research.shifted_1234": {
+      "kind": "theorem",
+      "module": "Research.TightCases",
+      "statement": "∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(![1, 2, 3, 4] i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.PhaseCover",
+        "Research.PhaseCover.check",
+        "Research.shifted_of_checked_cover"
+      ]
+    },
+    "Research.CyclicCoverageThree": {
+      "kind": "def",
+      "module": "Research.TripleGate",
+      "statement": "(p : ℕ) → (Fin 3 → ZMod p) → Prop",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.badLength"
+      ]
+    },
+    "Research.cyclicThree_of_packed": {
+      "kind": "theorem",
+      "module": "Research.TripleGate",
+      "statement": "∀ {p : ℕ} [NeZero p] (a b data : ℕ),\n  Research.packedTripleCheck p a b data = true → Research.CyclicCoverageThree p ![1, ↑a, ↑b]",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageThree",
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.below",
+        "Research.CyclicGateTree.brecOn",
+        "Research.CyclicGateTree.casesOn",
+        "Research.badLength",
+        "Research.decodeCyclicTree",
+        "Research.goodAtBox",
+        "Research.goodAtBox_sound",
+        "Research.one_of_three_cyclic",
+        "Research.packedTripleCheck",
+        "Research.packedTripleCheck.match_1",
+        "Research.spreadTimes"
+      ]
+    },
+    "Research.packedTripleCheck": {
+      "kind": "def",
+      "module": "Research.TripleGate",
+      "statement": "ℕ → ℕ → ℕ → ℕ → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicGateTree",
+        "Research.CyclicGateTree.below",
+        "Research.CyclicGateTree.brecOn",
+        "Research.CyclicGateTree.casesOn",
+        "Research.badLength",
+        "Research.decodeCyclicTree",
+        "Research.goodAtBox",
+        "Research.packedTripleCheck.match_1",
+        "Research.spreadTimes"
+      ]
+    },
+    "Research.CyclicCoverageThree.of_unit_mul": {
+      "kind": "theorem",
+      "module": "Research.TripleGate",
+      "statement": "∀ {p : ℕ} {v : Fin 3 → ZMod p} (u : (ZMod p)ˣ),\n  (Research.CyclicCoverageThree p fun i => ↑u * v i) → Research.CyclicCoverageThree p v",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageThree",
+        "Research.badLength"
+      ]
+    },
+    "Research.cyclicThree_of_packedShard": {
+      "kind": "theorem",
+      "module": "Research.TripleGate",
+      "statement": "∀ {p : ℕ} [NeZero p] {keys : List (ℕ × ℕ)} {key data : ℕ},\n  Research.packedTripleCheckShard p keys = true →\n    (key, data) ∈ keys → Research.CyclicCoverageThree p ![1, ↑(key / p), ↑(key % p)]",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageThree",
+        "Research.cyclicThree_of_packed",
+        "Research.packedTripleCheck",
+        "Research.packedTripleCheckShard"
+      ]
+    },
+    "Research.CyclicCoverageThree.of_reindex": {
+      "kind": "theorem",
+      "module": "Research.TripleGate",
+      "statement": "∀ {p : ℕ} {v : Fin 3 → ZMod p} (e : Fin 3 ≃ Fin 3),\n  Research.CyclicCoverageThree p (v ∘ ⇑e) → Research.CyclicCoverageThree p v",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageThree",
+        "Research.badLength"
+      ]
+    },
+    "Research.CyclicCoverageThree.of_signs": {
+      "kind": "theorem",
+      "module": "Research.TripleGate",
+      "statement": "∀ {p : ℕ} [NeZero p] {v : Fin 3 → ZMod p} (neg : Fin 3 → Bool),\n  (Research.CyclicCoverageThree p fun i => if neg i = true then -v i else v i) → Research.CyclicCoverageThree p v",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverageThree",
+        "Research.badLength",
+        "Research.badLength_le",
+        "Research.badLength_pos",
+        "Research.val_reflect_good"
+      ]
+    },
+    "Research.packedTripleCheck.match_1": {
+      "kind": "def",
+      "module": "Research.TripleGate",
+      "statement": "(motive : Option (Research.CyclicGateTree × ℕ) → Sort u_1) →\n  (x : Option (Research.CyclicGateTree × ℕ)) →\n    ((tree : Research.CyclicGateTree) → motive (some (tree, 0))) →\n      ((x : Option (Research.CyclicGateTree × ℕ)) → motive x) → motive x",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicGateTree"
+      ]
+    },
+    "Research.packedTripleCheckShard": {
+      "kind": "def",
+      "module": "Research.TripleGate",
+      "statement": "ℕ → List (ℕ × ℕ) → Bool",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.packedTripleCheck"
+      ]
+    },
+    "Research.BadTriple107": {
+      "kind": "def",
+      "module": "Research.TripleData107",
+      "statement": "ℕ → ℕ → Prop",
+      "axioms": [],
+      "uses": []
+    },
+    "Research.instDecidableBadTriple107": {
+      "kind": "def",
+      "module": "Research.TripleData107",
+      "statement": "(a b : ℕ) → Decidable (Research.BadTriple107 a b)",
+      "axioms": [],
+      "uses": [
+        "Research.BadTriple107"
+      ]
+    },
+    "Research.cyclicThree107_normalized": {
+      "kind": "theorem",
+      "module": "Research.TripleData107",
+      "statement": "∀ (a b : ℕ), 1 ≤ a → a ≤ b → b ≤ 53 → ¬Research.BadTriple107 a b → Research.CyclicCoverageThree 107 ![1, ↑a, ↑b]",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.BadTriple107",
+        "Research.CyclicCoverageThree",
+        "Research.cyclicThree_of_packed",
+        "Research.instDecidableBadTriple107",
+        "Research.packedTripleCheck"
+      ]
+    },
+    "Research.cyclicTriple107_classify": {
+      "kind": "theorem",
+      "module": "Research.TripleClassify",
+      "statement": "∀ (v : Fin 3 → ZMod 107),\n  (∀ (i : Fin 3), v i ≠ 0) →\n    Research.CyclicCoverageThree 107 v ∨\n      ∃ r, Research.TripleExceptionalRatio r ∧ Research.SignedResidueOrbit 107 v ![1, 1, ↑r]",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.BadTriple107",
+        "Research.CyclicCoverageThree",
+        "Research.CyclicCoverageThree.of_reindex",
+        "Research.CyclicCoverageThree.of_signs",
+        "Research.CyclicCoverageThree.of_unit_mul",
+        "Research.SameSignedResidue",
+        "Research.SignedResidueOrbit",
+        "Research.TripleExceptionalRatio",
+        "Research.cyclicThree107_normalized",
+        "Research.instDecidableBadTriple107"
+      ]
+    },
+    "Research.shifted_primitive_of_mod107": {
+      "kind": "theorem",
+      "module": "Research.Prime107Proof",
+      "statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v →\n      ((v 0).gcd (v 1)).gcd ((v 2).gcd (v 3)) = 1 →\n        ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.CyclicCoverage",
+        "Research.CyclicFailurePattern",
+        "Research.SameSignedResidue",
+        "Research.SignedResidueOrbit",
+        "Research.TripleExceptionalRatio",
+        "Research.classify_cyclic_failure",
+        "Research.cyclicTriple107_classify",
+        "Research.fourGate107",
+        "Research.fourGateTemplates",
+        "Research.shifted_1234",
+        "Research.shifted_1346",
+        "Research.shifted_1347",
+        "Research.shifted_2357",
+        "Research.shifted_of_scaled_template",
+        "Research.shifted_of_two_zero_residues",
+        "Research.shifted_or_scaled_of_small_signed_orbit"
+      ]
+    },
+    "Research.fourGateTemplates.eq_1": {
+      "kind": "theorem",
+      "module": "Research.Prime107Proof",
+      "statement": "Research.fourGateTemplates = [![1, 2, 3, 4], ![1, 3, 4, 6], ![1, 3, 4, 7], ![2, 3, 5, 7]]",
+      "axioms": [
+        "propext"
+      ],
+      "uses": [
+        "Research.fourGateTemplates"
+      ]
+    },
+    "Research.shifted_lonely_runner_four": {
+      "kind": "theorem",
+      "module": "Research.Main",
+      "statement": "∀ (v : Fin 4 → ℕ),\n  (∀ (i : Fin 4), 0 < v i) →\n    Function.Injective v → ∀ (s : Fin 4 → ℝ), ∃ t, ∀ (i : Fin 4) (m : ℤ), 1 / 5 ≤ |t * ↑(v i) + s i - ↑m|",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "uses": [
+        "Research.gcd_four_eq_one_of_sum",
+        "Research.normalize_four",
+        "Research.shifted_primitive_of_mod107"
+      ]
+    }
+  },
+  "ok": true,
+  "verdict": "ACCEPTED",
+  "seconds": 312.7,
+  "timestamp": "2026-11-29T13:30:12-0800"
+}

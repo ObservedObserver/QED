@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "planar-selection",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "/tmp/codex-fair-qed-Ukm17q/.tmp/qed-planar-falsify.6R6Lk9sLwr",
+  "checked": 15136,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.09,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

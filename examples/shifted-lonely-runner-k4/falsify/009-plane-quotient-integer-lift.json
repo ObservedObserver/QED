@@ -1,0 +1,17 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "script",
+  "label": "plane quotient integer lift",
+  "claim": null,
+  "domains": null,
+  "where": null,
+  "script": "/tmp/qed-plane-falsify.py",
+  "checked": 117600,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.91,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

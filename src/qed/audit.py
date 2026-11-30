@@ -336,8 +336,54 @@ def audit_project(project: Path, targets: list[str], **kw) -> dict:
         return _audit_project(project, targets, **kw)
 
 
+def _clean_modules(project: Path, mod_names) -> None:
+    """Remove compiled Lake artifacts only for the specified project modules."""
+    build = project / ".lake" / "build"
+    if not build.is_dir():
+        return
+    for mod in mod_names:
+        rel = Path(*mod.split("."))
+        for root in (build / "lib" / "lean", build / "ir"):
+            parent = root / rel.parent
+            if not parent.is_dir():
+                continue
+            stem = rel.name
+            for artifact in parent.glob(f"{stem}.*"):
+                if artifact.is_file():
+                    artifact.unlink(missing_ok=True)
+
+
+def _scope_modules(targets: list[str], mods: dict[str, Path]) -> dict[str, Path]:
+    """Narrow a targets-only audit to the candidate modules declaring `targets` and their import closure.
+
+    Falls back to all project modules whenever a target cannot be statically located
+    (for instance, a macro-generated declaration).
+    """
+    if not targets or len(mods) <= 1:
+        return mods
+    stripped = {m: lexer.strip_comments_and_strings(f.read_text(errors="replace")) for m, f in mods.items()}
+    roots: set[str] = set()
+    for t in targets:
+        leaf = t.split(".")[-1].strip("«»")
+        if not leaf:
+            return mods
+        esc = re.escape(leaf)
+        decl_re = re.compile(
+            rf"\b(?:theorem|lemma|def|abbrev|opaque|axiom|structure|inductive)\s+"
+            rf"(?:[\w.«»']+\.)?(?:«{esc}»|{esc})(?=[\s:({{\[⦃\n]|$)"
+        )
+        prefix_hits = [m for m, text in stripped.items() if t.startswith(m + ".") and decl_re.search(text)]
+        hits = prefix_hits or [m for m, text in stripped.items() if decl_re.search(text)]
+        if not hits:
+            return mods
+        roots.update(hits)
+    closure = _import_closure(roots, mods)
+    scoped = {m: mods[m] for m in sorted(closure) if m in mods}
+    return scoped or mods
+
+
 def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = True, targets_only: bool = False,
-                   clean: bool = True, timeout: int = 1800) -> dict:
+                   clean: bool = True, timeout: int = 1800, _force_full: bool = False) -> dict:
     t0 = time.time()
     checks: list = []
     report = {"tool": "qed audit", "project": project.name, "targets": [], "checks": checks,
@@ -347,10 +393,13 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
         _check(checks, "build", "fail", "no Lean library modules found in this Lake project")
         return _finish(report, t0)
 
+    active_mods = _scope_modules(targets, mods) if (targets_only and targets and not _force_full) else mods
+    scoped = len(active_mods) < len(mods)
+
     # 1. textual scan ---------------------------------------------------------------------------
     findings = []
     sources = {}
-    for mod, f in mods.items():
+    for mod, f in active_mods.items():
         src = f.read_text(errors="replace")
         sources[mod] = hashlib.sha256(src.encode()).hexdigest()
         for x in lexer.scan(src):
@@ -358,11 +407,11 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
     report["source_hashes"] = sources
     errs = [x for x in findings if x["severity"] == "error"]
     _check(checks, "source_scan", "fail" if errs else "pass",
-           f"{len(errs)} forbidden construct(s) in sources" if errs else f"{len(mods)} file(s) scanned, no forbidden constructs",
+           f"{len(errs)} forbidden construct(s) in sources" if errs else f"{len(active_mods)} file(s) scanned, no forbidden constructs",
            findings=findings)
 
     # 2. clean build ----------------------------------------------------------------------------
-    uncached = uncached_imports(project, mods)
+    uncached = uncached_imports(project, active_mods)
     if uncached:
         report["diagnostics"] = uncached
         _check(checks, "build", "fail", "not built: import of uncached module(s) " + ", ".join(sorted({d["module"] for d in uncached})),
@@ -371,8 +420,11 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
             _check(checks, cid, "skip", "not run because the project was not built")
         return _finish(report, t0)
     if clean:
-        shutil.rmtree(project / ".lake" / "build", ignore_errors=True)
-    b = _build_modules(project, mods, timeout)
+        if scoped:
+            _clean_modules(project, active_mods)
+        else:
+            shutil.rmtree(project / ".lake" / "build", ignore_errors=True)
+    b = _build_modules(project, active_mods, timeout)
     diags = diagnose.parse(b.text, b.timed_out, b.memory_exceeded)
     report["diagnostics"] = diags
     report["build_seconds"] = round(b.seconds, 1)
@@ -383,10 +435,12 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
         for cid in ("kernel_sorry", "axioms", "statement_integrity", "kernel_replay"):
             _check(checks, cid, "skip", "not run because the build failed")
         return _finish(report, t0)
-    _check(checks, "build", "pass", f"clean `lake build` of {len(mods)} module(s) succeeded in {b.seconds:.1f}s")
+    scope_note = f" (scoped to {len(active_mods)}/{len(mods)} module(s))" if scoped else ""
+    _check(checks, "build", "pass",
+           f"{'clean' if clean else 'incremental'} `lake build` of {len(active_mods)} module(s){scope_note} succeeded in {b.seconds:.1f}s")
 
     # 3-5. kernel-level facts ---------------------------------------------------------------------
-    env = dump_environment(project, list(mods), targets, timeout)
+    env = dump_environment(project, list(active_mods), targets, timeout)
     if not env["ok"]:
         report["diagnostics"] += diagnose.parse(env["output"], env["timed_out"], env.get("memory_exceeded", False))
         for cid in ("kernel_sorry", "axioms", "statement_integrity"):
@@ -394,6 +448,10 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
         return _finish(report, t0)
     consts = env["constants"]
     by_name = {c["name"]: c for c in consts}
+    if scoped and any(t not in by_name for t in targets):
+        # Static scoping missed a target (e.g. macro-generated or non-matching namespace): fall back to full project.
+        return _audit_project(project, targets, use_lock=use_lock, targets_only=targets_only,
+                              clean=clean, timeout=timeout, _force_full=True)
     lock = load_lock(project) if use_lock else {"targets": {}}
     report["dependencies"] = _dependency_graph(consts)
 
@@ -458,7 +516,8 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
     # 6. independent kernel replay ---------------------------------------------------------------
     # One module per invocation: a rejection is a failure, a crash of the checker itself is
     # reported as such (it is evidence about the tool, not about the proof).
-    with_decls = sorted({c["module"] for c in consts})
+    relevant = _import_closure({e["module"] for e in tinfo if e["exists"]}, mods) if targets_only else None
+    with_decls = sorted({c["module"] for c in consts if not relevant or c["module"] in relevant})
     passed, crashed, rejected, missing = [], [], {}, False
     replay_rss_cap = (lean_memory_mb() + 1024) if lean_memory_mb() else default_rss_budget_mb()
     for m in with_decls:
@@ -487,7 +546,6 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
 
     if targets_only:
         # Judge the textual scan only on modules the targets actually live in or import.
-        relevant = _import_closure({e["module"] for e in tinfo if e["exists"]}, mods)
         scan = checks[0]
         errs = [x for x in scan["findings"] if x["severity"] == "error" and x["module"] in relevant]
         scan["status"] = "fail" if errs else "pass"

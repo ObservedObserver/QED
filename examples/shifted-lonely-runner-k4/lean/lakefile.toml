@@ -1,0 +1,16 @@
+# QED Lean project template: Lean 4 + Mathlib, pinned to a tagged release so
+# that `lake exe cache get` can download precompiled .olean files.
+name = "research"
+defaultTargets = ["Research"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Research"
+moreLeanArgs = ["-M6144"]

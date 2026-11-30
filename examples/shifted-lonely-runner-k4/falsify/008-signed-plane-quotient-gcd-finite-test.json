@@ -1,0 +1,65 @@
+{
+  "verdict": "counterexample_found",
+  "mode": "quick",
+  "label": "signed plane quotient gcd finite test",
+  "claim": "reduce(gcd,x,0)>0 and all(y % reduce(gcd,x,0)==0 for y in x)",
+  "domains": [
+    "x=product(range(-4,5),repeat=4)"
+  ],
+  "where": "any(x)",
+  "script": null,
+  "checked": 5,
+  "skipped": 0,
+  "counterexamples": [
+    {
+      "x": [
+        -4,
+        -4,
+        -4,
+        -4
+      ],
+      "_error": "NameError: name 'x' is not defined"
+    },
+    {
+      "x": [
+        -4,
+        -4,
+        -4,
+        -3
+      ],
+      "_error": "NameError: name 'x' is not defined"
+    },
+    {
+      "x": [
+        -4,
+        -4,
+        -4,
+        -2
+      ],
+      "_error": "NameError: name 'x' is not defined"
+    },
+    {
+      "x": [
+        -4,
+        -4,
+        -4,
+        -1
+      ],
+      "_error": "NameError: name 'x' is not defined"
+    },
+    {
+      "x": [
+        -4,
+        -4,
+        -4,
+        0
+      ],
+      "_error": "NameError: name 'x' is not defined"
+    }
+  ],
+  "exhausted": false,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.02,
+  "note": ""
+}

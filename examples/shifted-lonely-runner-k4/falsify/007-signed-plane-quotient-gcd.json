@@ -1,0 +1,58 @@
+{
+  "verdict": "counterexample_found",
+  "mode": "quick",
+  "label": "signed plane quotient gcd",
+  "claim": "reduce(gcd,(a,b,c,d),0)>0 and all(x % reduce(gcd,(a,b,c,d),0)==0 for x in (a,b,c,d))",
+  "domains": [
+    "a=range(-4,5)",
+    "b=range(-4,5)",
+    "c=range(-4,5)",
+    "d=range(-4,5)"
+  ],
+  "where": "any((a,b,c,d))",
+  "script": null,
+  "checked": 5,
+  "skipped": 0,
+  "counterexamples": [
+    {
+      "a": -4,
+      "b": -4,
+      "c": -4,
+      "d": -4,
+      "_error": "NameError: name 'a' is not defined"
+    },
+    {
+      "a": -4,
+      "b": -4,
+      "c": -4,
+      "d": -3,
+      "_error": "NameError: name 'a' is not defined"
+    },
+    {
+      "a": -4,
+      "b": -4,
+      "c": -4,
+      "d": -2,
+      "_error": "NameError: name 'a' is not defined"
+    },
+    {
+      "a": -4,
+      "b": -4,
+      "c": -4,
+      "d": -1,
+      "_error": "NameError: name 'a' is not defined"
+    },
+    {
+      "a": -4,
+      "b": -4,
+      "c": -4,
+      "d": 0,
+      "_error": "NameError: name 'a' is not defined"
+    }
+  ],
+  "exhausted": false,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.03,
+  "note": ""
+}

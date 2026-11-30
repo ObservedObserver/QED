@@ -1,0 +1,20 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "quick",
+  "label": "collision-divisibility-threshold",
+  "claim": "p*q > 2000 and gcd(p,q) == 1",
+  "domains": [
+    "p=[47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127]",
+    "q=[47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127]"
+  ],
+  "where": "p != q",
+  "script": null,
+  "checked": 272,
+  "skipped": 17,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.05,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}

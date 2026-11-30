@@ -1,20 +1,36 @@
 # Example runs
 
-Everything in this directory was produced by real runs on one machine (Apple-silicon Mac,
-Lean `v4.36.0`, Mathlib `v4.36.0`, one frontier model driving Claude Code, 2026-11-28).
-Nothing was edited afterwards except the import line noted below. Each Lean project here
-can be re-checked with:
+Everything in this directory was produced by real, unedited runs on Apple-silicon Macs
+with Lean `v4.36.0` and Mathlib `v4.36.0`. Each Lean project here can be re-checked with:
 
 ```bash
-qed link examples/kite-lemma/qed-run/lean        # reuse the Mathlib that `qed setup` installed
-qed audit --project examples/kite-lemma/qed-run/lean
+qed link examples/shifted-lonely-runner-k4/lean   # reuse the Mathlib that `qed setup` installed
+qed audit --project examples/shifted-lonely-runner-k4/lean
 ```
 
 (or, without QED: `lake exe cache get && lake build` inside the project, then `#print axioms`).
 
-## What was compared
+## Recent theorem: Shifted Lonely Runner for $k = 4$ (`shifted-lonely-runner-k4/`)
 
-The same problem statement (`problem.md`) was given to three setups using the same model:
+Target: the **Shifted Lonely Runner Conjecture for 4 moving runners** (5 runners total,
+proved in June 2025 by Alcántara, Criado, and Santos, [arXiv:2506.13379](https://arxiv.org/abs/2506.13379)):
+for any 4 distinct positive integer speeds $v_0, v_1, v_2, v_3$ and any 4 real initial shifts
+$s_0, s_1, s_2, s_3 \in \mathbb{R}$, there exists $t \in \mathbb{R}$ such that every runner stays at
+distance at least $1/5$ from the nearest integer. Not present in Mathlib.
+
+- **Environment**: Apple M4 Max (64 GB), Codex CLI using the `qed-research` skill, partial Mathlib cache (`Mathlib.Tactic` only).
+- **Wall-clock**: 40 min (single round) to `ACCEPTED`.
+- **Lean proof**: 28 modules, 11,813 lines, clean build in **138.3 s**, zero warnings.
+- **Audit (`verdicts/final/audit.md`)**: **6/6 PASS** — `source_scan`, clean `build`, zero `sorryAx`, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), locked SHA-256 statement fingerprint match, and **27/27 modules replayed by `leanchecker` in a fresh kernel**.
+- **Workspace artifacts**: literature briefing (`briefings/literature.md`), 17 logged counterexample/boundary checks (`falsify/`), 1 excluded stronger-radius dead end ($21/100$ refuted at speeds $(1,2,3,4)$), and 4 intermediate lemmas admitted to `verified_ledger.md`.
+
+Note: this directory contains the verified QED run alone (it is a showcase of end-to-end local
+formalization, not a cross-harness benchmark).
+
+## Three-way comparison: the kite lemma (`kite-lemma/`)
+
+Produced with Claude Code on 2026-11-28. The same problem statement (`problem.md`) was given
+to three setups using the same model:
 
 | Setup | Tools |
 | --- | --- |
@@ -23,8 +39,6 @@ The same problem statement (`problem.md`) was given to three setups using the sa
 | **QED** | the `qed-research` skill: orchestrator + role subagents, `qed falsify / search / lock / audit / ledger / paper` |
 
 Every result, including the controls', was judged by `qed audit`.
-
-## Main run: the kite lemma (`kite-lemma/`)
 
 Three claims about approximate Nash equilibria in bimatrix games: a mixing lemma, a
 welfare inequality, and the sharpness of its constant.

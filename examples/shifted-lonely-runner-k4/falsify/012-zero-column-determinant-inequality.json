@@ -1,0 +1,21 @@
+{
+  "verdict": "no_counterexample",
+  "mode": "quick",
+  "label": "zero-column determinant inequality",
+  "claim": "2*A*B+2*D <= (A+B)*D or (A,B,D)==(1,2,3)",
+  "domains": [
+    "A=range(1,20)",
+    "B=range(A+1,21)",
+    "D=range(B+1,50)"
+  ],
+  "where": null,
+  "script": null,
+  "checked": 6650,
+  "skipped": 0,
+  "counterexamples": [],
+  "exhausted": true,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.03,
+  "note": "No counterexample in the tested range is evidence, not a proof."
+}
