@@ -25,7 +25,7 @@ QED solves the infrastructure and verification contract in two thin layers — *
 Requirements: macOS or Linux, `git`, `curl`, Python ≥ 3.9. Disk: ~3 GB for the Lean toolchain plus ~2.6 GB for a partial Mathlib cache (or ~7 GB for full Mathlib).
 
 ```bash
-git clone <repository-url> QED
+git clone https://github.com/ObservedObserver/QED.git
 cd QED
 ./bin/qed setup --dry-run                             # preview every change first
 ./bin/qed setup --mathlib-modules "Mathlib.Tactic"    # fast install (~2.6 GB cache)

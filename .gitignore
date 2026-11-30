@@ -135,9 +135,8 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
-# Internal planning & strategy docs (never publish)
+# Local notes
 internal-docs/
-internal docs/
 
 # OS & editor artifacts
 .DS_Store
