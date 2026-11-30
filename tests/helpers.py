@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -21,6 +22,10 @@ from qed.proc import Result, which  # noqa: E402
 FIXTURE = ROOT / "tests" / "fixtures" / "base"
 HAVE_LEAN = bool(which("lake"))
 TARGET = "Fixture.main"
+
+
+def require_tool(env_var: str) -> bool:
+    return os.environ.get("QED_STRICT_TESTS") == "1" or os.environ.get(env_var) == "1"
 
 
 def cli_json(*args):
@@ -48,6 +53,8 @@ class LeanCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not HAVE_LEAN:
+            if require_tool("QED_REQUIRE_LEAN"):
+                raise AssertionError("lake not found, but Lean tests are required (QED_REQUIRE_LEAN/QED_STRICT_TESTS)")
             raise unittest.SkipTest("lake not found (run `qed setup`)")
         cls.tmp = Path(tempfile.mkdtemp(prefix="qed-test-"))
         cls.locked = cls.tmp / "locked"

@@ -1,17 +1,22 @@
 """`qed setup` must be safe: dry-run changes nothing, real runs back up what they replace."""
 
+import io
 import json
 import os
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
-from helpers import ROOT
+import helpers
+import test_paper
+from helpers import ROOT, require_tool
 from test_tools import qed
-from qed import doctor
+from qed import doctor, net, setup_cmd
 from qed.proc import Result
 
 
@@ -132,8 +137,11 @@ class DoctorAndPackaging(unittest.TestCase):
                 self.assertIn(name, failed["detail"])
             self.assertEqual(failed["fix"], f"cd {base} && lake exe cache get Mathlib.Tactic.Linarith Mathlib.Tactic.Ring")
 
-    @unittest.skipUnless(shutil.which("npm"), "npm not on PATH")
     def test_npm_pack_manifest_includes_assets_and_excludes_pycache(self):
+        if not shutil.which("npm"):
+            if require_tool("QED_REQUIRE_NPM"):
+                self.fail("npm not on PATH, but npm tests are required (QED_REQUIRE_NPM/QED_STRICT_TESTS)")
+            self.skipTest("npm not on PATH")
         with tempfile.TemporaryDirectory() as d:
             package = Path(d) / "package"
             package.mkdir()
@@ -159,6 +167,70 @@ class DoctorAndPackaging(unittest.TestCase):
             required.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "templates/workspace").rglob(".gitkeep"))
             self.assertEqual(required - packed, set())
             self.assertEqual([p for p in packed if "__pycache__" in Path(p).parts or p.endswith((".pyc", ".pyo", ".pyd"))], [])
+
+
+class ToolRequirements(unittest.TestCase):
+    def test_missing_tools_fail_when_required_and_skip_when_optional(self):
+        checks = [
+            ("QED_REQUIRE_LEAN", patch.object(helpers, "HAVE_LEAN", False), helpers.LeanCase.setUpClass),
+            ("QED_REQUIRE_LATEX", patch.object(test_paper, "which", return_value=None),
+             test_paper.PaperGate().test_verified_workspace_builds_pdf_with_generated_audit),
+            ("QED_REQUIRE_NPM", patch.object(shutil, "which", return_value=None),
+             DoctorAndPackaging().test_npm_pack_manifest_includes_assets_and_excludes_pycache),
+        ]
+        for flag, missing, check in checks:
+            with missing:
+                for env in ({}, {flag: "0"}, {flag: "1"}, {"QED_STRICT_TESTS": "1"}):
+                    with self.subTest(tool=flag, env=env), patch.dict(os.environ, env, clear=True):
+                        if "1" in env.values():
+                            with self.assertRaisesRegex(AssertionError, flag):
+                                check()
+                        else:
+                            with self.assertRaises(unittest.SkipTest):
+                                check()
+
+
+class TectonicDownload(unittest.TestCase):
+    def test_fetch_sends_headers_with_both_transports(self):
+        url = setup_cmd.TECTONIC_API
+        headers = {"Authorization": "Bearer test-token", "Accept": "application/vnd.github+json"}
+        with patch.object(shutil, "which", return_value="curl"), patch.object(subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, stdout=b"[]")
+            self.assertEqual(net.fetch(url, headers=headers), b"[]")
+            cmd = run.call_args.args[0]
+            self.assertEqual([cmd[i + 1] for i, arg in enumerate(cmd) if arg == "-H"],
+                             [f"{k}: {v}" for k, v in headers.items()])
+        with patch.object(shutil, "which", return_value=None), patch("urllib.request.urlopen") as urlopen:
+            urlopen.return_value = io.BytesIO(b"[]")
+            self.assertEqual(net.fetch(url, headers=headers), b"[]")
+            request = urlopen.call_args.args[0]
+            for key, value in headers.items():
+                self.assertEqual(request.get_header(key), value)
+
+    def test_setup_extracts_only_the_binary_and_authenticates_only_the_api(self):
+        archive = io.BytesIO()
+        payload = b"test binary"
+        with tarfile.open(fileobj=archive, mode="w:gz") as tf:
+            member = tarfile.TarInfo("../tectonic")
+            member.size = len(payload)
+            tf.addfile(member, io.BytesIO(payload))
+        url = "https://example.org/tectonic.tar.gz"
+        releases = [{"tag_name": "tectonic@test", "assets": [{"name": "tectonic.tar.gz", "browser_download_url": url}]}]
+        for env, token in (({}, None), ({"GH_TOKEN": "gh"}, "gh"), ({"GH_TOKEN": "gh", "GITHUB_TOKEN": "github"}, "github")):
+            with self.subTest(env=env), tempfile.TemporaryDirectory() as d, \
+                 patch.dict(os.environ, {**env, "QED_HOME": d}, clear=True), \
+                 patch.object(setup_cmd, "which", return_value=None), \
+                 patch.object(setup_cmd, "_tectonic_asset", return_value=".tar.gz"), \
+                 patch.object(net, "fetch", side_effect=[json.dumps(releases).encode(), archive.getvalue()]) as fetch, \
+                 warnings.catch_warnings():
+                warnings.simplefilter("error", DeprecationWarning)
+                self.assertTrue(setup_cmd.setup_latex(setup_cmd.Plan(False, quiet=True)))
+                headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"} if token else None
+                self.assertEqual(fetch.call_args_list, [call(setup_cmd.TECTONIC_API, headers=headers), call(url, timeout=600)])
+                binary = Path(d) / "bin" / "tectonic"
+                self.assertEqual(binary.read_bytes(), payload)
+                self.assertTrue(os.access(binary, os.X_OK))
+                self.assertFalse((Path(d) / "tectonic").exists())
 
 
 if __name__ == "__main__":

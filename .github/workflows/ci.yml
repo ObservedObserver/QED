@@ -1,0 +1,84 @@
+name: CI
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read the fixture toolchain
+        id: toolchain
+        run: |
+          tc=$(tr -d '[:space:]' < tests/fixtures/base/lean-toolchain)
+          echo "toolchain=$tc" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.toolchain }}
+      - name: Set up Lean
+        env:
+          TOOLCHAIN: ${{ steps.toolchain.outputs.toolchain }}
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install "$TOOLCHAIN"
+          elan default "$TOOLCHAIN"
+          lean --version
+          lake --version
+          elan which leanchecker
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.qed/bin
+          key: qed-tectonic-${{ runner.os }}-${{ runner.arch }}-v1
+      - name: Set up Tectonic
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export PATH="$HOME/.qed/bin:$PATH"
+          echo "$HOME/.qed/bin" >> "$GITHUB_PATH"
+          ./bin/qed setup --skip agents,cli,lean,python,doctor
+          tectonic --version
+
+      - name: Run the strict test suite
+        run: ./scripts/test.sh --strict -v
+      - name: Check for Python bytecode
+        run: |
+          artifacts=$(find src tests \( -name __pycache__ -o -name '*.pyc' \) -print)
+          if [ -n "$artifacts" ]; then
+            echo "$artifacts" >&2
+            exit 1
+          fi
+      - name: Verify the npm package
+        run: ./scripts/verify-npm-package.sh

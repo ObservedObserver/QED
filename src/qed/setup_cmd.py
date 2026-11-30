@@ -6,6 +6,7 @@ would overwrite into $QED_HOME/backups/<timestamp>/.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import platform
@@ -226,18 +227,18 @@ def setup_latex(plan: Plan) -> bool:
         return True
     try:
         from .net import fetch
-        releases = json.loads(fetch(TECTONIC_API))
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+        headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"} if token else None
+        releases = json.loads(fetch(TECTONIC_API, headers=headers))
         url = next(a["browser_download_url"] for rel in releases if rel["tag_name"].startswith("tectonic@")
                    for a in rel["assets"] if a["name"].endswith(suffix))
         paths.tools_bin().mkdir(parents=True, exist_ok=True)
-        tmp = paths.tools_bin() / "tectonic.tar.gz"
-        tmp.write_bytes(fetch(url, timeout=600))
-        with tarfile.open(tmp) as tf:
+        binary = paths.tools_bin() / "tectonic"
+        with tarfile.open(fileobj=io.BytesIO(fetch(url, timeout=600))) as tf:
             member = next(m for m in tf.getmembers() if Path(m.name).name == "tectonic" and m.isfile())
-            member.name = "tectonic"
-            tf.extract(member, paths.tools_bin())
-        tmp.unlink()
-        (paths.tools_bin() / "tectonic").chmod(0o755)
+            with tf.extractfile(member) as source:
+                binary.write_bytes(source.read())
+        binary.chmod(0o755)
         step["status"] = "done"
         step["detail"] = url
         return True

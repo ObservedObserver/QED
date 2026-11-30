@@ -54,7 +54,7 @@ def pgid_rss_mb(pgid: int) -> int:
     """Total resident memory (MiB) of all processes in process group `pgid` (macOS/Linux)."""
     try:
         out = subprocess.check_output(
-            ["ps", "-axo", "pgid=,rss="],
+            ["ps", "-eo", "pgid=,rss="],
             stderr=subprocess.DEVNULL, text=True, timeout=2.0,
         )
     except Exception:

@@ -1,0 +1,74 @@
+name: Release Verify
+
+'on':
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  schedule:
+    - cron: '0 6 * * 0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  e2e:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read the project toolchain
+        id: toolchain
+        run: |
+          tc=$(tr -d '[:space:]' < templates/lean-project/lean-toolchain)
+          echo "toolchain=$tc" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.toolchain }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.qed/bin
+            ~/.qed/venv
+            ~/.qed/lean-base
+          key: qed-mathlib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('templates/lean-project/lean-toolchain', 'templates/lean-project/lakefile.toml') }}
+      - name: Set up Lean
+        env:
+          TOOLCHAIN: ${{ steps.toolchain.outputs.toolchain }}
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install "$TOOLCHAIN"
+          elan default "$TOOLCHAIN"
+          lean --version
+          lake --version
+          elan which leanchecker
+
+      - name: Verify the Mathlib and paper workflows
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/verify-mathlib-e2e.sh
+      - name: Verify the npm package
+        run: ./scripts/verify-npm-package.sh

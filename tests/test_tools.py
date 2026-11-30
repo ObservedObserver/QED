@@ -491,7 +491,7 @@ class MemoryGuard(unittest.TestCase):
     def test_rss_watchdog_kills_runaway_process(self):
         from qed import diagnose, proc
         r = proc.run(
-            [sys.executable, "-c", "import time; b = bytearray(90 * 1024 * 1024); time.sleep(5)"],
+            [sys.executable, "-c", "import time; b = bytearray(b'x') * (90 * 1024 * 1024); time.sleep(5)"],
             timeout=10, max_rss_mb=32, poll_interval=0.1,
         )
         self.assertFalse(r.ok)

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from helpers import LeanCase, main_file, mock_replay
+from helpers import LeanCase, main_file, mock_replay, require_tool
 from qed import paper
 from qed.proc import which
 
@@ -140,8 +140,11 @@ class PaperGate(LeanCase):
             source.write_bytes(source.read_bytes().replace(b"\n", b"\r\n"))
             assert_rejected("sources")
 
-    @unittest.skipUnless(which("tectonic") or (which("latexmk") and which("xelatex")), "no Unicode LaTeX engine")
     def test_verified_workspace_builds_pdf_with_generated_audit(self):
+        if not (which("tectonic") or (which("latexmk") and which("xelatex"))):
+            if require_tool("QED_REQUIRE_LATEX"):
+                self.fail("no Unicode LaTeX engine found, but LaTeX tests are required (QED_REQUIRE_LATEX/QED_STRICT_TESTS)")
+            self.skipTest("no Unicode LaTeX engine")
         ws = self.workspace({"40-extra.tex": "% \\leanstatement{Fixture.does_not_exist}\n"
                              "\\begin{proposition}\\unverified\nA generalization we did not formalize.\n\\end{proposition}\n"})
         r = paper.build(ws, ws / "paper")
