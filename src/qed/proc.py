@@ -223,11 +223,11 @@ def lean_memory_mb(ram_gb: float | None = None) -> int | None:
         return val
     ram = total_ram_gb() if ram_gb is None else ram_gb
     if ram is None:
+        return 5120
+    if ram <= 12:
         return 4096
-    if ram <= 16:
-        return 3072
     if ram <= 24:
-        return 4096
+        return 5120
     if ram <= 40:
         return 6144
     if ram <= 80:
@@ -268,7 +268,21 @@ def default_rss_budget_mb(ram_gb: float | None = None) -> int | None:
     jobs = max(1, default_build_jobs(ram))
     per = lean_memory_mb(ram) or 4096
     cap = min(int(ram * 1024 * 0.45), max(4096, jobs * per + 2048))
-    return max(3072, cap)
+    return max(4096, cap)
+
+
+def single_lean_rss_budget_mb(ram_gb: float | None = None) -> int | None:
+    """RSS ceiling for a single Lean invocation, including memory-mapped imports."""
+    is_set, val = _parse_optional_limit("QED_MAX_RSS_MB")
+    if is_set:
+        return val
+    mem = lean_memory_mb(ram_gb)
+    total = default_rss_budget_mb(ram_gb)
+    if mem is None:
+        return total
+    if total is None:
+        return mem + 1024
+    return min(total, mem + 1024)
 
 
 def default_falsify_memory_mb(ram_gb: float | None = None) -> int | None:

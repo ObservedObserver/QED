@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from helpers import ROOT, LeanCase, FIXTURE, cli_json, mock_replay  # noqa: F401
 from qed import lexer
@@ -471,7 +472,7 @@ class MemoryGuard(unittest.TestCase):
         from qed import proc
         saved = {k: os.environ.pop(k, None) for k in ("QED_MAX_JOBS", "QED_LEAN_MEMORY_MB", "QED_MAX_RSS_MB")}
         try:
-            for ram in (None, 8, 16, 24, 32, 48, 64, 128, 256):
+            for ram in (None, 7, 8, 16, 24, 32, 48, 64, 128, 256):
                 jobs = proc.default_build_jobs(ram)
                 per = proc.lean_memory_mb(ram)
                 rss = proc.default_rss_budget_mb(ram)
@@ -482,11 +483,25 @@ class MemoryGuard(unittest.TestCase):
                 self.assertLessEqual(per, 10240)
                 self.assertIsNotNone(rss)
                 if ram and ram >= 16:
-                    self.assertLessEqual(rss, int(ram * 1024 * 0.50))
+                    self.assertLessEqual(rss, int(ram * 1024 * 0.45))
+            self.assertEqual(proc.lean_memory_mb(7), 4096)
+            self.assertEqual(proc.lean_memory_mb(16), 5120)
+            self.assertEqual(proc.single_lean_rss_budget_mb(7), 4096)
+            self.assertEqual(proc.single_lean_rss_budget_mb(16), 6144)
+            self.assertEqual(proc.single_lean_rss_budget_mb(64), 9216)
         finally:
             for k, v in saved.items():
                 if v is not None:
                     os.environ[k] = v
+
+    def test_single_lean_rss_budget_honors_env_override(self):
+        from qed import proc
+        for mem in ("", "4096"):
+            for rss, expected in (("9000", 9000), ("off", None)):
+                with self.subTest(mem=mem, rss=rss), patch.dict(
+                    os.environ, QED_LEAN_MEMORY_MB=mem, QED_MAX_RSS_MB=rss
+                ):
+                    self.assertEqual(proc.single_lean_rss_budget_mb(), expected)
 
     def test_rss_watchdog_kills_runaway_process(self):
         from qed import diagnose, proc

@@ -9,7 +9,8 @@ from pathlib import Path
 
 from . import paths
 from .audit import project_modules, uncached_imports
-from .proc import default_build_jobs, default_rss_budget_mb, file_lock, lean_memory_mb, run, total_ram_gb, which
+from .proc import (default_build_jobs, default_rss_budget_mb, file_lock, lean_memory_mb, run,
+                   single_lean_rss_budget_mb, total_ram_gb, which)
 
 
 def _check(checks: list, cid: str, ok: bool, detail: str, fix: str = "", required: bool = True) -> bool:
@@ -43,7 +44,7 @@ def _check_mathlib_build(checks: list, base: Path) -> None:
             f.write("import Research.Basic\n#print axioms Research.doctor_smoke\n")
         mem = lean_memory_mb()
         a = run(["lake", "env", "lean", *(["-M", str(mem)] if mem else []), f.name],
-                cwd=base, timeout=600, max_rss_mb=(mem + 1024) if mem else rss_cap)
+                cwd=base, timeout=600, max_rss_mb=single_lean_rss_budget_mb())
         Path(f.name).unlink(missing_ok=True)
         _check(checks, "lean:axiom_audit", a.ok and "sorryAx" not in a.out and "depends on axioms" in a.out,
                " ".join(a.out.split())[:200] or a.text[-200:], "qed setup")

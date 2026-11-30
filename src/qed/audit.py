@@ -23,7 +23,8 @@ import time
 from pathlib import Path
 
 from . import diagnose, lexer, paths
-from .proc import Result, default_build_jobs, default_rss_budget_mb, file_lock, lean_memory_mb, run
+from .proc import (Result, default_build_jobs, default_rss_budget_mb, file_lock, lean_memory_mb,
+                   run, single_lean_rss_budget_mb)
 
 STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 LOCK_NAME = "qed-lock.json"
@@ -175,7 +176,7 @@ def dump_environment(project: Path, modules: list[str], targets: list[str], time
     f = tmp / "QedAuditTmp.lean"
     f.write_text(text)
     mem = lean_memory_mb()
-    rss_cap = (mem + 1024) if mem else default_rss_budget_mb()
+    rss_cap = single_lean_rss_budget_mb()
     lean_cmd = ["lake", "env", "lean", *(["-M", str(mem)] if mem else []), str(f)]
     r = run(lean_cmd, cwd=project, timeout=timeout, max_rss_mb=rss_cap)
     consts, raw = None, {}
@@ -593,7 +594,7 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
     with_decls = sorted({c["module"] for c in consts if not relevant or c["module"] in relevant})
     passed, crashed, timed_out, memory_exceeded = [], [], [], []
     rejected, missing = {}, False
-    replay_rss_cap = (lean_memory_mb() + 1024) if lean_memory_mb() else default_rss_budget_mb()
+    replay_rss_cap = single_lean_rss_budget_mb()
     for m in with_decls:
         rp = run(["lake", "env", "leanchecker", m], cwd=project, timeout=timeout, max_rss_mb=replay_rss_cap)
         if rp.ok:
