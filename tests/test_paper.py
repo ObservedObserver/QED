@@ -4,8 +4,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from helpers import LeanCase, main_file
+from helpers import LeanCase, main_file, mock_replay
 from qed import paper
 from qed.proc import which
 
@@ -63,10 +64,81 @@ class PaperGate(LeanCase):
         self.assertEqual((r["ok"], r["stage"]), (False, "audit"))
         self.assertFalse((ws / "paper" / "paper.pdf").exists())
 
+    def test_incomplete_replay_blocks_the_paper(self):
+        ws = self.workspace()
+        with mock_replay({"Fixture.Main": {"rc": -9, "timed_out": True}}):
+            r = paper.build(ws, ws / "paper")
+        self.assertEqual((r["ok"], r["stage"], r["audit"]["verdict"]), (False, "audit", "INCOMPLETE"))
+        self.assertTrue(any("kernel_replay" in p and "timed out on Fixture.Main" in p for p in r["problems"]))
+        self.assertFalse((ws / "paper" / "paper.pdf").exists())
+
+        # Historical reports could declare ACCEPTED after skipping kernel replay.
+        saved = ws / "paper" / "audit" / "audit.json"
+        report = json.loads(saved.read_text())
+        report.update(ok=True, verdict="ACCEPTED")
+        next(c for c in report["checks"] if c["id"] == "kernel_replay")["status"] = "skip"
+        saved.write_text(json.dumps(report))
+        r = paper.build(ws, ws / "paper", reuse_audit=True)
+        self.assertEqual((r["ok"], r["stage"]), (False, "audit"))
+        self.assertIn("kernel_replay", r["problems"][0])
+
     def test_weakened_statement_blocks_the_paper(self):
         ws = self.workspace(main_text=main_file(statement="theorem main (n : Nat) (h : False) : IsGauss n", proof="  exact h.elim\n"))
         r = paper.build(ws, ws / "paper")
         self.assertEqual((r["ok"], r["stage"]), (False, "audit"))
+
+    def test_no_audit_reuses_when_only_prose_changes_and_invalidates_on_any_proof_input_change(self):
+        ws = self.workspace()
+        out = ws / "paper"
+        project = ws / "lean"
+        expected_stage = "done" if paper._engine() else "latex"
+        first = paper.build(ws, out)
+        self.assertEqual(first["stage"], expected_stage, first)
+        saved = out / "audit" / "audit.json"
+        pristine = saved.read_bytes()
+        prose = "We give an inductive proof of the identity."
+        (out / "sections" / "10-introduction.tex").write_text(prose + "\n")
+
+        def assert_rejected(reason):
+            result = paper.build(ws, out, reuse_audit=True)
+            self.assertEqual((result["ok"], result["stage"]), (False, "audit"), result)
+            self.assertIn(reason, result["problems"][0])
+            self.assertIn("rebuild without --no-audit", result["problems"][0])
+
+        with patch.object(paper, "audit_project", side_effect=AssertionError("unexpected fresh audit")):
+            reused = paper.build(ws, out, reuse_audit=True)
+            self.assertEqual((reused["ok"], reused["stage"]), (expected_stage == "done", expected_stage), reused)
+            self.assertIn(prose, Path(reused["tex"]).read_text())
+            self.assertEqual(saved.read_bytes(), pristine)
+
+            for name in ("qed-lock.json", "lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"):
+                with self.subTest(config=name):
+                    path = project / name
+                    before = path.read_bytes() if path.exists() else None
+                    try:
+                        path.write_bytes((before or b"") + b"\n")
+                        assert_rejected(name)
+                    finally:
+                        if before is None:
+                            path.unlink()
+                        else:
+                            path.write_bytes(before)
+
+            for field, value in (("targets_only", True), ("clean", False), ("use_lock", False)):
+                with self.subTest(mode=field):
+                    report = json.loads(pristine)
+                    report["input_digest"]["mode"][field] = value
+                    saved.write_text(json.dumps(report))
+                    assert_rejected("mode")
+            report = json.loads(pristine)
+            del report["input_digest"]
+            saved.write_text(json.dumps(report))
+            assert_rejected("lacks a current input digest")
+
+            saved.write_bytes(pristine)
+            source = project / "Fixture" / "Main.lean"
+            source.write_bytes(source.read_bytes().replace(b"\n", b"\r\n"))
+            assert_rejected("sources")
 
     @unittest.skipUnless(which("tectonic") or (which("latexmk") and which("xelatex")), "no Unicode LaTeX engine")
     def test_verified_workspace_builds_pdf_with_generated_audit(self):

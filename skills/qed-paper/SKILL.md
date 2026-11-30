@@ -11,9 +11,10 @@ machine checked.
 
 ## Steps
 
-1. **Precondition.** `qed audit` must be ACCEPTED for the locked target. If it is not, there is
-   no paper yet — go back to the `qed-research` skill. Do not write up unverified results as
-   if they were verified.
+1. Build the paper only after `qed audit` returns `ACCEPTED` (exit 0) for the locked
+   target. On `REJECTED` (exit 1), return to the failed check. If `leanchecker` is
+   unavailable, crashes, times out, or exceeds its memory budget and no check failed,
+   the verdict is `INCOMPLETE` (exit 2). Restore replay and rerun the audit before typesetting.
 2. **Scaffold:** `qed paper init` creates `.math-research/paper/meta.json` and
    `paper/sections/NN-*.tex` with a stub for every locked theorem and ledger lemma.
 3. **Write** (replace every `TODO(qed)` marker):

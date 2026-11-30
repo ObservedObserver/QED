@@ -45,6 +45,10 @@ def dump : MetaM Unit := do
         | .defnInfo v => toString (v.value.instantiateLevelParams ci.levelParams canonicalLvls)
         | .opaqueInfo v => toString (v.value.instantiateLevelParams ci.levelParams canonicalLvls)
         | _ => ""
+      let valueStrV1 := match ci with
+        | .defnInfo v => toString v.value
+        | .opaqueInfo v => toString v.value
+        | _ => ""
       let valueDeps := match ci with
         | .defnInfo v => v.value.getUsedConstants
         | .opaqueInfo v => v.value.getUsedConstants
@@ -61,6 +65,8 @@ def dump : MetaM Unit := do
         ("internal", n.isInternal),
         ("type_str", toString normType),
         ("value_str", valueStr),
+        ("type_str_v1", toString ci.type),
+        ("value_str_v1", valueStrV1),
         ("pp", pp),
         ("axioms", toJson axs),
         ("type_deps", toJson (ci.type.getUsedConstants.filter isLocal)),

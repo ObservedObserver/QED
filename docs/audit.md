@@ -6,7 +6,15 @@ compiles, and so does a file that proves a different theorem.
 
 ## Checks
 
-A project is `ACCEPTED` only if no check fails.
+`qed audit` returns one of three verdicts for an audited project.
+
+| Verdict | Exit code | Meaning |
+| --- | --- | --- |
+| `ACCEPTED` | 0 | All required checks passed. |
+| `REJECTED` | 1 | A check failed. A kernel rejection takes precedence even if replay stops on a later module. |
+| `INCOMPLETE` | 2 | No check failed, but `leanchecker` was unavailable, crashed, timed out, or exceeded its memory budget. |
+
+Only `ACCEPTED` sets `ok` to `true` in the JSON report.
 
 | Check | What it establishes | How |
 | --- | --- | --- |
@@ -15,7 +23,7 @@ A project is `ACCEPTED` only if no check fails.
 | `kernel_sorry` | nothing audited depends on `sorryAx` | reads the axiom closure of each declaration from the elaborated environment — not from text |
 | `axioms` | only `propext`, `Classical.choice`, `Quot.sound` | same axiom closure; also rejects any `axiom` declared in the project |
 | `statement_integrity` | the theorem proved is the theorem that was asked | each target must be a `theorem` whose statement fingerprint equals the one recorded by `qed lock` |
-| `kernel_replay` | the compiled modules re-check in a fresh kernel | `leanchecker`, one module per run, when the toolchain ships it |
+| `kernel_replay` | the compiled modules re-check in a fresh kernel | `leanchecker`, one run per module with declarations |
 
 The report (`--json`, or `--report-dir` for `audit.json` + `audit.md`) also contains the
 raw `#print axioms` output for every target, source hashes, toolchain and Mathlib revision.
@@ -42,6 +50,17 @@ The lock file is `qed-lock.json` in the Lean project. It is tamper-*evident*, no
 tamper-proof: an agent with write access can overwrite it. Keep the fingerprint somewhere
 the prover does not write (the orchestrator copies it into `problem.md`; in CI, compare
 against a committed value), and review `qed-lock.json` diffs like any other change.
+
+New locks and ledger entries record `fingerprint_version: 2`. Version 2 normalizes
+bound universe parameter names, so renaming `u` to `v` preserves the fingerprint.
+Entries without a version use v1, which hashes the original names. Each entry is
+checked only with its recorded algorithm.
+
+Run `qed lock --migrate` to upgrade all existing locks, or add `-t Name` to select a
+target. Migration first verifies each old fingerprint. A match preserves `locked_at`
+and records the old hash, version, and migration time in `migrated_from`. A mismatch
+leaves that entry untouched and returns exit code 1. Historical ledgers can be
+verified in place with `qed ledger verify`.
 
 ## Modes
 
@@ -77,10 +96,8 @@ raw compiler output.
   informal problem. That is a human (or adversarial-verifier) responsibility, which is why
   the statement is locked and shown before proving starts.
 - It trusts the Lean kernel, the pinned toolchain, and Mathlib.
-- Custom elaborators, `run_cmd` and local notation are reported as warnings for human
-  review rather than rejected; `kernel_replay` is the defence against environment
-  manipulation, and it is skipped (and reported as skipped) if the checker is unavailable
-  or crashes on a module.
+- The source scan flags custom elaborators, `run_cmd`, and local notation for human
+  review. Independent kernel replay checks the declarations these constructs produce.
 
 ## Adversarial tests
 

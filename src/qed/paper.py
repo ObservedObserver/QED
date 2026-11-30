@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from . import paths
-from .audit import STANDARD_AXIOMS, audit_project, load_lock, project_modules, write_reports
+from .audit import STANDARD_AXIOMS, audit_input_digest, audit_project, load_lock, project_modules, write_reports
 from .proc import run, which
 
 THEOREM_ENVS = ("theorem", "lemma", "proposition", "corollary")
@@ -97,7 +97,7 @@ def _disclosure(report: dict, n_verified: int, n_unverified: int) -> str:
 
 
 def _audit_appendix(report: dict, names: list[str]) -> str:
-    rows = "\n".join(f"\\texttt{{{tex_escape(c['id'])}}} & {'pass' if c['status'] == 'pass' else c['status']} & "
+    rows = "\n".join(f"\\texttt{{{tex_escape(c['id'])}}} & {tex_escape(c['status'])} & "
                      f"{tex_escape(c['summary'])} \\\\" for c in report["checks"])
     out = ["\\section{Formalization and axiom audit}",
            "This appendix is generated from the report of \\texttt{qed audit}; none of it is hand-written. "
@@ -111,7 +111,7 @@ def _audit_appendix(report: dict, names: list[str]) -> str:
         t = by[n]
         out += [f"\\subsection*{{\\texttt{{{tex_escape(n)}}}}}\\label{{lean:{n}}}",
                 f"Module \\texttt{{{tex_escape(t['module'])}}}. "
-                + (f"Statement locked before proving; fingerprint \\texttt{{{t['fingerprint'][7:23]}\\ldots}} matches the lock."
+                + (f"Statement locked before proving; fingerprint \\texttt{{{t['locked_fingerprint'][7:23]}\\ldots}} matches the lock."
                    if t.get("locked_fingerprint") else f"Statement fingerprint \\texttt{{{t['fingerprint'][7:23]}\\ldots}}."),
                 _verbatim("leancode", t["statement"]), "Raw output of \\texttt{\\#print axioms}:",
                 _verbatim("rawoutput", t["raw_print_axioms"])]
@@ -221,7 +221,8 @@ def _falsify_appendix(ws: Path) -> str:
         claim = r.get("claim") or (Path(r["script"]).name if r.get("script") else "")
         dom = "; ".join(r.get("domains") or [])
         cx = json.dumps(r["counterexamples"][0], ensure_ascii=False) if r.get("counterexamples") else "---"
-        verdict = {"counterexample_found": "\\textcolor{qedred}{refuted}", "no_counterexample": "survived"}.get(r["verdict"], r["verdict"])
+        verdict = {"counterexample_found": "\\textcolor{qedred}{refuted}", "no_counterexample": "survived",
+                   "undefined": "undefined", "error": "script error"}.get(r["verdict"], r["verdict"])
         # Rows start with {} so that a label beginning with "(" is not parsed as a rule option.
         rows.append(f"{{}}{tex_escape(r.get('label') or f.stem)} & \\texttt{{{tex_escape(claim[:80])}}} & {verdict} & "
                     f"{r.get('checked') if r.get('checked') is not None else '?'} \\\\")
@@ -289,6 +290,34 @@ def _strip_comments(text: str) -> str:
     return "\n".join(_split_comment(ln)[0] for ln in text.splitlines()) + ("\n" if text.endswith("\n") else "")
 
 
+def _saved_audit_problem(project: Path, report: dict) -> str | None:
+    try:
+        expected = audit_input_digest(project, use_lock="if_locked", targets_only=False, clean=True)
+    except (OSError, ValueError, KeyError) as e:
+        return f"cannot read sources or Lake configuration (lakefile.toml or lakefile.lean): {e}; rebuild without --no-audit"
+    saved = report.get("input_digest")
+    if not isinstance(saved, dict) or saved.get("version") != expected["version"]:
+        return "saved audit report lacks a current input digest; rebuild without --no-audit"
+    if saved != expected:
+        changed = []
+        if saved.get("sources") != expected["sources"]:
+            changed.append("sources")
+        config = saved.get("config")
+        if isinstance(config, dict):
+            changed.extend(name for name, digest in expected["config"].items()
+                           if name not in config or config[name] != digest)
+        else:
+            changed.append("config")
+        if saved.get("mode") != expected["mode"]:
+            changed.append("mode")
+        reason = ", ".join(changed) or "digest"
+        return f"audit inputs changed since the saved audit ({reason}); rebuild without --no-audit"
+    # Older reports could mark an interrupted replay as skipped and still accept.
+    if report["ok"] and not any(c["id"] == "kernel_replay" and c["status"] == "pass" for c in report["checks"]):
+        return "The saved audit has incomplete kernel_replay. Rebuild without --no-audit."
+    return None
+
+
 def build(ws: Path, out: Path, reuse_audit: bool = False) -> dict:
     project = ws / "lean"
     problems: list[str] = []
@@ -297,6 +326,14 @@ def build(ws: Path, out: Path, reuse_audit: bool = False) -> dict:
         return {"ok": False, "stage": "input", "problems": ["no paper sources; run `qed paper init` first"]}
     meta = json.loads((out / "meta.json").read_text())
     texts = {f: f.read_text() for f in sections}
+
+    saved = out / "audit" / "audit.json"
+    report = None
+    if reuse_audit and saved.exists():
+        report = json.loads(saved.read_text())
+        problem = _saved_audit_problem(project, report)
+        if problem:
+            return {"ok": False, "stage": "audit", "problems": [problem]}
 
     # --- honesty pre-checks on the prose ------------------------------------------------------
     stripped = {f: _strip_comments(t) for f, t in texts.items()}
@@ -317,28 +354,19 @@ def build(ws: Path, out: Path, reuse_audit: bool = False) -> dict:
         problems.append(f"meta.json: unresolved {TODO} marker(s)")
     names = list(dict.fromkeys(n for t in stripped.values() for n in re.findall(r"\\leanref\{([^}]+)\}", t)))
     stmt_names = [n for t in stripped.values() for n in re.findall(r"\\leanstatement\{([^}]+)\}", t)]
-    lock = load_lock(project)["targets"]
-    for n in lock:
+    for n in load_lock(project)["targets"]:
         if n not in names:
             problems.append(f"locked main theorem {n} is never cited with \\leanref{{{n}}}")
     if problems:
         return {"ok": False, "stage": "precheck", "problems": problems}
 
-    # --- audit: the single source of truth for every verification claim -------------------------
-    saved = out / "audit" / "audit.json"
-    if reuse_audit and saved.exists():
-        report = json.loads(saved.read_text())
-        import hashlib
-        now = {m: hashlib.sha256(f.read_text(errors="replace").encode()).hexdigest() for m, f in project_modules(project).items()}
-        if now != report.get("source_hashes"):
-            return {"ok": False, "stage": "audit", "problems": ["Lean sources changed since the saved audit; rebuild without --no-audit"]}
-    else:
+    if report is None:
         report = audit_project(project, list(dict.fromkeys(names + stmt_names)), use_lock="if_locked")
         write_reports(report, out / "audit")
     if not report["ok"]:
         return {"ok": False, "stage": "audit", "audit": {"verdict": report["verdict"], "checks": report["checks"]},
-                "problems": ["the Lean project does not pass `qed audit`; a paper may only cite verified theorems"]
-                + [f"{c['id']}: {c['summary']}" for c in report["checks"] if c["status"] == "fail"]}
+                "problems": [f"Lean audit {report['verdict'].lower()}. A paper requires an accepted audit."]
+                + [f"{c['id']}: {c['summary']}" for c in report["checks"] if c["status"] in ("fail", "incomplete")]}
     by = {t["name"]: t for t in report["targets"]}
     missing = [n for n in set(names + stmt_names) if n not in by or not by[n].get("exists")]
     if missing:

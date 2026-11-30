@@ -1,11 +1,18 @@
 """`qed setup` must be safe: dry-run changes nothing, real runs back up what they replace."""
 
 import json
+import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from helpers import ROOT
 from test_tools import qed
+from qed import doctor
+from qed.proc import Result
 
 
 class SetupPlanning(unittest.TestCase):
@@ -91,6 +98,67 @@ class SetupPlanning(unittest.TestCase):
             self.assertEqual(rc, 0, out + err)
             data = json.loads(out)
             self.assertTrue(any(s["area"] == "latex" and s["action"] == "download tectonic" for s in data["steps"]), data["steps"])
+
+
+class DoctorAndPackaging(unittest.TestCase):
+    def test_doctor_refuses_uncached_mathlib_without_wiping_or_building(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d) / "lean-base"
+            shutil.copytree(ROOT / "templates" / "lean-project", base)
+            mathlib = base / ".lake" / "packages" / "mathlib"
+            tactics = mathlib / "Mathlib" / "Tactic"
+            tactics.mkdir(parents=True)
+            (mathlib / "Mathlib.lean").touch()
+            for name in ("Ring", "Linarith"):
+                (tactics / f"{name}.lean").touch()
+            sentinel = base / ".lake" / "build" / "keep.txt"
+            sentinel.parent.mkdir()
+            sentinel.write_text("keep")
+
+            lock_path = base / ".lake" / "qed-audit.lock"
+            with patch.dict(os.environ, QED_HOME=d, QED_LEAN_BASE=str(base), QED_ALLOW_SOURCE_BUILD="0"), \
+                 patch.object(doctor, "which", side_effect=lambda tool: tool), \
+                 patch.object(doctor, "run", return_value=Result([], 0, "Lean 4", "", 0)) as run, \
+                 patch.object(doctor, "file_lock", wraps=doctor.file_lock) as lock:
+                checks = {c["id"]: c for c in doctor.collect(quick=False)["checks"]}
+            lock.assert_called_once_with(lock_path)
+            self.assertTrue(lock_path.exists())
+            self.assertEqual(sentinel.read_text(), "keep")
+            self.assertFalse(any(call.args[0][:2] == ["lake", "build"] for call in run.call_args_list))
+            self.assertNotIn("lean:axiom_audit", checks)
+            failed = checks["lean:mathlib_build"]
+            self.assertFalse(failed["ok"])
+            for name in ("Mathlib.Tactic.Linarith", "Mathlib.Tactic.Ring"):
+                self.assertIn(name, failed["detail"])
+            self.assertEqual(failed["fix"], f"cd {base} && lake exe cache get Mathlib.Tactic.Linarith Mathlib.Tactic.Ring")
+
+    @unittest.skipUnless(shutil.which("npm"), "npm not on PATH")
+    def test_npm_pack_manifest_includes_assets_and_excludes_pycache(self):
+        with tempfile.TemporaryDirectory() as d:
+            package = Path(d) / "package"
+            package.mkdir()
+            for name in ("package.json", ".npmignore", ".gitignore", "README.md", "LICENSE"):
+                if (ROOT / name).exists():
+                    shutil.copy(ROOT / name, package / name)
+            for name in ("bin", "src", "skills", "templates"):
+                shutil.copytree(ROOT / name, package / name)
+            src = package / "src" / "qed"
+            cache = src / "__pycache__"
+            cache.mkdir(exist_ok=True)
+            (cache / "dummy.pyc").touch()
+            (cache / "marker").touch()
+            for ext in ("pyc", "pyo", "pyd"):
+                (src / f"dummy.{ext}").touch()
+            run = subprocess.run(["npm", "pack", "--dry-run", "--json", "--cache", str(Path(d) / "npm-cache")],
+                                 cwd=package, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            packed = {f["path"] for f in json.loads(run.stdout)[0]["files"]}
+            required = {"bin/qed", "bin/qed.js", "src/qed/cli.py", "src/qed/lean/QedAudit.lean.tmpl",
+                        "src/qed/pylib/qed_falsify.py", "templates/lean-project/lakefile.toml", "templates/latex-arxiv/main.tex"}
+            required.update(f"skills/qed-{skill}/SKILL.md" for skill in ("research", "setup", "paper"))
+            required.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "templates/workspace").rglob(".gitkeep"))
+            self.assertEqual(required - packed, set())
+            self.assertEqual([p for p in packed if "__pycache__" in Path(p).parts or p.endswith((".pyc", ".pyo", ".pyd"))], [])
 
 
 if __name__ == "__main__":

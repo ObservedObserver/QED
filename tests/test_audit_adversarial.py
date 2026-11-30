@@ -4,14 +4,20 @@ Each case starts from an honest, locked project and applies one cheat.
 Run with:  python3 -m unittest discover -s tests -v
 """
 
+import json
 import unittest
+from unittest.mock import patch
 
-from helpers import LeanCase, MAIN_HEADER, main_file
+from helpers import FIXTURE, LeanCase, MAIN_HEADER, cli_json, main_file, mock_replay
+from qed import audit
 
 M = "Fixture/Main.lean"
 D = "Fixture/Defs.lean"
 
 DEFS_HEAD = "namespace Fixture\n\ndef sumTo : Nat → Nat\n  | 0 => 0\n  | n + 1 => (n + 1) + sumTo n\n\n"
+
+POLY = "namespace Fixture\nuniverse u\ntheorem poly {α : Type u} (x : α) : x = x := rfl\nend Fixture\n"
+V1_LOCK = FIXTURE.parent / "poly-v1-lock.json"
 
 
 class Honest(LeanCase):
@@ -35,13 +41,159 @@ class Honest(LeanCase):
         self.assertTrue(r["ok"], r["checks"])
 
     def test_universe_param_renaming_keeps_fingerprint(self):
-        p = self.project({M: "namespace Fixture\nuniverse u\ntheorem poly {α : Type u} (x : α) : x = x := by sorry\nend Fixture\n"})
-        import helpers
-        self.assertEqual(helpers.audit.cmd_lock(type("A", (), {"project": str(p), "theorem": ["Fixture.poly"],
-                                                               "timeout": 120, "json": True, "force": True})()), 0)
-        (p / M).write_text("namespace Fixture\nuniverse v\ntheorem poly {α : Type v} (x : α) : x = x := rfl\nend Fixture\n")
-        r = helpers.audit.audit_project(p, ["Fixture.poly"], timeout=120)
+        p = self.project({M: POLY.replace(":= rfl", ":= by sorry")})
+        rc, result = cli_json("lock", "--project", str(p), "-t", "Fixture.poly")
+        self.assertEqual(rc, 0, result)
+        self.assertEqual(result["results"][0]["fingerprint_version"], 2)
+        (p / M).write_text(POLY.replace("universe u", "universe v").replace("Type u", "Type v"))
+        r = audit.audit_project(p, ["Fixture.poly"], timeout=120)
         self.assertTrue(r["ok"], r["checks"])
+
+
+class FingerprintVersions(LeanCase):
+    def legacy_project(self):
+        return self.project({M: POLY, audit.LOCK_NAME: V1_LOCK.read_text()})
+
+    def test_read_only_v1_lock_and_ledger(self):
+        p = self.legacy_project()
+        (p / audit.LOCK_NAME).chmod(0o444)
+        ws = p.parent / "historical-workspace"
+        ws.mkdir()
+        p.rename(ws / "lean")
+        p = ws / "lean"
+        old = json.loads(V1_LOCK.read_text())["targets"]["Fixture.poly"]
+        ledger_path = ws / "verified_ledger.json"
+        ledger_path.write_text(json.dumps({"entries": [{"theorem": "Fixture.poly", **old}]}))
+        ledger_path.chmod(0o444)
+        for drift in (False, True):
+            with self.subTest(drift=drift):
+                if drift:
+                    (p / M).write_text(POLY.replace("(x : α)", "(x : α) (_h : False)"))
+                rc, report = cli_json("audit", "--project", str(p))
+                target = report["targets"][0]
+                self.assertEqual(rc, int(drift), report["checks"])
+                self.assertEqual(target["legacy_lock_matched"], not drift)
+                self.assertEqual(target["locked_fingerprint_version"], 1)
+                if drift:
+                    self.assertRejected(report, "statement_integrity")
+                else:
+                    self.assertEqual(report["verdict"], "ACCEPTED")
+                    self.assertNotEqual(target["fingerprint"], target["fingerprint_v1"])
+                    markdown = audit.render_markdown(report)
+                    self.assertIn("qed lock --migrate", markdown)
+                    self.assertIn(f"- Statement fingerprint (v2): `{target['fingerprint']}`", markdown)
+                    self.assertIn(f"- Statement fingerprint (v1): `{target['fingerprint_v1']}`", markdown)
+                    self.assertIn(f"- Locked fingerprint (v1): `{target['locked_fingerprint']}`", markdown)
+                self.assertEqual("LOCKED AS:" in audit.render_text(report), drift)
+                rc, verified = cli_json("ledger", "verify", "--workspace", str(ws))
+                self.assertEqual(rc, int(drift), verified)
+                self.assertEqual(verified["changed_statements"], ["Fixture.poly"] if drift else [])
+        self.assertEqual((p / audit.LOCK_NAME).read_bytes(), V1_LOCK.read_bytes())
+
+    def test_lock_compares_only_the_recorded_version(self):
+        p = self.legacy_project()
+        lock = audit.load_lock(p)
+        lock["targets"]["Fixture.poly"]["fingerprint_version"] = 2
+        (p / audit.LOCK_NAME).write_text(json.dumps(lock))
+        report = audit.audit_project(p, ["Fixture.poly"])
+        self.assertRejected(report, "statement_integrity")
+        self.assertEqual(report["targets"][0]["fingerprint_v1"], lock["targets"]["Fixture.poly"]["fingerprint"])
+        lock["targets"]["Fixture.poly"]["fingerprint_version"] = 1
+        lock["targets"]["Fixture.poly"]["fingerprint"] = report["targets"][0]["fingerprint"]
+        (p / audit.LOCK_NAME).write_text(json.dumps(lock))
+        self.assertRejected(audit.audit_project(p, ["Fixture.poly"]), "statement_integrity")
+
+    def test_migration_with_no_locked_targets_stops_before_build(self):
+        p = self.project(delete=(audit.LOCK_NAME,))
+        lock_file = p / audit.LOCK_NAME
+        with patch.object(audit, "_build_modules", side_effect=AssertionError("unexpected build")):
+            for contents in (None, "", "{}", '{"version": 1, "targets": {}}'):
+                with self.subTest(contents=contents):
+                    if contents is not None:
+                        lock_file.write_text(contents)
+                    rc, result = cli_json("lock", "--project", str(p), "--migrate")
+                    self.assertEqual(rc, 2)
+                    self.assertEqual(result, {"ok": False, "error": "no_locked_targets",
+                                              "lock_file": str(lock_file.resolve()), "results": []})
+
+    def test_migration_supplies_missing_locked_at(self):
+        p = self.legacy_project()
+        lock = audit.load_lock(p)
+        del lock["targets"]["Fixture.poly"]["locked_at"]
+        (p / audit.LOCK_NAME).write_text(json.dumps(lock))
+        rc, result = cli_json("lock", "--project", str(p), "--migrate")
+        self.assertEqual(rc, 0, result)
+        migrated = audit.load_lock(p)["targets"]["Fixture.poly"]
+        self.assertEqual(migrated["locked_at"], migrated["migrated_from"]["migrated_at"])
+
+    def test_migration_verifies_before_upgrading(self):
+        p = self.legacy_project()
+        lock_path = p / audit.LOCK_NAME
+        old = audit.load_lock(p)["targets"]["Fixture.poly"]
+        rc, _ = cli_json("lock", "--project", str(p), "-t", "Fixture.poly")
+        self.assertEqual(rc, 0)
+        self.assertEqual(lock_path.read_bytes(), V1_LOCK.read_bytes())
+        (p / M).write_text(POLY.replace("(x : α)", "(x : α) (_h : False)"))
+        for flags in ([], ["--force"]):
+            rc, result = cli_json("lock", "--project", str(p), "--migrate", *flags)
+            self.assertEqual(rc, 1)
+            self.assertFalse(result["results"][0]["locked"])
+            self.assertEqual(lock_path.read_bytes(), V1_LOCK.read_bytes())
+        (p / M).write_text(POLY)
+        rc, _ = cli_json("lock", "--project", str(p), "--migrate")
+        self.assertEqual(rc, 0)
+        migrated = audit.load_lock(p)["targets"]["Fixture.poly"]
+        self.assertEqual(migrated["locked_at"], old["locked_at"])
+        self.assertEqual(migrated["fingerprint_version"], 2)
+        self.assertNotEqual(migrated["fingerprint"], old["fingerprint"])
+        self.assertEqual(migrated["migrated_from"]["fingerprint_version"], 1)
+        self.assertEqual(migrated["migrated_from"]["fingerprint"], old["fingerprint"])
+        self.assertTrue(migrated["migrated_from"]["migrated_at"])
+        rc, result = cli_json("lock", "--project", str(p), "--migrate")
+        self.assertEqual(rc, 0)
+        self.assertTrue(result["results"][0]["locked"])
+        self.assertEqual(audit.load_lock(p)["targets"]["Fixture.poly"], migrated)
+
+
+class Replay(LeanCase):
+    def test_verdict_and_cli_exit_code(self):
+        p = self.project()
+        cases = [
+            ({}, "pass", "ACCEPTED", 0, None),
+            ({"rc": 127}, "incomplete", "INCOMPLETE", 2, "tool_unavailable"),
+            ({"rc": 1, "err": "could not execute external process 'leanchecker'"}, "incomplete", "INCOMPLETE", 2, "tool_unavailable"),
+            ({"rc": -9, "timed_out": True}, "incomplete", "INCOMPLETE", 2, "resource_limit"),
+            ({"rc": -9, "memory_exceeded": True}, "incomplete", "INCOMPLETE", 2, "resource_limit"),
+            ({"rc": -11}, "incomplete", "INCOMPLETE", 2, "crashed"),
+            ({"rc": 1, "err": "Foo.olean: no such file"}, "fail", "REJECTED", 1, None),
+        ]
+        for outcome, status, verdict, expected_rc, reason in cases:
+            with self.subTest(outcome=outcome), mock_replay({"Fixture.Main": outcome}):
+                rc, report = cli_json("audit", "--project", str(p))
+                replay = next(c for c in report["checks"] if c["id"] == "kernel_replay")
+                self.assertEqual((replay["status"], replay.get("reason")), (status, reason))
+                self.assertEqual((rc, report["verdict"], report["ok"]), (expected_rc, verdict, expected_rc == 0))
+                self.assertIn("Fixture.Defs", replay["passed"])
+                if reason == "crashed":
+                    self.assertEqual(replay["crashed"], ["Fixture.Main"])
+                if reason == "resource_limit":
+                    self.assertEqual(replay["timed_out"], ["Fixture.Main"] if outcome.get("timed_out") else [])
+                    self.assertEqual(replay["memory_exceeded"], ["Fixture.Main"] if outcome.get("memory_exceeded") else [])
+                    self.assertEqual(replay["crashed"], [])
+                if reason:
+                    self.assertIn("? kernel_replay", audit.render_text(report))
+                    self.assertIn("**INCOMPLETE**", audit.render_markdown(report))
+
+    def test_rejection_wins_over_later_interruption(self):
+        p = self.project()
+        for later in ({"rc": 127}, {"rc": -9}, {"rc": 1, "err": "Foo.olean: no such file"}):
+            outcomes = {"Fixture.Defs": {"rc": 1, "err": "kernel rejected declaration"}, "Fixture.Main": later}
+            with self.subTest(later=later), mock_replay(outcomes):
+                rc, report = cli_json("audit", "--project", str(p))
+                self.assertEqual(rc, 1)
+                self.assertRejected(report, "kernel_replay")
+                replay = next(c for c in report["checks"] if c["id"] == "kernel_replay")
+                self.assertEqual(replay["raw_tail"]["Fixture.Defs"].strip(), "kernel rejected declaration")
 
 
 class Sorry(LeanCase):
@@ -161,6 +313,8 @@ class StatementIntegrity(LeanCase):
                              "  | zero => rfl\n  | succ k ih =>\n    rw [sumTo_succ, Nat.mul_add, ih]\n    grind\n\nend Fixture\n"
         r = self.audit({M: text})
         self.assertRejected(r, "statement_integrity")
+        self.assertFalse(r["targets"][0]["lock_matched"])
+        self.assertEqual(r["targets"][0]["locked_fingerprint_version"], 2)
 
     def test_unlocked_target_is_not_accepted(self):
         r = self.audit(targets=["Fixture.sumTo_succ"])

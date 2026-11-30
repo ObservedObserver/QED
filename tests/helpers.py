@@ -2,21 +2,44 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
+import json
 import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from qed import audit  # noqa: E402
-from qed.proc import which  # noqa: E402
+from qed import audit, cli  # noqa: E402
+from qed.proc import Result, which  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "base"
 HAVE_LEAN = bool(which("lake"))
 TARGET = "Fixture.main"
+
+
+def cli_json(*args):
+    with contextlib.redirect_stdout(io.StringIO()) as output:
+        rc = cli.main([*args, "--json"])
+    return rc, json.loads(output.getvalue())
+
+
+def mock_replay(outcomes):
+    """Replace only leanchecker runs. Unspecified modules replay successfully."""
+    real_run = audit.run
+
+    def run(cmd, **kwargs):
+        if cmd[:3] != ["lake", "env", "leanchecker"]:
+            return real_run(cmd, **kwargs)
+        result = {"rc": 0, "err": "", **outcomes.get(cmd[-1], {})}
+        return Result(cmd, out="", seconds=0, **result)
+
+    return patch.object(audit, "run", side_effect=run)
 
 
 class LeanCase(unittest.TestCase):
@@ -29,10 +52,8 @@ class LeanCase(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp(prefix="qed-test-"))
         cls.locked = cls.tmp / "locked"
         shutil.copytree(FIXTURE, cls.locked, ignore=shutil.ignore_patterns(".lake", "qed-lock.json", "lake-manifest.json"))
-        args = type("A", (), {"project": str(cls.locked), "theorem": [TARGET], "timeout": 600, "json": True, "force": False})()
-        import contextlib, io
-        with contextlib.redirect_stdout(io.StringIO()):
-            assert audit.cmd_lock(args) == 0, "could not lock the honest fixture"
+        rc, result = cli_json("lock", "--project", str(cls.locked), "-t", TARGET, "--timeout", "600")
+        assert rc == 0, result
 
     @classmethod
     def tearDownClass(cls):

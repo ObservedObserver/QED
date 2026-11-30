@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from helpers import ROOT, LeanCase, FIXTURE  # noqa: F401
+from helpers import ROOT, LeanCase, FIXTURE, cli_json, mock_replay  # noqa: F401
 from qed import lexer
 
 QED = [sys.executable, "-m", "qed"]
@@ -66,11 +66,41 @@ class Falsify(unittest.TestCase):
         self.assertEqual(r["checked"], 169)
         self.assertEqual(r["checked"] + r["skipped"], 325)
 
-    def test_exception_counts_as_counterexample(self):
+    def test_domain_error_is_undefined_not_counterexample(self):
         rc, out, _ = qed("falsify", "--forall", "n=range(0,3)", "--claim", "1/n > 0", "--json")
         r = json.loads(out)
-        self.assertEqual(r["verdict"], "counterexample_found")
-        self.assertIn("ZeroDivisionError", r["counterexamples"][0]["_error"])
+        self.assertEqual((rc, r["verdict"], r["checked"], r["exhausted"]), (2, "undefined", 3, True))
+        self.assertEqual(r["counterexamples"], [])
+        self.assertEqual(r["errors"], [])
+        self.assertEqual(len(r["undefined"]), 1)
+        self.assertEqual(r["undefined"][0]["n"], 0)
+        self.assertIn("ZeroDivisionError", r["undefined"][0]["_error"])
+
+    def test_domain_error_does_not_hide_later_real_counterexample(self):
+        rc, out, _ = qed("falsify", "--forall", "n=range(0,4)", "--claim", "1/n > 1", "--json")
+        r = json.loads(out)
+        self.assertEqual((rc, r["verdict"]), (1, "counterexample_found"))
+        self.assertEqual(r["counterexamples"], [{"n": 1}, {"n": 2}, {"n": 3}])
+        self.assertEqual(r["undefined"][0]["n"], 0)
+
+    def test_programming_error_aborts_as_error_not_counterexample(self):
+        rc, out, _ = qed("falsify", "--forall", "n=range(0,10)", "--claim", "sq(n) >= 0", "--json")
+        r = json.loads(out)
+        self.assertEqual((rc, r["verdict"], r["checked"], r["exhausted"]), (2, "error", 1, False))
+        self.assertEqual(r["counterexamples"], [])
+        self.assertEqual(r["undefined"], [])
+        self.assertEqual(len(r["errors"]), 1)
+        self.assertEqual(r["errors"][0]["input"], {"n": 0})
+        self.assertIn("NameError", r["errors"][0]["error"])
+
+    def test_custom_script_error_entries_are_undefined(self):
+        with tempfile.TemporaryDirectory() as d:
+            script = Path(d) / "legacy.py"
+            script.write_text("from qed_falsify import report\nreport(1, [{'n': 0, '_error': 'old error'}])\n")
+            rc, out, _ = qed("falsify", str(script), "--json")
+            r = json.loads(out)
+            self.assertEqual((rc, r["verdict"], r["counterexamples"]), (2, "undefined", []))
+            self.assertEqual(r["undefined"], [{"n": 0, "_error": "old error"}])
 
     def test_script_mode_and_timeout(self):
         with tempfile.TemporaryDirectory() as d:
@@ -86,6 +116,55 @@ class Falsify(unittest.TestCase):
             self.assertEqual(json.loads(out)["verdict"], "error")
 
 
+class LedgerExclusion(unittest.TestCase):
+    def test_only_clean_falsify_evidence_can_exclude_a_claim(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws = Path(d) / ".math-research"
+            ws.mkdir()
+            md, ledger = ws / "verified_ledger.md", ws / "verified_ledger.json"
+            cases = [("n * n < 10", 10, "counterexample_found", 1),
+                     ("sq(n) >= 0", 10, "error", 2), ("1/n > 0", 3, "undefined", 2)]
+            for claim, limit, verdict, code in cases:
+                with self.subTest(claim=claim):
+                    rc, out, err = qed("falsify", "--forall", f"n=range({limit})", "--claim", claim,
+                                       "--label", verdict, "--json", cwd=ws)
+                    self.assertEqual(rc, code, out + err)
+                    result = json.loads(out)
+                    log = Path(result.pop("logged_to"))
+                    self.assertEqual(json.loads(log.read_text()), result)
+                    self.assertEqual(result["verdict"], verdict)
+                    if verdict != "counterexample_found":
+                        original = (md.read_bytes(), ledger.read_bytes())
+                    rc, out, err = qed("ledger", "exclude", "--claim", claim, "--evidence", str(log), cwd=ws)
+                    if verdict == "counterexample_found":
+                        self.assertEqual(rc, 0, out + err)
+                        self.assertIn("**False:** " + claim, md.read_text())
+                        self.assertEqual(json.loads(ledger.read_text())["excluded"][0]["counterexample"], {"n": 4})
+                    else:
+                        self.assertEqual(rc, 1, out + err)
+                        self.assertIn("REFUSED:", out)
+                        self.assertEqual((md.read_bytes(), ledger.read_bytes()), original)
+
+    def test_legacy_logs_must_have_a_clean_witness_and_no_errors(self):
+        with tempfile.TemporaryDirectory() as d:
+            ws = Path(d) / ".math-research"
+            ws.mkdir()
+            log = ws / "legacy.json"
+            bad = {"n": 0, "_error": "NameError: missing helper"}
+            for witnesses, errors in [([bad], []), ([{"n": 2}], [{"error": "NameError"}])]:
+                log.write_text(json.dumps({"verdict": "counterexample_found", "counterexamples": witnesses,
+                                           "errors": errors}))
+                rc, out, _ = qed("ledger", "exclude", "--claim", "claim", "--evidence", str(log), cwd=ws)
+                self.assertEqual(rc, 1)
+                self.assertIn("REFUSED:", out)
+                self.assertFalse((ws / "verified_ledger.json").exists())
+                self.assertFalse((ws / "verified_ledger.md").exists())
+            log.write_text(json.dumps({"verdict": "counterexample_found", "counterexamples": [bad, {"n": 2}]}))
+            rc, out, _ = qed("ledger", "exclude", "--claim", "claim", "--evidence", str(log), "--json", cwd=ws)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(json.loads(out)["excluded"]["counterexample"], {"n": 2})
+
+
 class Ledger(LeanCase):
     """Only audited lemmas can enter the ledger."""
 
@@ -96,6 +175,23 @@ class Ledger(LeanCase):
         self.project(files).rename(ws / "lean")
         return ws
 
+    def test_incomplete_audit_blocks_admission_and_verification(self):
+        ws = self.workspace()
+        args = ("--workspace", str(ws))
+        rc, _ = cli_json("ledger", "add", "-t", "Fixture.main", *args)
+        self.assertEqual(rc, 0)
+        original = (ws / "verified_ledger.json").read_bytes()
+        with mock_replay({"Fixture.Main": {"rc": 127}}):
+            rc, report = cli_json("ledger", "add", "-t", "Fixture.sumTo_succ", *args)
+            self.assertNotEqual(rc, 0)
+            self.assertEqual(report["verdict"], "INCOMPLETE")
+            rc, result = cli_json("ledger", "verify", *args)
+            self.assertNotEqual(rc, 0)
+            self.assertFalse(result["ok"])
+            self.assertEqual(result["audit"]["verdict"], "INCOMPLETE")
+            self.assertEqual(result["changed_statements"], [])
+        self.assertEqual((ws / "verified_ledger.json").read_bytes(), original)
+
     def test_verified_lemma_is_added_and_unverified_refused(self):
         from helpers import main_file
         pre = "theorem shaky (n : Nat) : sumTo n ≤ n * n := by sorry\n\n"
@@ -105,6 +201,7 @@ class Ledger(LeanCase):
         self.assertEqual(rc, 0, out + err)
         entry = json.loads(out)["added"][0]
         self.assertEqual(entry["theorem"], "Fixture.sumTo_succ")
+        self.assertEqual(entry["fingerprint_version"], 2)
         self.assertNotIn("sorryAx", entry["axioms"])
         md = (ws / "verified_ledger.md").read_text()
         self.assertIn("Fixture.sumTo_succ", md)
@@ -182,6 +279,132 @@ class Ledger(LeanCase):
         rc, out, _ = qed("ledger", "add", "-t", "Fixture.bogus", "--workspace", str(ws))
         self.assertEqual(rc, 1)
         self.assertIn("REFUSED", out)
+
+
+class Link(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name) / "base"
+        self.project = Path(tmp.name) / "project"
+        self.project.mkdir()
+        self.lakefile = self.project / "lakefile.toml"
+        self.lakefile.write_text('name = "test"\n')
+        self.shared = self.base / ".lake/packages"
+        self.dst = self.project / ".lake/packages"
+        self.base_tc = self.base / "lean-toolchain"
+        self.tc = self.project / "lean-toolchain"
+        self.base_manifest = self.base / "lake-manifest.json"
+        self.manifest = self.project / "lake-manifest.json"
+        self.env = {"QED_LEAN_BASE": str(self.base)}
+        self.mathlib = {"name": "mathlib", "type": "git", "rev": "abc"}
+
+    def populate(self):
+        self.shared.mkdir(parents=True)
+        self.base_tc.write_text("leanprover/lean4:v4.20.0\n")
+        self.tc.write_text(self.base_tc.read_text().strip())
+        self.base_manifest.write_text(json.dumps({"packages": [self.mathlib, {"name": "extra", "rev": "def"}]}))
+        self.manifest.write_text(json.dumps({"packages": [self.mathlib]}, indent=4) + "\n")
+
+    def snapshot(self):
+        files = {}
+        for path in self.project.rglob("*"):
+            if path.is_symlink():
+                value = ("link", os.readlink(path))
+            else:
+                value = path.read_bytes() if path.is_file() else None
+            files[path.relative_to(self.project)] = value
+        return files
+
+    def assertRefused(self, message):
+        before = self.snapshot()
+        rc, out, err = qed("link", str(self.project), env=self.env)
+        self.assertEqual(rc, 1, out + err)
+        self.assertIn(message, out)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_missing_cache(self):
+        self.assertRefused("qed setup")
+
+    def test_non_project(self):
+        self.lakefile.unlink()
+        rc, out, err = qed("link", str(self.project), env=self.env)
+        self.assertEqual(rc, 2, out + err)
+
+    def test_toolchain_mismatch(self):
+        self.populate()
+        self.tc.write_text("another-toolchain\n")
+        self.assertRefused("toolchain mismatch")
+
+    def test_manifest_mismatch_with_and_without_local_packages(self):
+        self.populate()
+        self.manifest.write_text(json.dumps({"packages": [dict(self.mathlib, rev="other")]}))
+        self.assertRefused("mathlib")
+        self.dst.mkdir(parents=True)
+        self.assertRefused("mathlib")
+
+    def test_manifest_requires_shared_package_and_matching_type(self):
+        self.populate()
+        for changes in ({"name": "missing"}, {"type": "path"}):
+            with self.subTest(changes=changes):
+                package = dict(self.mathlib, **changes)
+                self.manifest.write_text(json.dumps({"packages": [package]}))
+                self.assertRefused(package["name"])
+
+    def test_missing_or_invalid_manifest(self):
+        self.populate()
+        self.base_manifest.unlink()
+        self.assertRefused("lake-manifest.json")
+        for text in ("{", '{"packages": {}}'):
+            self.base_manifest.write_text(text)
+            self.assertRefused("lake-manifest.json")
+        self.base_manifest.write_text('{"packages": []}')
+        self.manifest.write_text("null")
+        self.assertRefused("lake-manifest.json")
+
+    def test_conflicting_packages_directory(self):
+        self.populate()
+        self.dst.mkdir(parents=True)
+        (self.dst / "local").write_text("local dependency")
+        self.assertRefused("already exists locally")
+
+    def test_conflicting_packages_symlink(self):
+        self.populate()
+        other = self.project.parent / "other"
+        other.mkdir()
+        self.dst.parent.mkdir()
+        self.dst.symlink_to(other, target_is_directory=True)
+        self.assertRefused(str(other))
+
+    def test_compatible_link_preserves_metadata_and_is_idempotent(self):
+        self.populate()
+        manifest, tc = self.manifest.read_bytes(), self.tc.read_bytes()
+        for message in ("linked", "already linked"):
+            rc, out, err = qed("link", str(self.project), env=self.env)
+            self.assertEqual(rc, 0, out + err)
+            self.assertIn(message, out)
+            self.assertTrue(self.dst.is_symlink())
+            self.assertEqual(self.dst.resolve(), self.shared.resolve())
+            self.assertEqual((self.manifest.read_bytes(), self.tc.read_bytes()), (manifest, tc))
+
+    def test_link_fills_missing_metadata_on_first_link_and_relink(self):
+        self.populate()
+        for _ in range(2):
+            self.manifest.unlink()
+            self.tc.unlink()
+            rc, out, err = qed("link", str(self.project), env=self.env)
+            self.assertEqual(rc, 0, out + err)
+            self.assertEqual(self.manifest.read_bytes(), self.base_manifest.read_bytes())
+            self.assertEqual(self.tc.read_bytes(), self.base_tc.read_bytes())
+            self.assertEqual(self.dst.resolve(), self.shared.resolve())
+
+    def test_init_succeeds_before_setup(self):
+        rc, out, err = qed("init", str(self.project), "--json", env=self.env)
+        self.assertEqual(rc, 0, out + err)
+        result = json.loads(out)
+        self.assertTrue(result["ok"])
+        self.assertFalse(result["packages_linked"])
+        self.assertIn("qed setup", result["packages"])
 
 
 class SourceBuildGuard(unittest.TestCase):

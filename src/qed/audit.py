@@ -7,7 +7,7 @@ A proof is ACCEPTED only if all of the following hold:
   3. kernel_sorry         no audited declaration depends on `sorryAx` (read from the environment, not text)
   4. axioms               targets depend only on propext / Classical.choice / Quot.sound; no project axioms
   5. statement_integrity  each target is a `theorem` whose statement fingerprint equals the locked one
-  6. kernel_replay        `leanchecker` re-checks every project module in a fresh kernel (when the toolchain ships it)
+  6. kernel_replay        `leanchecker` re-checks every project module with declarations in a fresh kernel
 
 Exit code 0 = accepted, 1 = rejected, 2 = usage or infrastructure error.
 """
@@ -27,7 +27,13 @@ from .proc import Result, default_build_jobs, default_rss_budget_mb, file_lock, 
 
 STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 LOCK_NAME = "qed-lock.json"
+FINGERPRINT_VERSION = 2
+AUDIT_INPUT_DIGEST_VERSION = 1
 TEMPLATE = paths.LEAN_HELPERS / "QedAudit.lean.tmpl"
+_MISSING_LEANCHECKER = re.compile(
+    r"""^(?:error: )?(?:(?:(?:could not|failed to) execute (?:external process )?|command not found: )"""
+    r"""['"]?leanchecker['"]?(?=$|:\s)|leanchecker: command not found$)""", re.I | re.M
+)
 
 
 # ----------------------------------------------------------------------------- project layout
@@ -72,6 +78,21 @@ def project_modules(project: Path) -> dict[str, Path]:
                     continue
                 mods[".".join(rel.parts)] = p
     return mods
+
+
+def audit_input_digest(project: Path, *, use_lock: bool | str = True, targets_only: bool = False,
+                       clean: bool = True, mods: dict[str, Path] | None = None) -> dict:
+    """Identify the exact sources, project configuration and mode used for an audit."""
+    mods = project_modules(project) if mods is None else mods
+    sources = {mod: hashlib.sha256(path.read_bytes()).hexdigest() for mod, path in sorted(mods.items())}
+    config = {}
+    for name in (LOCK_NAME, "lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"):
+        path = project / name
+        config[name] = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+    inputs = {"version": AUDIT_INPUT_DIGEST_VERSION, "sources": sources, "config": config,
+              "mode": {"use_lock": use_lock, "targets_only": bool(targets_only), "clean": bool(clean)}}
+    canonical = json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {**inputs, "digest": "sha256:" + hashlib.sha256(canonical).hexdigest()}
 
 
 def toolchain_info(project: Path) -> dict:
@@ -173,12 +194,18 @@ def dump_environment(project: Path, modules: list[str], targets: list[str], time
             "output": r.text, "timed_out": r.timed_out, "memory_exceeded": r.memory_exceeded}
 
 
-def fingerprint(target: str, by_name: dict) -> dict | None:
+def fingerprint(target: str, by_name: dict, algo_version: int = FINGERPRINT_VERSION) -> dict | None:
     """Hash of the target's type plus every project definition its statement depends on.
 
     Proofs of project *theorems* are irrelevant to what a statement means, so only
     their types are followed; for definitions the body is part of the meaning.
     """
+    if algo_version not in (1, 2):
+        raise ValueError(f"unsupported fingerprint version: {algo_version}")
+
+    def expr(decl, field):
+        return decl.get(field + "_v1", decl[field]) if algo_version == 1 else decl[field]
+
     c = by_name.get(target)
     if c is None:
         return None
@@ -195,16 +222,27 @@ def fingerprint(target: str, by_name: dict) -> dict | None:
         if d["kind"] in ("def", "opaque"):
             todo.extend(d["value_deps"])
     h = hashlib.sha256()
-    h.update(f"target|{target}|{c['type_str']}\n".encode())
+    h.update(f"target|{target}|{expr(c, 'type_str')}\n".encode())
     for n in sorted(order):
         d = by_name[n]
-        body = d["value_str"] if d["kind"] in ("def", "opaque") else ""
-        h.update(f"dep|{n}|{d['kind']}|{d['type_str']}|{body}\n".encode())
-    return {"fingerprint": "sha256:" + h.hexdigest(), "statement": c["pp"],
+        body = expr(d, "value_str") if d["kind"] in ("def", "opaque") else ""
+        h.update(f"dep|{n}|{d['kind']}|{expr(d, 'type_str')}|{body}\n".encode())
+    return {"fingerprint": "sha256:" + h.hexdigest(), "fingerprint_version": algo_version, "statement": c["pp"],
             "depends_on_definitions": sorted(n for n in order if not by_name[n]["internal"])}
 
 
 # ----------------------------------------------------------------------------- lock
+
+def stored_fingerprint_version(entry: dict) -> int:
+    return int(entry.get("fingerprint_version", 1))
+
+
+def fingerprint_matches(stored: dict, current: dict) -> bool:
+    version = stored_fingerprint_version(stored)
+    if version == current["fingerprint_version"]:
+        return stored["fingerprint"] == current["fingerprint"]
+    return version == 1 and stored["fingerprint"] == current["fingerprint_v1"]
+
 
 def load_lock(project: Path) -> dict:
     f = project / LOCK_NAME
@@ -215,8 +253,8 @@ def load_lock(project: Path) -> dict:
 
 def cmd_lock(args) -> int:
     project = Path(args.project).resolve() if args.project else paths.find_lean_project()
-    if not project or not args.theorem:
-        print("qed lock: need a Lake project (--project) and at least one --theorem NAME")
+    if not project or not (args.theorem or args.migrate):
+        print("qed lock: need a Lake project (--project) and --theorem NAME or --migrate")
         return 2
     with file_lock(project / ".lake" / "qed-audit.lock"):
         return _cmd_lock(project, args)
@@ -275,6 +313,19 @@ def _build_modules(project: Path, mods: dict[str, Path], timeout: int) -> Result
 
 
 def _cmd_lock(project: Path, args) -> int:
+    try:
+        lock = load_lock(project)
+    except json.JSONDecodeError as e:
+        if not args.migrate or e.doc.strip():
+            raise
+        lock = {"targets": {}}
+    targets = args.theorem or list(lock.get("targets", {}))
+    if args.migrate and not targets:
+        lock_file = str(project / LOCK_NAME)
+        print(json.dumps({"ok": False, "error": "no_locked_targets", "lock_file": lock_file, "results": []})
+              if args.json else f"qed lock --migrate: no locked targets found in {lock_file}")
+        return 2
+    changed = False
     mods = project_modules(project)
     pre = uncached_imports(project, mods)
     b = _build_modules(project, mods, args.timeout) if not pre else None
@@ -285,14 +336,13 @@ def _cmd_lock(project: Path, args) -> int:
               "qed lock: the project must compile before a statement can be locked (use `sorry` for the proof).\n"
               + render_diagnostics(diags))
         return 1
-    env = dump_environment(project, list(mods), args.theorem, args.timeout)
+    env = dump_environment(project, list(mods), targets, args.timeout)
     if not env["ok"]:
         print("qed lock: could not read the Lean environment:\n" + env["output"][-3000:])
         return 2
     by_name = {c["name"]: c for c in env["constants"]}
-    lock = load_lock(project)
     results, rc = [], 0
-    for t in args.theorem:
+    for t in targets:
         fp = fingerprint(t, by_name)
         if fp is None or by_name[t]["kind"] != "theorem":
             results.append({"theorem": t, "locked": False, "error": "not a theorem in this project"
@@ -300,17 +350,31 @@ def _cmd_lock(project: Path, args) -> int:
             rc = 1
             continue
         old = lock["targets"].get(t)
-        if old and old["fingerprint"] != fp["fingerprint"] and not args.force:
-            results.append({"theorem": t, "locked": False, "error": "already locked with a different statement",
-                            "locked_statement": old["statement"], "current_statement": fp["statement"]})
+        if args.migrate and old is None:
+            results.append({"theorem": t, "locked": False, "error": "no existing lock to migrate"})
             rc = 1
             continue
-        entry = {**fp, "module": by_name[t]["module"],
-                 "locked_at": (old or {}).get("locked_at") if old and old["fingerprint"] == fp["fingerprint"]
-                 else time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+        now = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        entry = {**fp, "module": by_name[t]["module"], "locked_at": now}
+        if old:
+            old_ver = stored_fingerprint_version(old)
+            compared = fingerprint(t, by_name, 1) if old_ver == 1 else fp
+            matches = fingerprint_matches(old, compared)
+            if not matches and (args.migrate or not args.force):
+                results.append({"theorem": t, "locked": False, "error": "already locked with a different statement",
+                                "locked_statement": old["statement"], "current_statement": fp["statement"]})
+                rc = 1
+                continue
+            if matches:
+                if old_ver == FINGERPRINT_VERSION or not (args.migrate or args.force):
+                    results.append({"theorem": t, "locked": True, **old})
+                    continue
+                entry["locked_at"] = old.get("locked_at", now)
+                entry["migrated_from"] = {"fingerprint_version": old_ver, "fingerprint": old["fingerprint"], "migrated_at": now}
         lock["targets"][t] = entry
+        changed = True
         results.append({"theorem": t, "locked": True, **entry})
-    if rc == 0 or any(r["locked"] for r in results):
+    if changed:
         (project / LOCK_NAME).write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n")
     if args.json:
         print(json.dumps({"ok": rc == 0, "lock_file": str(project / LOCK_NAME), "results": results}, indent=2, ensure_ascii=False))
@@ -389,11 +453,13 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
     report = {"tool": "qed audit", "project": project.name, "targets": [], "checks": checks,
               "diagnostics": [], "standard_axioms": list(STANDARD_AXIOMS), **toolchain_info(project)}
     mods = project_modules(project)
+    active_mods = _scope_modules(targets, mods) if (targets_only and targets and not _force_full) else mods
+    report["input_digest"] = audit_input_digest(project, use_lock=use_lock, targets_only=targets_only,
+                                               clean=clean, mods=active_mods)
     if not mods:
         _check(checks, "build", "fail", "no Lean library modules found in this Lake project")
         return _finish(report, t0)
 
-    active_mods = _scope_modules(targets, mods) if (targets_only and targets and not _force_full) else mods
     scoped = len(active_mods) < len(mods)
 
     # 1. textual scan ---------------------------------------------------------------------------
@@ -461,12 +527,17 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
         entry = {"name": t, "exists": c is not None, "raw_print_axioms": env["raw_axioms"].get(t, "")}
         if c:
             fp = fingerprint(t, by_name)
-            entry.update(kind=c["kind"], module=c["module"], statement=c["pp"], axioms=sorted(c["axioms"]),
+            entry.update(fp, kind=c["kind"], module=c["module"], axioms=sorted(c["axioms"]),
                          nonstandard_axioms=sorted(a for a in c["axioms"] if a not in STANDARD_AXIOMS),
-                         fingerprint=fp["fingerprint"], depends_on_definitions=fp["depends_on_definitions"])
-            locked = lock["targets"].get(t)
-            if locked:
-                entry.update(locked_fingerprint=locked["fingerprint"], locked_statement=locked["statement"])
+                         fingerprint_v1=fingerprint(t, by_name, 1)["fingerprint"])
+        locked = lock["targets"].get(t)
+        if locked:
+            lock_ver = stored_fingerprint_version(locked)
+            matches = c is not None and fingerprint_matches(locked, entry)
+            entry.update(locked_fingerprint=locked["fingerprint"], locked_fingerprint_version=lock_ver,
+                         locked_statement=locked["statement"], lock_matched=matches)
+            if lock_ver == 1:
+                entry["legacy_lock_matched"] = matches
         tinfo.append(entry)
     report["targets"] = tinfo
 
@@ -502,47 +573,62 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
             problems.append(f"{e['name']}: is a {e['kind']}, not a theorem")
         elif use_lock is True and "locked_fingerprint" not in e:
             problems.append(f"{e['name']}: statement was never locked (run `qed lock -t {e['name']}` on the agreed statement)")
-        elif use_lock and "locked_fingerprint" in e and e["locked_fingerprint"] != e["fingerprint"]:
+        elif e.get("lock_matched") is False:
             problems.append(f"{e['name']}: statement differs from the locked one")
+    legacy = [e["name"] for e in tinfo if e.get("legacy_lock_matched")]
+    legacy_note = f"; verified legacy v1 lock for {', '.join(legacy)} (upgrade with `qed lock --migrate`)" if legacy else ""
     if not targets:
         _check(checks, "statement_integrity", "fail", "no target theorem given (use --theorem NAME)")
     elif problems:
-        _check(checks, "statement_integrity", "fail", "; ".join(problems))
+        _check(checks, "statement_integrity", "fail", "; ".join(problems) + legacy_note)
     else:
         _check(checks, "statement_integrity", "pass",
                "targets are theorems" + (" and match their locked statements" if use_lock is True else
-                                        " (locked ones match their locks)" if use_lock else " (lock check disabled: --no-lock)"))
+                                        " (locked ones match their locks)" if use_lock else " (lock check disabled: --no-lock)") + legacy_note)
 
     # 6. independent kernel replay ---------------------------------------------------------------
     # One module per invocation: a rejection is a failure, a crash of the checker itself is
     # reported as such (it is evidence about the tool, not about the proof).
     relevant = _import_closure({e["module"] for e in tinfo if e["exists"]}, mods) if targets_only else None
     with_decls = sorted({c["module"] for c in consts if not relevant or c["module"] in relevant})
-    passed, crashed, rejected, missing = [], [], {}, False
+    passed, crashed, timed_out, memory_exceeded = [], [], [], []
+    rejected, missing = {}, False
     replay_rss_cap = (lean_memory_mb() + 1024) if lean_memory_mb() else default_rss_budget_mb()
     for m in with_decls:
         rp = run(["lake", "env", "leanchecker", m], cwd=project, timeout=timeout, max_rss_mb=replay_rss_cap)
-        if rp.rc == 127 or "could not execute" in rp.text or "no such file" in rp.text.lower():
-            missing = True
-            break
         if rp.ok:
             passed.append(m)
+        elif rp.timed_out:
+            timed_out.append(m)
+        elif rp.memory_exceeded:
+            memory_exceeded.append(m)
+        elif rp.rc == 127 or _MISSING_LEANCHECKER.search(rp.text):
+            missing = True
+            break
         elif rp.rc < 0 or rp.rc >= 128:
             crashed.append(m)
         else:
             rejected[m] = rp.text[-1500:]
-    if not with_decls:
+    outcomes = dict(passed=passed, crashed=crashed, timed_out=timed_out, memory_exceeded=memory_exceeded)
+    if rejected:
+        _check(checks, "kernel_replay", "fail", "leanchecker rejected: " + ", ".join(sorted(rejected)),
+               raw_tail=rejected, **outcomes)
+    elif not with_decls:
         _check(checks, "kernel_replay", "skip", "no modules with declarations to replay")
     elif missing:
-        _check(checks, "kernel_replay", "skip", "leanchecker is not available in this toolchain")
-    elif rejected:
-        _check(checks, "kernel_replay", "fail", "leanchecker rejected: " + ", ".join(rejected), raw_tail=rejected)
-    elif crashed:
-        detail = (f"leanchecker replayed {len(passed)} module(s), crashed on {', '.join(crashed)}; replay incomplete"
-                  if passed else "leanchecker crashed on every module; replay unavailable")
-        _check(checks, "kernel_replay", "skip", detail, passed=passed, crashed=crashed)
+        _check(checks, "kernel_replay", "incomplete",
+               "leanchecker is not available in this toolchain; independent kernel replay incomplete",
+               reason="tool_unavailable", **outcomes)
+    elif timed_out or memory_exceeded or crashed:
+        details = [f"leanchecker replayed {len(passed)} module(s)"]
+        for label, modules in (("timed out", timed_out), ("exceeded memory", memory_exceeded), ("crashed", crashed)):
+            if modules:
+                details.append(f"{label} on {', '.join(modules)}")
+        _check(checks, "kernel_replay", "incomplete", "; ".join(details),
+               reason="resource_limit" if timed_out or memory_exceeded else "crashed", **outcomes)
     else:
-        _check(checks, "kernel_replay", "pass", f"leanchecker replayed {len(passed)} module(s) in a fresh kernel", crashed=crashed)
+        _check(checks, "kernel_replay", "pass", f"leanchecker replayed {len(passed)} module(s) in a fresh kernel",
+               passed=passed, crashed=crashed)
 
     if targets_only:
         # Judge the textual scan only on modules the targets actually live in or import.
@@ -597,8 +683,14 @@ def _dependency_graph(consts: list[dict]) -> dict:
 
 
 def _finish(report: dict, t0: float) -> dict:
-    report["ok"] = bool(report["checks"]) and not any(c["status"] == "fail" for c in report["checks"])
-    report["verdict"] = "ACCEPTED" if report["ok"] else "REJECTED"
+    statuses = {c["status"] for c in report["checks"]}
+    if not statuses or "fail" in statuses:
+        report["verdict"] = "REJECTED"
+    elif "incomplete" in statuses:
+        report["verdict"] = "INCOMPLETE"
+    else:
+        report["verdict"] = "ACCEPTED"
+    report["ok"] = report["verdict"] == "ACCEPTED"
     report["seconds"] = round(time.time() - t0, 1)
     report["timestamp"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     return report
@@ -625,7 +717,7 @@ def render_diagnostics(diags: list[dict], limit: int = 12) -> str:
 
 
 def render_text(report: dict) -> str:
-    mark = {"pass": "✓", "fail": "✗", "skip": "-"}
+    mark = {"pass": "✓", "fail": "✗", "incomplete": "?", "skip": "-"}
     out = [f"QED audit — {report['verdict']}  ({report['project']}, {report.get('lean_toolchain') or 'unknown toolchain'}, {report['seconds']}s)"]
     for c in report["checks"]:
         out.append(f"  {mark[c['status']]} {c['id']:<20} {c['summary']}")
@@ -644,7 +736,7 @@ def render_text(report: dict) -> str:
             continue
         out.append(f"  kind:        {t['kind']}")
         out.append(f"  statement:   {' '.join(t['statement'].split())}")
-        if t.get("locked_fingerprint") and t["locked_fingerprint"] != t["fingerprint"]:
+        if t.get("lock_matched") is False:
             out.append(f"  LOCKED AS:   {' '.join(t['locked_statement'].split())}")
         out.append(f"  axioms:      {', '.join(t['axioms']) or '(none)'}")
         out.append(f"  fingerprint: {t['fingerprint']}")
@@ -652,7 +744,7 @@ def render_text(report: dict) -> str:
 
 
 def render_markdown(report: dict) -> str:
-    mark = {"pass": "PASS", "fail": "**FAIL**", "skip": "skipped"}
+    mark = {"pass": "PASS", "fail": "**FAIL**", "incomplete": "**INCOMPLETE**", "skip": "skipped"}
     md = [f"# QED audit report — {report['verdict']}", "",
           f"- Project: `{report['project']}`", f"- Lean toolchain: `{report.get('lean_toolchain')}`",
           f"- Mathlib: `{report.get('mathlib')}`", f"- Time: {report['timestamp']} ({report['seconds']}s)", "",
@@ -664,8 +756,16 @@ def render_markdown(report: dict) -> str:
         if not t["exists"]:
             md.append("Not found in the project.")
             continue
-        md += [f"- Kind: {t['kind']}", f"- Module: `{t['module']}`", f"- Statement fingerprint: `{t['fingerprint']}`",
-               f"- Locked fingerprint: `{t.get('locked_fingerprint', 'n/a')}`", "", "```lean", t["statement"], "```", "",
+        md += [f"- Kind: {t['kind']}", f"- Module: `{t['module']}`"]
+        if t.get("locked_fingerprint") and t.get("locked_fingerprint_version") != t.get("fingerprint_version"):
+            md.append(f"- Statement fingerprint (v{t['fingerprint_version']}): `{t['fingerprint']}`")
+            if t.get("fingerprint_v1"):
+                md.append(f"- Statement fingerprint (v1): `{t['fingerprint_v1']}`")
+            md.append(f"- Locked fingerprint (v{t['locked_fingerprint_version']}): `{t['locked_fingerprint']}`")
+        else:
+            md += [f"- Statement fingerprint: `{t['fingerprint']}`",
+                   f"- Locked fingerprint: `{t.get('locked_fingerprint', 'n/a')}`"]
+        md += ["", "```lean", t["statement"], "```", "",
                "Raw `#print axioms` output:", "", "```", t["raw_print_axioms"], "```"]
     errs = [d for d in report["diagnostics"] if d["severity"] == "error"]
     if errs:
@@ -694,4 +794,4 @@ def cmd_audit(args) -> int:
     if args.report_dir:
         write_reports(report, Path(args.report_dir))
     print(json.dumps(report, indent=2, ensure_ascii=False) if args.json else render_text(report))
-    return 0 if report["ok"] else 1
+    return {"ACCEPTED": 0, "REJECTED": 1, "INCOMPLETE": 2}[report["verdict"]]

@@ -6,7 +6,7 @@ Two modes, both run inside the QED Python environment (SymPy + NumPy available):
                            --claim "comb(n,k) <= 2**n // 2"
   script mode  qed falsify path/to/script.py      (uses the `qed_falsify` helper module)
 
-The verdict is one of: counterexample_found | no_counterexample | error | timeout.
+The verdict is one of: counterexample_found | no_counterexample | undefined | error | timeout.
 "No counterexample" is evidence, never proof — the report says exactly how many cases were checked.
 """
 
@@ -78,12 +78,23 @@ def cmd_falsify(args) -> int:
             result = json.loads(line[len(MARK):])
         else:
             plain.append(line)
+    data = result or {}
+    clean_cxs = []
+    undefs = list(data.get("undefined") or [])
+    errs = data.get("errors") or []
+    for cx in data.get("counterexamples") or []:
+        if isinstance(cx, dict) and "_error" in cx:
+            undefs.append(cx)
+        else:
+            clean_cxs.append(cx)
     if r.timed_out:
         verdict = "timeout"
-    elif result is not None and result.get("counterexamples"):
-        verdict = "counterexample_found"
-    elif r.rc != 0:
+    elif errs or (r.rc != 0 and not clean_cxs):
         verdict = "error"
+    elif clean_cxs:
+        verdict = "counterexample_found"
+    elif undefs:
+        verdict = "undefined"
     elif result is not None:
         verdict = "no_counterexample"
     else:
@@ -93,9 +104,9 @@ def cmd_falsify(args) -> int:
               "claim": args.claim if mode == "quick" else None,
               "domains": args.forall if mode == "quick" else None, "where": args.where if mode == "quick" else None,
               "script": str(args.script) if args.script else None,
-              "checked": (result or {}).get("checked"), "skipped": (result or {}).get("skipped"),
-              "counterexamples": (result or {}).get("counterexamples", []),
-              "exhausted": (result or {}).get("exhausted"),
+              "checked": data.get("checked"), "skipped": data.get("skipped"),
+              "counterexamples": clean_cxs, "undefined": undefs, "errors": errs,
+              "exhausted": data.get("exhausted"),
               "stdout": "\n".join(plain)[-4000:], "stderr": r.err[-3000:] if verdict in ("error", "timeout") else "",
               "seconds": round(time.time() - t0, 2),
               "note": "No counterexample in the tested range is evidence, not a proof."
@@ -117,8 +128,9 @@ def cmd_falsify(args) -> int:
     else:
         print(f"falsify: {verdict.upper()}  ({report['seconds']}s"
               + (f", {report['checked']} cases checked" if report["checked"] is not None else "") + ")")
-        for cx in report["counterexamples"]:
-            print(f"  counterexample: {cx}")
+        for label, entries in (("counterexample", clean_cxs), ("undefined", undefs), ("error", errs)):
+            for entry in entries:
+                print(f"  {label}: {entry}")
         if report["stdout"].strip():
             print(report["stdout"].rstrip())
         if report["stderr"].strip():

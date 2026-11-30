@@ -17,9 +17,16 @@ from __future__ import annotations
 import json
 
 MARK = "QED_FALSIFY_RESULT "
+DOMAIN_ERRORS = (ZeroDivisionError, OverflowError, ValueError)
 
 
 def _jsonable(v):
+    if isinstance(v, dict):
+        if any(k is not None and not isinstance(k, (str, int, float)) for k in v):
+            return repr(v)
+        return {k: _jsonable(item) for k, item in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_jsonable(item) for item in v]
     try:
         json.dumps(v)
         return v
@@ -27,10 +34,12 @@ def _jsonable(v):
         return repr(v)
 
 
-def report(checked, counterexamples=(), skipped=0, exhausted=True):
+def report(checked, counterexamples=(), skipped=0, exhausted=True, undefined=(), errors=()):
     """Emit the structured result line that `qed falsify` parses."""
-    cxs = [{k: _jsonable(v) for k, v in c.items()} if isinstance(c, dict) else _jsonable(c) for c in counterexamples]
-    print(MARK + json.dumps({"checked": checked, "skipped": skipped, "counterexamples": cxs, "exhausted": exhausted}))
+    print(MARK + json.dumps({"checked": checked, "skipped": skipped, "exhausted": exhausted,
+                             "counterexamples": [_jsonable(c) for c in counterexamples],
+                             "undefined": [_jsonable(u) for u in undefined],
+                             "errors": [_jsonable(e) for e in errors]}))
 
 
 def forall(domains, claim, where=None, max_counterexamples=5, env=None):
@@ -39,8 +48,9 @@ def forall(domains, claim, where=None, max_counterexamples=5, env=None):
     domains: list of (variable name, iterable-or-expression); later domains may
              mention earlier variables. claim/where: callables taking the variables
              as keyword arguments, or Python expression strings.
-    An exception while evaluating the claim counts as a counterexample (it usually
-    means the statement is ill-defined there, e.g. division by zero).
+    A false result records a counterexample. Division by zero, overflow, and value
+    errors record undefined inputs and the search continues. Any other exception
+    evaluating the claim records the input and stops the search.
     """
     env = dict(env or {})
     code = {}
@@ -55,6 +65,8 @@ def forall(domains, claim, where=None, max_counterexamples=5, env=None):
 
     stats = {"checked": 0, "skipped": 0}
     found = []
+    undefined = []
+    errors = []
 
     def rec(i, scope):
         if len(found) >= max_counterexamples:
@@ -66,24 +78,25 @@ def forall(domains, claim, where=None, max_counterexamples=5, env=None):
             stats["checked"] += 1
             try:
                 ok = bool(ev(claim, scope))
-                err = None
-            except Exception as e:  # noqa: BLE001 - any failure is informative here
-                ok, err = False, f"{type(e).__name__}: {e}"
-            if not ok:
-                cx = dict(scope)
-                if err:
-                    cx["_error"] = err
-                found.append(cx)
+            except DOMAIN_ERRORS as e:
+                if len(undefined) < max_counterexamples:
+                    undefined.append({**scope, "_error": f"{type(e).__name__}: {e}"})
+            except Exception as e:
+                errors.append({"input": dict(scope), "error": f"{type(e).__name__}: {e}"})
+            else:
+                if not ok:
+                    found.append(dict(scope))
             return
         name, dom = domains[i]
         values = ev(dom, scope) if isinstance(dom, str) or callable(dom) else dom
         for v in values:
             scope[name] = v
             rec(i + 1, scope)
-            if len(found) >= max_counterexamples:
+            if errors or len(found) >= max_counterexamples:
                 break
         scope.pop(name, None)
 
     rec(0, {})
-    report(stats["checked"], found, stats["skipped"], exhausted=len(found) < max_counterexamples)
+    report(stats["checked"], found, stats["skipped"], exhausted=(not errors and len(found) < max_counterexamples),
+           undefined=undefined, errors=errors)
     return found

@@ -24,28 +24,79 @@ import time
 from pathlib import Path
 
 from . import paths
-from .audit import audit_project, write_reports, render_text
+from .audit import audit_project, fingerprint_matches, render_text, write_reports
 from .proc import file_lock, lean_memory_mb
 
 LEDGER = "verified_ledger.md"
 LEDGER_JSON = "verified_ledger.json"
 
 
-def link_shared_packages(lean_dir: Path) -> str:
+def _manifest_packages(path: Path) -> dict:
+    manifest = json.loads(path.read_text())
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("packages"), list):
+        raise ValueError("expected a packages list")
+    packages = {}
+    for package in manifest["packages"]:
+        name = package.get("name") if isinstance(package, dict) else None
+        if not isinstance(name, str) or not name or name in packages:
+            raise ValueError(f"invalid or duplicate package name {name!r}")
+        packages[name] = package
+    return packages
+
+
+def link_shared_packages(lean_dir: Path) -> tuple[bool, str]:
     """Reuse the base project's Mathlib checkout and build cache instead of a multi-GB copy."""
-    base = paths.lean_base()
+    base = paths.lean_base().absolute()
     src_pkgs = base / ".lake" / "packages"
     if not src_pkgs.is_dir():
-        return "base project missing: run `qed setup`, then `lake update` inside " + str(lean_dir)
-    for name in ("lake-manifest.json", "lean-toolchain"):
-        if (base / name).exists():
-            shutil.copy(base / name, lean_dir / name)
-    (lean_dir / ".lake").mkdir(exist_ok=True)
+        return False, f"missing shared packages at {src_pkgs}. Run `qed setup` first, then retry `qed link`."
+    standalone = "Build standalone with `lake exe cache get && lake build`."
+    base_tc, project_tc = base / "lean-toolchain", lean_dir / "lean-toolchain"
+    base_manifest, project_manifest = base / "lake-manifest.json", lean_dir / "lake-manifest.json"
     dst = lean_dir / ".lake" / "packages"
-    if dst.is_symlink() or dst.exists():
-        return "packages already present"
-    os.symlink(src_pkgs, dst, target_is_directory=True)
-    return f"linked {dst} -> {src_pkgs}"
+    try:
+        for path in (base_tc, project_tc, base_manifest, project_manifest):
+            if (path.exists() or path.is_symlink()) and not path.is_file():
+                return False, f"expected a file at {path}. {standalone}"
+        if base_tc.exists() and project_tc.exists():
+            shared, local = base_tc.read_text().strip(), project_tc.read_text().strip()
+            if shared != local:
+                return False, f"toolchain mismatch (project: {local}, QED base: {shared}). {standalone}"
+        if project_manifest.exists():
+            try:
+                local_packages = _manifest_packages(project_manifest)
+                shared_packages = _manifest_packages(base_manifest)
+            except (ValueError, OSError) as e:
+                return False, f"cannot compare lake-manifest.json files: {e}. {standalone}"
+            mismatched = []
+            for name, local_pkg in local_packages.items():
+                shared_pkg = shared_packages.get(name, {})
+                if (not local_pkg.get("rev") or local_pkg["rev"] != shared_pkg.get("rev")
+                        or ("type" in local_pkg and "type" in shared_pkg and local_pkg["type"] != shared_pkg["type"])):
+                    mismatched.append(name)
+            if mismatched:
+                return False, f"manifest mismatch for {', '.join(mismatched)}. {standalone}"
+
+        already_linked = dst.is_symlink()
+        if already_linked:
+            if not dst.exists() or dst.resolve() != src_pkgs.resolve():
+                return False, f"{dst} already points to {os.readlink(dst)}"
+        elif dst.exists():
+            return False, f"{dst} already exists locally. Refusing to replace it or overwrite lake-manifest.json."
+        elif (dst.parent.exists() or dst.parent.is_symlink()) and not dst.parent.is_dir():
+            return False, f"expected a directory at {dst.parent}"
+
+        for src, dest in ((base_manifest, project_manifest), (base_tc, project_tc)):
+            if src.is_file() and not dest.exists():
+                with src.open("rb") as source, dest.open("xb") as target:
+                    shutil.copyfileobj(source, target)
+        if already_linked:
+            return True, f"already linked {dst} -> {src_pkgs}"
+        dst.parent.mkdir(exist_ok=True)
+        os.symlink(src_pkgs, dst, target_is_directory=True)
+    except (OSError, UnicodeError) as e:
+        return False, f"cannot link shared packages: {e}"
+    return True, f"linked {dst} -> {src_pkgs}"
 
 
 def cmd_link(args) -> int:
@@ -54,14 +105,9 @@ def cmd_link(args) -> int:
     if not (project / "lakefile.toml").exists() and not (project / "lakefile.lean").exists():
         print(f"qed link: {project} is not a Lake project")
         return 2
-    base_tc = (paths.lean_base() / "lean-toolchain")
-    if base_tc.exists() and (project / "lean-toolchain").exists() and \
-            base_tc.read_text().strip() != (project / "lean-toolchain").read_text().strip():
-        print(f"qed link: toolchain mismatch (project: {(project / 'lean-toolchain').read_text().strip()}, "
-              f"QED base: {base_tc.read_text().strip()}); build it standalone with `lake exe cache get && lake build`")
-        return 1
-    print(link_shared_packages(project))
-    return 0
+    ok, msg = link_shared_packages(project)
+    print(msg)
+    return 0 if ok else 1
 
 
 def cmd_init(args) -> int:
@@ -87,8 +133,8 @@ def cmd_init(args) -> int:
     lf = lean_dir / "lakefile.toml"
     if lf.exists() and mem:
         lf.write_text(lf.read_text().replace('"-M6144"', f'"-M{mem}"'))
-    msg = link_shared_packages(lean_dir)
-    out = {"ok": True, "workspace": str(ws), "lean_project": str(lean_dir), "packages": msg}
+    ok, msg = link_shared_packages(lean_dir)
+    out = {"ok": True, "workspace": str(ws), "lean_project": str(lean_dir), "packages": msg, "packages_linked": ok}
     if args.json:
         print(json.dumps(out, indent=2))
     else:
@@ -137,14 +183,16 @@ def _ledger(args, ws: Path) -> int:
             print("qed ledger exclude: need --claim TEXT and --evidence <falsify log .json>")
             return 2
         log = json.loads(ev.read_text())
-        if log.get("verdict") != "counterexample_found" or not log.get("counterexamples"):
-            print(f"REFUSED: {ev.name} does not contain a counterexample (verdict: {log.get('verdict')})")
+        valid_cxs = [c for c in (log.get("counterexamples") or []) if not (isinstance(c, dict) and "_error" in c)]
+        if log.get("verdict") != "counterexample_found" or log.get("errors") or not valid_cxs:
+            print(f"REFUSED: {ev.name} must report counterexample_found with a clean counterexample and no errors "
+                  f"(verdict: {log.get('verdict')})")
             return 1
         try:
             rel = str(ev.relative_to(ws))
         except ValueError:
             rel = str(ev)
-        entry = {"claim": args.claim, "evidence": rel, "counterexample": log["counterexamples"][0],
+        entry = {"claim": args.claim, "evidence": rel, "counterexample": valid_cxs[0],
                  "excluded_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
         ledger.setdefault("excluded", [])
         ledger["excluded"] = [e for e in ledger["excluded"] if e["evidence"] != rel] + [entry]
@@ -161,13 +209,14 @@ def _ledger(args, ws: Path) -> int:
         report = audit_project(project, args.theorem, use_lock=False, targets_only=True)
         if not report["ok"]:
             print(json.dumps(report, indent=2, ensure_ascii=False) if args.json else
-                  "REFUSED: the lemma did not pass the audit, so it stays out of the ledger.\n" + render_text(report))
+                  f"REFUSED: audit verdict {report['verdict']}.\n" + render_text(report))
             return 1
         known = {e["theorem"]: e for e in ledger["entries"]}
         added = []
         for t in report["targets"]:
             entry = {"theorem": t["name"], "module": t["module"], "statement": t["statement"],
-                     "fingerprint": t["fingerprint"], "axioms": t["axioms"], "note": args.note,
+                     "fingerprint": t["fingerprint"], "fingerprint_version": t["fingerprint_version"],
+                     "axioms": t["axioms"], "note": args.note,
                      "raw_print_axioms": t["raw_print_axioms"], "verified_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                      "lean_toolchain": report.get("lean_toolchain"), "mathlib": report.get("mathlib")}
             if t["name"] in known:
@@ -187,7 +236,7 @@ def _ledger(args, ws: Path) -> int:
     report = audit_project(project, names, use_lock=False, targets_only=True)
     now = {t["name"]: t for t in report["targets"]}
     drift = [e["theorem"] for e in ledger["entries"]
-             if not now.get(e["theorem"], {}).get("exists") or now[e["theorem"]]["fingerprint"] != e["fingerprint"]]
+             if not now.get(e["theorem"], {}).get("exists") or not fingerprint_matches(e, now[e["theorem"]])]
     ok = report["ok"] and not drift
     write_reports(report, ws / "verdicts" / "ledger-audit")
     if args.json:

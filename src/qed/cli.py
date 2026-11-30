@@ -56,6 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument("--json", action="store_true")
         if name == "lock":
             s.add_argument("--force", action="store_true", help="overwrite an existing lock for the same theorem")
+            s.add_argument("--migrate", action="store_true", help="verify and upgrade existing locks (default: all locked targets)")
         else:
             s.add_argument("--no-lock", action="store_true", help="skip statement-integrity (for ledger lemmas with no locked statement)")
             s.add_argument("--targets-only", action="store_true",

@@ -8,13 +8,45 @@ import tempfile
 from pathlib import Path
 
 from . import paths
-from .proc import default_build_jobs, default_rss_budget_mb, lean_memory_mb, run, total_ram_gb, which
+from .audit import project_modules, uncached_imports
+from .proc import default_build_jobs, default_rss_budget_mb, file_lock, lean_memory_mb, run, total_ram_gb, which
 
 
 def _check(checks: list, cid: str, ok: bool, detail: str, fix: str = "", required: bool = True) -> bool:
     checks.append({"id": cid, "ok": bool(ok), "required": required, "detail": detail,
                    **({"fix": fix} if (fix and not ok) else {})})
     return ok
+
+
+def _check_mathlib_build(checks: list, base: Path) -> None:
+    mods = project_modules(base)
+    missing = uncached_imports(base, mods)
+    if missing:
+        missing_mods = sorted({d["module"] for d in missing})
+        if missing_mods == ["(dependencies)"]:
+            detail = "project dependencies are missing (.lake/packages); refusing source build"
+            fix = "qed setup"
+        else:
+            detail = f"missing precompiled Mathlib cache for: {', '.join(missing_mods)} (refusing source build)"
+            fix = f"cd {base} && lake exe cache get {' '.join(missing_mods)}"
+        _check(checks, "lean:mathlib_build", False, detail, fix)
+        return
+
+    shutil.rmtree(base / ".lake" / "build", ignore_errors=True)
+    rss_cap = default_rss_budget_mb()
+    b = run(["lake", "build", "Research"], cwd=base, timeout=1800, max_rss_mb=rss_cap)
+    tail = (b.text.strip().splitlines() or ["ok"])[-1]
+    _check(checks, "lean:mathlib_build", b.ok, f"smoke theorem built in {b.seconds:.1f}s" if b.ok else tail,
+           "cd " + str(base) + " && lake exe cache get && lake build")
+    if b.ok:
+        with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
+            f.write("import Research.Basic\n#print axioms Research.doctor_smoke\n")
+        mem = lean_memory_mb()
+        a = run(["lake", "env", "lean", *(["-M", str(mem)] if mem else []), f.name],
+                cwd=base, timeout=600, max_rss_mb=(mem + 1024) if mem else rss_cap)
+        Path(f.name).unlink(missing_ok=True)
+        _check(checks, "lean:axiom_audit", a.ok and "sorryAx" not in a.out and "depends on axioms" in a.out,
+               " ".join(a.out.split())[:200] or a.text[-200:], "qed setup")
 
 
 def collect(quick: bool = False) -> dict:
@@ -40,22 +72,8 @@ def collect(quick: bool = False) -> dict:
         rev = man.get("mathlib", {}).get("inputRev") or man.get("mathlib", {}).get("rev", "?")
         _check(checks, "lean:mathlib", ml.is_dir(), f"mathlib @ {rev}" if ml.is_dir() else "not cloned", "qed setup")
         if not quick and ml.is_dir():
-            # Clean rebuild of the smoke-test module only (Mathlib itself comes from cache).
-            shutil.rmtree(base / ".lake" / "build", ignore_errors=True)
-            rss_cap = default_rss_budget_mb()
-            b = run(["lake", "build", "Research"], cwd=base, timeout=1800, max_rss_mb=rss_cap)
-            tail = (b.text.strip().splitlines() or ["ok"])[-1]
-            _check(checks, "lean:mathlib_build", b.ok, f"smoke theorem built in {b.seconds:.1f}s" if b.ok else tail,
-                   "cd " + str(base) + " && lake exe cache get && lake build")
-            if b.ok:
-                with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
-                    f.write("import Research.Basic\n#print axioms Research.doctor_smoke\n")
-                mem = lean_memory_mb()
-                a = run(["lake", "env", "lean", *(["-M", str(mem)] if mem else []), f.name],
-                        cwd=base, timeout=600, max_rss_mb=(mem + 1024) if mem else rss_cap)
-                Path(f.name).unlink(missing_ok=True)
-                _check(checks, "lean:axiom_audit", a.ok and "sorryAx" not in a.out and "depends on axioms" in a.out,
-                       " ".join(a.out.split())[:200] or a.text[-200:], "qed setup")
+            with file_lock(base / ".lake" / "qed-audit.lock"):
+                _check_mathlib_build(checks, base)
     else:
         _check(checks, "lean:toolchain", False, "lake not found", "qed setup")
 

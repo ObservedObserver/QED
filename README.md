@@ -58,7 +58,7 @@ qed search factorial lt pow
 qed search --check Nat.factorial_lt Nat.pow_succ
 
 # 4. Let the auditor decide
-qed audit                      # ACCEPTED or REJECTED, with structured diagnostics
+qed audit                      # ACCEPTED (0), REJECTED (1), or INCOMPLETE (2)
 
 # 5. Build an honest manuscript
 qed paper init                 # fill paper/sections/*.tex
@@ -77,6 +77,8 @@ qed paper build                # -> paper/paper.pdf (verification claims generat
 | `axioms` | any axiom beyond `propext`, `Classical.choice`, `Quot.sound` (or any custom project axiom) |
 | `statement_integrity` | a theorem that was weakened, restricted, renamed, or whose underlying *definitions* or *instances* were silently altered after `qed lock` |
 | `kernel_replay` | environment tampering (`leanchecker` independently replays every compiled module in a fresh kernel) |
+
+If `leanchecker` is unavailable, crashes, times out, or exceeds its memory budget, the audit returns `INCOMPLETE` (exit 2). Any failed check takes precedence and returns `REJECTED` (exit 1). Only `ACCEPTED` (exit 0) admits a lemma to the ledger or allows the paper to build.
 
 Compiler errors are normalized into structured categories (`missing_import`, `unknown_identifier`, `type_mismatch`, `instance_failed`, `tactic_failed`, `syntax_error`, `timeout`) with actionable hints.
 
@@ -163,7 +165,7 @@ More in [docs/architecture.md](docs/architecture.md). The skills are plain Markd
 ## Development
 
 ```bash
-scripts/test.sh        # ~2 minutes; 69 unit & adversarial tests (needs Lean toolchain, not Mathlib)
+scripts/test.sh        # ~3 minutes; 97 unit & adversarial tests (needs Lean toolchain, not Mathlib)
 ```
 
 ## License

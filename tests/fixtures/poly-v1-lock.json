@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "targets": {
+    "Fixture.poly": {
+      "fingerprint": "sha256:e51db46b8de2567c98d3498177fa38f5ff78878266f6bed830f10a7a4156ddca",
+      "statement": "∀ {α : Type u} (x : α), x = x",
+      "depends_on_definitions": [],
+      "module": "Fixture.Main",
+      "locked_at": "2026-11-29T23:00:52-0800"
+    }
+  }
+}

@@ -18,6 +18,10 @@ Requires the `qed` CLI (`qed doctor` must pass; if it does not, use the `qed-set
    `qed ledger exclude`, which requires a counterexample on file. Never edit the ledger by hand.
 2. **Exit code 0 from the compiler is not a proof.** Only `qed audit` → `ACCEPTED` is: clean build,
    no `sorryAx`, standard axioms only, statement identical to the locked one, kernel replay.
+   `ACCEPTED` (exit 0) admits the result. `REJECTED` (exit 1) means a check failed.
+   If `leanchecker` is unavailable, crashes, times out, or exceeds its memory budget
+   and no check failed, the verdict is `INCOMPLETE` (exit 2). Resolve the replay issue
+   and rerun the audit before recording the theorem as proved.
 3. **The target statement is locked before anyone tries to prove it** (`qed lock`) and is never
    edited afterwards. If the statement turns out to be false or wrong, stop, record why, and
    ask the user before locking a new one. Never use `qed lock --force` on your own.
