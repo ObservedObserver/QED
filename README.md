@@ -4,7 +4,7 @@
 
 Coding agents are great at writing plausible-sounding math proofs. QED puts the **Lean 4 kernel** in charge: one setup command wires Claude Code, Codex, Antigravity, or Cursor into a shared precompiled Mathlib cache, memory-safe local builds, Python/SymPy counterexample search, a 6-gate anti-cheating auditor, and an arXiv LaTeX pipeline that only claims what the kernel actually verified.
 
-> Status: v0.1, early. Tested on macOS (Apple silicon) with Lean `v4.36.0` / Mathlib `v4.36.0`. Linux is supported by design but untested.
+> Status: v0.1, early. Tested in CI on Linux (`ubuntu-latest`) and macOS (Apple silicon) with Lean `v4.36.0` / Mathlib `v4.36.0`.
 
 ## Why QED exists
 
@@ -165,7 +165,10 @@ More in [docs/architecture.md](docs/architecture.md). The skills are plain Markd
 ## Development
 
 ```bash
-scripts/test.sh        # ~3 minutes; 97 unit & adversarial tests (needs Lean toolchain, not Mathlib)
+scripts/test.sh                  # ~3 minutes; 101 unit & adversarial tests (needs Lean toolchain, not Mathlib)
+scripts/test.sh --strict         # fail instead of skipping if Lean, npm, or Unicode LaTeX is missing
+scripts/verify-npm-package.sh    # pack tarball, verify manifest, run installed CLI outside the checkout
+scripts/verify-mathlib-e2e.sh    # full Mathlib setup, doctor, lock/ledger/audit/paper & historical example check
 ```
 
 ## License
