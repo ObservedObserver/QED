@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +16,46 @@ WORKSPACE_DIRNAME = ".math-research"
 
 def qed_home() -> Path:
     return Path(os.environ.get("QED_HOME", "~/.qed")).expanduser()
+
+
+def app_dir() -> Path:
+    return qed_home() / "app"
+
+
+def install_manifest() -> Path:
+    return qed_home() / "install.json"
+
+
+def bin_dir() -> Path:
+    return Path(os.environ.get("QED_BIN_DIR", "~/.local/bin")).expanduser()
+
+
+def user_path_dirs(exclude_dirs: tuple[Path, ...] = (), *, persistent=False):
+    path = os.environ.get("PATH")
+    if not path:
+        return
+    excluded = {d.resolve() for d in exclude_dirs}
+    for entry in path.split(os.pathsep):
+        directory = Path(entry or ".")
+        try:
+            resolved = directory.resolve()
+        except (OSError, RuntimeError):
+            continue
+        if persistent and any(p.parts[-2:] == ("node_modules", ".bin") or "_npx" in p.parts
+                              or "/.claude/plugins/" in f"/{p.as_posix()}/"
+                              or "/plugins/cache/" in f"/{p.as_posix()}/"
+                              for p in (directory, resolved)):
+            continue
+        if resolved not in excluded:
+            yield directory, resolved
+
+
+def user_which(name: str, exclude_dirs: tuple[Path, ...] = (), *, persistent=False) -> str | None:
+    for directory, _ in user_path_dirs(exclude_dirs, persistent=persistent):
+        candidate = shutil.which(name, path=str(directory))
+        if candidate:
+            return candidate
+    return None
 
 
 def lean_base() -> Path:

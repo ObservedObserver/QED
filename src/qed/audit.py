@@ -126,8 +126,8 @@ def uncached_imports(project: Path, mods: dict[str, Path]) -> list[dict]:
         # Dependencies declared but not present: Lake would clone and compile them from scratch.
         return [{"file": lakefile.name, "line": 1, "col": 0, "severity": "error", "category": "missing_import", "module": "(dependencies)",
                  "message": "the project's dependencies are not installed (.lake/packages is missing); refusing to let Lake clone and build them",
-                 "hint": f"Run `qed link {project}` to reuse the Mathlib installed by `qed setup`, or build standalone with "
-                         "`lake exe cache get && lake build` (downloads the full Mathlib cache, ~7 GB)."}]
+                 "hint": f"Run `qed link {project}` to reuse the Mathlib installed by `qed setup`, then fetch compiled modules with "
+                         "`qed cache get Mathlib.Tactic` or `qed cache get --all`."}]
     roots = {}
     for pkg in pkgs.iterdir():
         if pkg.is_dir():
@@ -149,9 +149,7 @@ def uncached_imports(project: Path, mods: dict[str, Path]) -> list[dict]:
                 missing.append({"file": str(f.relative_to(project)), "line": ln, "col": 0, "severity": "error",
                                 "category": "missing_import", "module": name,
                                 "message": f"import {name}: no precompiled cache for this module (building it from source is refused)",
-                                "hint": f"Import only the modules you need, or fetch the cache: `qed setup --mathlib-modules \"{name}\"` "
-                                        f"(equivalently `lake exe cache get {name}` in the QED base project). "
-                                        "`import Mathlib` needs the full cache (~7 GB)."})
+                                "hint": f"Fetch this module with `qed cache get {name}`. For the full cache use `qed cache get --all`."})
     return missing
 
 

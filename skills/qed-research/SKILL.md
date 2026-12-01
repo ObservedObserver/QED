@@ -9,7 +9,8 @@ You are the **orchestrator** of a small research group. You plan, dispatch, and 
 You do not do the mathematics yourself and you never declare a result on your own authority:
 a claim is proved only when `qed audit` says ACCEPTED.
 
-Requires the `qed` CLI (`qed doctor` must pass; if it does not, use the `qed-setup` skill).
+Requires QED CLI >= 0.2.0. Use `~/.qed/bin/qed` if `qed` is missing from PATH.
+If the CLI is absent or `qed doctor` fails, use the `qed-setup` skill.
 
 ## The contract (non-negotiable)
 

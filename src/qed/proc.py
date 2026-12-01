@@ -5,13 +5,17 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import os
+import re
+import selectors
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 from .paths import tool_env
 
@@ -50,6 +54,37 @@ def _kill_pgid(pid: int) -> None:
             pass
 
 
+def _darwin_group_rss(pgid: int) -> int:
+    """Sample just our child's group on macOS hosts that disallow executing ps."""
+    import ctypes
+
+    class RUsageV0(ctypes.Structure):
+        # Darwin sys/resource.h, struct rusage_info_v0 (RUSAGE_INFO_V0).
+        _fields_ = [("uuid", ctypes.c_ubyte * 16)] + [
+            (field, ctypes.c_uint64) for field in (
+                "user_time", "system_time", "pkg_idle_wkups", "interrupt_wkups", "pageins",
+                "wired_size", "resident_size", "phys_footprint", "proc_start_abstime", "proc_exit_abstime",
+            )
+        ]
+
+    lib = ctypes.CDLL("/usr/lib/libproc.dylib")
+    lib.proc_listpids.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_int]
+    lib.proc_listpids.restype = ctypes.c_int
+    lib.proc_pid_rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+    lib.proc_pid_rusage.restype = ctypes.c_int
+    group_only = 2  # PROC_PGRP_ONLY in sys/proc_info.h
+    size = lib.proc_listpids(group_only, pgid, None, 0)
+    pid_size = ctypes.sizeof(ctypes.c_int)
+    pids = (ctypes.c_int * (max(size, 0) // pid_size + 16))()
+    size = lib.proc_listpids(group_only, pgid, pids, ctypes.sizeof(pids))
+    rss = 0
+    for pid in pids[:max(size, 0) // pid_size]:
+        usage = RUsageV0()
+        if lib.proc_pid_rusage(pid, 0, ctypes.byref(usage)) == 0:
+            rss += usage.resident_size
+    return rss // (1024 ** 2)
+
+
 def pgid_rss_mb(pgid: int) -> int:
     """Total resident memory (MiB) of all processes in process group `pgid` (macOS/Linux)."""
     try:
@@ -57,7 +92,9 @@ def pgid_rss_mb(pgid: int) -> int:
             ["ps", "-eo", "pgid=,rss="],
             stderr=subprocess.DEVNULL, text=True, timeout=2.0,
         )
-    except Exception:
+    except PermissionError:
+        return _darwin_group_rss(pgid) if sys.platform == "darwin" else 0
+    except (OSError, subprocess.SubprocessError):
         return 0
     total_kb = 0
     target = str(pgid)
@@ -71,110 +108,155 @@ def pgid_rss_mb(pgid: int) -> int:
     return total_kb // 1024
 
 
-def run(cmd, cwd: Path | str | None = None, timeout: float | None = None,
-        env: dict | None = None, stdin: str | None = None,
-        max_rss_mb: int | None = None, poll_interval: float = 0.35) -> Result:
-    cmd = [str(c) for c in cmd]
-    t0 = time.time()
-    try:
-        p = subprocess.Popen(
-            cmd, cwd=str(cwd) if cwd else None, env=tool_env(env),
-            stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            errors="replace", start_new_session=True,
-        )
-    except FileNotFoundError as e:
-        return Result(cmd, 127, "", f"command not found: {e.filename}", 0.0)
-
-    if not max_rss_mb or max_rss_mb <= 0:
-        try:
-            out, err = p.communicate(stdin, timeout=timeout)
-            return Result(cmd, p.returncode, out, err, time.time() - t0)
-        except subprocess.TimeoutExpired:
-            _kill_pgid(p.pid)
-            out, err = p.communicate()
-            return Result(cmd, -9, out or "", err or "", time.time() - t0, timed_out=True)
-
-    # Monitored path: drain pipes asynchronously while polling process-group RSS and wall-clock timeout.
-    buf_out: list[str] = []
-    buf_err: list[str] = []
-
-    def _drain(stream, bucket):
-        try:
-            bucket.append(stream.read())
-        except Exception:
-            pass
-        finally:
-            try:
-                stream.close()
-            except Exception:
-                pass
-
-    t_out = threading.Thread(target=_drain, args=(p.stdout, buf_out), daemon=True)
-    t_err = threading.Thread(target=_drain, args=(p.stderr, buf_err), daemon=True)
-    t_out.start()
-    t_err.start()
-    if stdin is not None and p.stdin is not None:
-        def _feed():
-            try:
-                p.stdin.write(stdin)
-            except Exception:
-                pass
-            finally:
+def _monitor(p, stdin, started, timeout, max_rss_mb, poll_interval, on_output):
+    """Drain both pipes even when a child writes progress without newlines."""
+    streams = [s for s in (p.stdout, p.stderr) if s is not None]
+    output = {s: bytearray() for s in streams}
+    pending = {s: b"" for s in streams}
+    ended_with_cr = set()
+    data = memoryview((stdin or "").encode())
+    timed_out = memory_exceeded = False
+    peak = 0
+    next_sample = started
+    with selectors.DefaultSelector() as selector:
+        for stream in streams:
+            os.set_blocking(stream.fileno(), False)
+            selector.register(stream, selectors.EVENT_READ)
+        if p.stdin:
+            if data:
+                os.set_blocking(p.stdin.fileno(), False)
+                selector.register(p.stdin, selectors.EVENT_WRITE)
+            else:
+                p.stdin.close()
+        while selector.get_map() or p.poll() is None:
+            now = time.monotonic()
+            if timeout is not None and now - started >= timeout:
+                timed_out = True
+            if max_rss_mb and now >= next_sample:
+                peak = max(peak, pgid_rss_mb(p.pid))
+                memory_exceeded = peak > max_rss_mb
+                next_sample = now + poll_interval
+            if timed_out or memory_exceeded:
+                _kill_pgid(p.pid)
+                break
+            delay = min(0.25, poll_interval)
+            if timeout is not None:
+                delay = min(delay, max(0, started + timeout - now))
+            for key, event in selector.select(delay):
+                stream = key.fileobj
+                if event == selectors.EVENT_WRITE:
+                    try:
+                        count = os.write(key.fd, data[:4096])
+                        data = data[count:]
+                    except BrokenPipeError:
+                        data = b""
+                    if not data:
+                        selector.unregister(stream)
+                        stream.close()
+                    continue
                 try:
-                    p.stdin.close()
-                except Exception:
-                    pass
-        threading.Thread(target=_feed, daemon=True).start()
+                    chunk = os.read(key.fd, 65536)
+                except BlockingIOError:
+                    continue
+                if not chunk:
+                    selector.unregister(stream)
+                    continue
+                output[stream].extend(chunk)
+                if on_output:
+                    # A CR finishes a progress line immediately. Treat a following
+                    # LF as part of CRLF even when it arrives in the next read.
+                    if stream in ended_with_cr:
+                        chunk = chunk.removeprefix(b"\n")
+                        ended_with_cr.remove(stream)
+                    if chunk.endswith(b"\r"):
+                        ended_with_cr.add(stream)
+                    lines = re.split(b"\r\n|[\r\n]", pending[stream] + chunk)
+                    pending[stream] = lines.pop()
+                    for line in lines:
+                        on_output(line.decode(errors="replace"))
+    for tail in pending.values():
+        if on_output and tail:
+            on_output(tail.decode(errors="replace"))
+    p.wait()
+    return (output[p.stdout], output.get(p.stderr, b""), timed_out, memory_exceeded, peak)
 
-    timed_out = False
-    mem_exceeded = False
-    peak_rss = 0
-    deadline = (t0 + timeout) if timeout is not None else None
-    while True:
-        rss = pgid_rss_mb(p.pid)
-        if rss > peak_rss:
-            peak_rss = rss
-        if rss > max_rss_mb:
-            mem_exceeded = True
+
+@contextlib.contextmanager
+def _process_group(cmd, cwd, env, **stdio):
+    """Own the child group from launch through signal cleanup. Yield None for a missing command."""
+    previous = {}
+    p = None
+    interrupted = None
+
+    def interrupt(signum, frame):
+        nonlocal interrupted
+        interrupted = signum
+        if p is not None:
+            if signum == signal.SIGINT:
+                raise KeyboardInterrupt
+            raise SystemExit(128 + signum)
+
+    try:
+        if threading.current_thread() is threading.main_thread():
+            for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+                previous[sig] = signal.signal(sig, interrupt)
+        try:
+            p = subprocess.Popen(cmd, cwd=cwd, env=tool_env(env), start_new_session=True, **stdio)
+        except FileNotFoundError:
+            yield None
+            return
+        if interrupted:
+            interrupt(interrupted, None)
+        yield p
+    except BaseException:
+        if p is not None:
             _kill_pgid(p.pid)
             p.wait()
-            break
-        wait_for = poll_interval
-        if deadline is not None:
-            rem = deadline - time.time()
-            if rem <= 0:
+        raise
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+        if p is not None:
+            for pipe in (p.stdin, p.stdout, p.stderr):
+                if pipe:
+                    with contextlib.suppress(OSError):
+                        pipe.close()
+
+
+def run(cmd, cwd: Path | str | None = None, timeout: float | None = None,
+        env: dict | None = None, stdin: str | None = None,
+        max_rss_mb: int | None = None, poll_interval: float = 0.35,
+        on_output: Callable[[str], None] | None = None, combine_stderr: bool = False) -> Result:
+    cmd = [str(c) for c in cmd]
+    started = time.monotonic()
+    with _process_group(cmd, cwd, env, stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT if combine_stderr else subprocess.PIPE) as p:
+        if p is None:
+            return Result(cmd, 127, "", f"command not found: {cmd[0]}", 0.0)
+        timed_out = exceeded = False
+        peak = 0
+        if on_output or (max_rss_mb and max_rss_mb > 0):
+            out, err, timed_out, exceeded, peak = _monitor(
+                p, stdin, started, timeout, max_rss_mb, poll_interval, on_output)
+        else:
+            try:
+                out, err = p.communicate(stdin.encode() if stdin is not None else None, timeout=timeout)
+            except subprocess.TimeoutExpired:
                 timed_out = True
                 _kill_pgid(p.pid)
-                p.wait()
-                break
-            wait_for = min(wait_for, rem)
-        try:
-            p.wait(timeout=wait_for)
-            break
-        except subprocess.TimeoutExpired:
-            continue
-
-    t_out.join(timeout=5.0)
-    t_err.join(timeout=5.0)
-    out = "".join(buf_out)
-    err = "".join(buf_err)
-    if mem_exceeded:
-        note = (f"\n[qed] killed process group: resident memory {peak_rss} MiB exceeded "
-                f"budget {max_rss_mb} MiB (override with QED_MAX_RSS_MB)\n")
-        err = (err + note) if err else note.lstrip("\n")
-    rc = -9 if (timed_out or mem_exceeded) else p.returncode
-    return Result(cmd, rc, out, err, time.time() - t0,
-                  timed_out=timed_out, memory_exceeded=mem_exceeded, peak_rss_mb=peak_rss)
+                out, err = p.communicate()
+        out = out.decode(errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+        err = (err or b"").decode(errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+        if exceeded:
+            err += f"\n[qed] killed process group: resident memory {peak} MiB exceeded budget {max_rss_mb} MiB (override with QED_MAX_RSS_MB)\n"
+        return Result(cmd, -9 if timed_out or exceeded else p.returncode, out, err,
+                      time.monotonic() - started, timed_out, exceeded, peak)
 
 
 def stream(cmd, cwd: Path | str | None = None, env: dict | None = None) -> int:
     """Run a command with inherited stdio (for long installs the user should see)."""
-    try:
-        return subprocess.call([str(c) for c in cmd], cwd=str(cwd) if cwd else None,
-                               env=tool_env(env))
-    except FileNotFoundError:
-        return 127
+    with _process_group(cmd, cwd, env) as p:
+        return p.wait() if p is not None else 127
 
 
 @contextlib.contextmanager
@@ -182,7 +264,7 @@ def file_lock(path: Path):
     """Exclusive advisory lock. Serializes audits of one project and writes to one ledger,
     so that parallel agents cannot delete each other's build outputs or lose ledger entries."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w") as fh:
+    with open(path, "a") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)
         try:
             yield

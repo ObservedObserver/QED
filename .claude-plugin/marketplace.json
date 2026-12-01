@@ -1,0 +1,21 @@
+{
+  "name": "qed",
+  "owner": {
+    "name": "Elwynn Chen"
+  },
+  "metadata": {
+    "description": "Official QED plugin marketplace for machine-checked mathematical research in Lean 4."
+  },
+  "plugins": [
+    {
+      "name": "qed",
+      "description": "Local Lean 4 verification, SymPy counterexample search, 6-gate anti-cheating audit, and arXiv PDF generation for coding agents.",
+      "author": {
+        "name": "Elwynn Chen"
+      },
+      "homepage": "https://github.com/ObservedObserver/QED#readme",
+      "category": "science",
+      "source": "./"
+    }
+  ]
+}

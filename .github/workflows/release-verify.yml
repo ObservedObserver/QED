@@ -2,8 +2,7 @@ name: Release Verify
 
 'on':
   workflow_dispatch:
-  push:
-    tags: ['v*']
+  workflow_call:
   schedule:
     - cron: '0 6 * * 0'
 

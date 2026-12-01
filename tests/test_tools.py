@@ -46,6 +46,14 @@ class Lexer(unittest.TestCase):
 
 
 class Falsify(unittest.TestCase):
+    def test_carriage_return_before_counterexample(self):
+        with tempfile.TemporaryDirectory() as d:
+            script = Path(d) / "check.py"
+            script.write_text("print('checked 2 cases\\rCOUNTEREXAMPLE n=2')\n")
+            rc, out, err = qed("falsify", str(script), "--json")
+        self.assertEqual(rc, 1, err)
+        self.assertEqual(json.loads(out)["verdict"], "counterexample_found")
+
     def test_finds_counterexample(self):
         rc, out, _ = qed("falsify", "--forall", "n=range(1,30)", "--claim", "2*factorial(n) < n**n", "--json")
         r = json.loads(out)
@@ -444,6 +452,48 @@ class SourceBuildGuard(unittest.TestCase):
 
 
 class MemoryGuard(unittest.TestCase):
+    def test_monitor_retries_a_nonblocking_read_and_normalizes_both_streams(self):
+        from qed import proc
+        read = os.read
+        retried = False
+
+        def read_once_unavailable(fd, size):
+            nonlocal retried
+            if not retried and not os.get_blocking(fd):
+                retried = True
+                raise BlockingIOError
+            return read(fd, size)
+
+        code = "import os; os.write(1, b'a\\r\\nb\\rc'); os.write(2, b'd\\re\\r\\nf')"
+        with patch.object(os, "read", side_effect=read_once_unavailable):
+            result = proc.run([sys.executable, "-c", code], on_output=lambda line: None)
+        self.assertTrue(retried)
+        self.assertEqual((result.rc, result.out, result.err), (0, "a\nb\nc", "d\ne\nf"))
+
+    def test_pipe_close_error_preserves_completed_result(self):
+        from qed import proc
+        spawn = subprocess.Popen
+
+        def spawn_with_close_error(*args, **kwargs):
+            child = spawn(*args, **kwargs)
+            close = child.stdout.close
+
+            def fail_close():
+                close()
+                raise OSError("pipe close failed")
+
+            child.stdout.close = fail_close
+            return child
+
+        with patch.object(subprocess, "Popen", side_effect=spawn_with_close_error):
+            result = proc.run([sys.executable, "-c", "print('done')"], on_output=lambda line: None)
+        self.assertEqual((result.rc, result.out), (0, "done\n"))
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS libproc ABI")
+    def test_darwin_group_rss_reads_current_group(self):
+        from qed import proc
+        self.assertGreater(proc._darwin_group_rss(os.getpgrp()), 0)
+
     def test_topo_order_places_dependencies_before_dependents(self):
         from qed import audit
         with tempfile.TemporaryDirectory() as d:

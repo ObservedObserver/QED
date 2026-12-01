@@ -6,10 +6,13 @@ import argparse
 import importlib
 
 from . import __version__
+from .harnesses import HARNESSES
 
 # name -> (module, function, help)
 COMMANDS = {
     "setup": ("setup_cmd", "cmd_setup", "register skills with coding agents and bootstrap Lean/Mathlib/Python/LaTeX"),
+    "uninstall": ("setup_cmd", "cmd_uninstall", "remove QED tools and installed skills"),
+    "cache": ("cache_cmd", "cmd_cache", "download or inspect the shared Mathlib cache"),
     "doctor": ("doctor", "cmd_doctor", "verify the local toolchain end to end"),
     "init": ("workspace", "cmd_init", "create a .math-research/ workspace with a Lean project"),
     "link": ("workspace", "cmd_link", "give an existing Lake project the shared Mathlib of the QED base project"),
@@ -24,16 +27,37 @@ COMMANDS = {
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="qed", description="QED: local harness for machine-checked mathematical research.")
+    p = argparse.ArgumentParser(prog="qed", description="QED: local harness for machine-checked mathematical research.",
+                                epilog="Quick start: npx qed-agents setup   (or qed doctor)")
     p.add_argument("--version", action="version", version=f"qed {__version__}")
     sub = p.add_subparsers(dest="command", metavar="<command>")
 
     s = sub.add_parser("setup", help=COMMANDS["setup"][2])
     s.add_argument("--dry-run", action="store_true", help="show what would be done without changing anything")
-    s.add_argument("--agents", help="auto (default) | all | none | comma list of: claude,codex,antigravity,cursor,agents")
+    agent_help = "auto | all | none | comma list of: " + ",".join(HARNESSES)
+    s.add_argument("-y", "--yes", action="store_true", help="accept defaults without interactive prompts")
+    group = s.add_mutually_exclusive_group()
+    group.add_argument("--add-path", dest="add_path", action="store_true", default=None, help="update your shell profile")
+    group.add_argument("--no-add-path", dest="add_path", action="store_false", help="leave your shell profile alone")
+    s.add_argument("--agents", default=None, help=agent_help + " (default: auto)")
+    s.add_argument("--profile", choices=("quick", "full"), help="Mathlib cache scope (default: quick, Mathlib.Tactic)")
+    s.add_argument("--force", action="store_true", help="allow replacement of a newer installed runtime")
     s.add_argument("--skip", help="comma list of steps to skip: agents,cli,lean,python,latex,doctor")
     s.add_argument("--mathlib-modules", help="only fetch cache for these Mathlib modules and their imports (saves disk)")
     s.add_argument("--json", action="store_true")
+
+    s = sub.add_parser("uninstall", help=COMMANDS["uninstall"][2])
+    s.add_argument("--agents", default="all", help=agent_help + " (default: all)")
+    s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--purge", action="store_true", help="also remove backups and the managed Lean base")
+    s.add_argument("--json", action="store_true")
+
+    cache = sub.add_parser("cache", help=COMMANDS["cache"][2]).add_subparsers(dest="action", required=True)
+    s = cache.add_parser("get", help="download precompiled modules")
+    s.add_argument("modules", nargs="*")
+    s.add_argument("--all", action="store_true", help="download the full Mathlib cache")
+    s.add_argument("--json", action="store_true")
+    cache.add_parser("status", help="show cache scope and size").add_argument("--json", action="store_true")
 
     s = sub.add_parser("doctor", help=COMMANDS["doctor"][2])
     s.add_argument("--quick", action="store_true", help="skip the Mathlib smoke build")
@@ -119,5 +143,5 @@ def main(argv=None) -> int:
     module, func, _ = COMMANDS[args.command]
     try:
         return int(getattr(importlib.import_module(f".{module}", __package__), func)(args) or 0)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         return 130

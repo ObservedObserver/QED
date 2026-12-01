@@ -5,6 +5,9 @@ description: Turn a finished QED research workspace (.math-research/ with a Lean
 
 # QED paper
 
+Requires QED CLI >= 0.2.0. Use `~/.qed/bin/qed` if `qed` is missing from PATH.
+If the CLI is absent, use the `qed-setup` skill.
+
 `qed paper` assembles the manuscript; you write the prose. Everything that asserts
 *verification* is generated from the audit report, so the paper cannot claim more than the
 machine checked.

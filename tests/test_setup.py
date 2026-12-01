@@ -1,5 +1,6 @@
 """`qed setup` must be safe: dry-run changes nothing, real runs back up what they replace."""
 
+import hashlib
 import io
 import json
 import os
@@ -8,9 +9,8 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
-import warnings
 from pathlib import Path
-from unittest.mock import call, patch
+from unittest.mock import patch
 
 import helpers
 import test_paper
@@ -22,7 +22,7 @@ from qed.proc import Result
 
 class SetupPlanning(unittest.TestCase):
     def run_setup(self, home: Path, *args):
-        env = {"HOME": str(home), "QED_HOME": str(home / ".qed"), "QED_BIN_DIR": str(home / "bin")}
+        env = {"HOME": str(home), "QED_HOME": str(home / ".qed"), "QED_BIN_DIR": str(home / "bin"), "PATH": "/usr/bin:/bin"}
         return qed("setup", "--skip", "lean,python,latex,doctor", *args, env=env)
 
     def tree(self, home: Path):
@@ -121,7 +121,8 @@ class DoctorAndPackaging(unittest.TestCase):
             sentinel.write_text("keep")
 
             lock_path = base / ".lake" / "qed-audit.lock"
-            with patch.dict(os.environ, QED_HOME=d, QED_LEAN_BASE=str(base), QED_ALLOW_SOURCE_BUILD="0"), \
+            with patch.dict(os.environ, HOME=d, QED_HOME=d, QED_BIN_DIR=str(Path(d) / "bin"), PATH="",
+                            QED_LEAN_BASE=str(base), QED_ALLOW_SOURCE_BUILD="0"), \
                  patch.object(doctor, "which", side_effect=lambda tool: tool), \
                  patch.object(doctor, "run", return_value=Result([], 0, "Lean 4", "", 0)) as run, \
                  patch.object(doctor, "file_lock", wraps=doctor.file_lock) as lock:
@@ -135,7 +136,7 @@ class DoctorAndPackaging(unittest.TestCase):
             self.assertFalse(failed["ok"])
             for name in ("Mathlib.Tactic.Linarith", "Mathlib.Tactic.Ring"):
                 self.assertIn(name, failed["detail"])
-            self.assertEqual(failed["fix"], f"cd {base} && lake exe cache get Mathlib.Tactic.Linarith Mathlib.Tactic.Ring")
+            self.assertEqual(failed["fix"], "qed cache get Mathlib.Tactic.Linarith Mathlib.Tactic.Ring")
 
     def test_npm_pack_manifest_includes_assets_and_excludes_pycache(self):
         if not shutil.which("npm"):
@@ -192,7 +193,7 @@ class ToolRequirements(unittest.TestCase):
 
 class TectonicDownload(unittest.TestCase):
     def test_fetch_sends_headers_with_both_transports(self):
-        url = setup_cmd.TECTONIC_API
+        url = "https://example.org/metadata"
         headers = {"Authorization": "Bearer test-token", "Accept": "application/vnd.github+json"}
         with patch.object(shutil, "which", return_value="curl"), patch.object(subprocess, "run") as run:
             run.return_value = subprocess.CompletedProcess([], 0, stdout=b"[]")
@@ -207,30 +208,45 @@ class TectonicDownload(unittest.TestCase):
             for key, value in headers.items():
                 self.assertEqual(request.get_header(key), value)
 
-    def test_setup_extracts_only_the_binary_and_authenticates_only_the_api(self):
+    def test_pinned_assets_and_verified_extraction(self):
+        self.assertEqual(setup_cmd.TECTONIC_VERSION, "0.17.0")
+        self.assertEqual({k: digest for k, (_, digest) in setup_cmd.TECTONIC_ASSETS.items()}, {
+            ("Darwin", "aarch64"): "a3f1cac7c5678f01661a92212f58480ae3b0634115d880dbc59e2953ded45667",
+            ("Darwin", "x86_64"): "7c90ef5b6ddb1eb1937e4337add5237b79338e4b9676459fa91187d24d6cdf80",
+            ("Linux", "aarch64"): "b10954a95404f3ab2328d2fa59a5ebab8e657f893fab096f98be8db7c0c979b8",
+            ("Linux", "x86_64"): "8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7",
+        })
         archive = io.BytesIO()
         payload = b"test binary"
         with tarfile.open(fileobj=archive, mode="w:gz") as tf:
             member = tarfile.TarInfo("../tectonic")
             member.size = len(payload)
             tf.addfile(member, io.BytesIO(payload))
-        url = "https://example.org/tectonic.tar.gz"
-        releases = [{"tag_name": "tectonic@test", "assets": [{"name": "tectonic.tar.gz", "browser_download_url": url}]}]
-        for env, token in (({}, None), ({"GH_TOKEN": "gh"}, "gh"), ({"GH_TOKEN": "gh", "GITHUB_TOKEN": "github"}, "github")):
-            with self.subTest(env=env), tempfile.TemporaryDirectory() as d, \
-                 patch.dict(os.environ, {**env, "QED_HOME": d}, clear=True), \
-                 patch.object(setup_cmd, "which", return_value=None), \
-                 patch.object(setup_cmd, "_tectonic_asset", return_value=".tar.gz"), \
-                 patch.object(net, "fetch", side_effect=[json.dumps(releases).encode(), archive.getvalue()]) as fetch, \
-                 warnings.catch_warnings():
-                warnings.simplefilter("error", DeprecationWarning)
-                self.assertTrue(setup_cmd.setup_latex(setup_cmd.Plan(False, quiet=True)))
-                headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"} if token else None
-                self.assertEqual(fetch.call_args_list, [call(setup_cmd.TECTONIC_API, headers=headers), call(url, timeout=600)])
-                binary = Path(d) / "bin" / "tectonic"
+        data = archive.getvalue()
+        for key, (url, digest) in setup_cmd.TECTONIC_ASSETS.items():
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as d, \
+                 patch.dict(os.environ, {"QED_HOME": d, "HOME": d, "QED_BIN_DIR": d, "PATH": ""}, clear=True), \
+                 patch.object(setup_cmd.platform, "system", return_value=key[0]), \
+                 patch.object(setup_cmd.platform, "machine", return_value=key[1]), \
+                 patch.object(net, "fetch", return_value=data) as fetch:
+                self.assertIn("/tectonic%400.17.0/tectonic-0.17.0-" + key[1], url)
+                plan = setup_cmd.Plan(False, quiet=True)
+                self.assertFalse(setup_cmd.setup_latex(plan, {}))
+                self.assertIn("SHA-256", plan.steps[-1]["detail"])
+                self.assertEqual(list(Path(d).iterdir()), [])
+                with patch.dict(setup_cmd.TECTONIC_ASSETS, {key: (url, hashlib.sha256(data).hexdigest())}):
+                    rc, report = helpers.cli_json("setup", "--skip", "agents,cli,lean,python,doctor")
+                    self.assertEqual(rc, 0, report)
+                self.assertEqual(fetch.call_count, 2)
+                fetch.assert_called_with(url, timeout=600)
+                binary = Path(d) / "bin/tectonic"
                 self.assertEqual(binary.read_bytes(), payload)
-                self.assertTrue(os.access(binary, os.X_OK))
+                self.assertEqual(binary.stat().st_mode & 0o777, 0o755)
                 self.assertFalse((Path(d) / "tectonic").exists())
+                self.assertEqual(json.loads((Path(d) / "install.json").read_text())["tectonic"], str(binary))
+                rc, report = helpers.cli_json("uninstall")
+                self.assertEqual(rc, 0, report)
+                self.assertFalse(binary.exists())
 
 
 if __name__ == "__main__":

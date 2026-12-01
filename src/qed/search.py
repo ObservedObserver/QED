@@ -159,7 +159,11 @@ elab "#qed_module " n:ident : command => do
         c["signature"] = c["signature"].strip()
         c["notes"] = c["notes"].strip()
         c["exists"] = c["exists"] and "error" not in c
-    return {"ok": bool(results) or not names, "imports_checked_against": imports, "results": results,
+    partial = {}
+    if "Mathlib" not in imports:
+        partial = {"partial_scope": True, "note": f"Checked against partial Mathlib cache ({', '.join(imports)}); "
+                   "run `qed cache get <Module>` to cache additional modules."}
+    return {**partial, "ok": bool(results) or not names, "imports_checked_against": imports, "results": results,
             **({"raw": r.text[-1500:]} if not results else {})}
 
 
@@ -206,7 +210,7 @@ def cmd_search(args) -> int:
                 print(f"{r['name']}   (import {r['module']})\n    {r['signature']}")
         if out.get("total_matches", 0) > len(out["results"]):
             print(f"… {out['total_matches'] - len(out['results'])} more matches; refine the query or raise --limit")
-        if out.get("note") and out["results"]:
+        if out.get("note") and (not args.check or sum(r["exists"] for r in out["results"]) < len(args.check)):
             print("note: " + out["note"])
     if args.check:
         return 0 if out["results"] and all(r["exists"] for r in out["results"]) else 1
