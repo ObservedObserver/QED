@@ -1,12 +1,15 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # QED CLI launcher: resolves its own location (following symlinks) and runs the
 # stdlib-only Python package in src/qed. No installation step required.
-set -euo pipefail
-SOURCE="${BASH_SOURCE[0]}"
+set -eu
+SOURCE="$0"
 while [ -L "$SOURCE" ]; do
   DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
   SOURCE="$(readlink "$SOURCE")"
-  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+  case "$SOURCE" in
+    /*) ;;
+    *) SOURCE="$DIR/$SOURCE" ;;
+  esac
 done
 ROOT="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
 PY="${QED_PYTHON:-python3}"
