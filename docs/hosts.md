@@ -74,9 +74,7 @@ Use ordinary setup for skills in `~/.claude/skills`, the persistent CLI and
 Lean/Mathlib. To select Claude alone, pass `--agents claude`.
 
 Claude can also manage the skills as a native plugin. Both command forms below
-were tested with Claude Code 2.1.332 against a clean local snapshot of this
-repository (not yet re-tested against the remote GitHub repository before the
-`0.2.1` push). Using the GitHub marketplace source, run:
+were tested with Claude Code 2.1.332 against `ObservedObserver/QED` on GitHub:
 
 ```bash
 claude plugin install qed --marketplace ObservedObserver/QED
@@ -88,7 +86,7 @@ Or use the two-step form:
 claude plugin marketplace add ObservedObserver/QED && claude plugin install qed@qed
 ```
 
-The plugin cache measured about 3.8 MB with the snapshot's examples included.
+The plugin cache measured about 3.8 MB with the repository's examples included.
 The plugin supplies the skills. Install the CLI, Lean and Mathlib with
 
 ```bash

@@ -42,7 +42,7 @@ Setup registers skills for detected hosts, prepares SymPy and a Unicode LaTeX en
 The npm bootstrap installs a persistent runtime in `~/.qed/app`, linking `~/.local/bin/qed` (unless another working `qed` is already on `PATH`) and providing a fallback at `~/.qed/bin/qed`.
 You can also install globally with `npm install -g qed-agents && qed setup`. Open a fresh host session after setup.
 
-**Claude Code plugin.** The command syntax below was tested with Claude Code 2.1.332 against a clean local snapshot of this repository; the GitHub marketplace source (`ObservedObserver/QED`) requires the repository's `.claude-plugin/` manifests to be pushed on GitHub.
+**Claude Code plugin.** Tested with Claude Code 2.1.332 against `ObservedObserver/QED` on GitHub.
 The second command installs the CLI and toolchain while Claude manages the skills.
 
 ```bash
