@@ -57,19 +57,25 @@ Cogentic and has not been compared against it.
 ## Layout
 
 ```text
-bin/qed                    launcher (bash); bin/qed.js for npx
-src/qed/                   stdlib-only Python package
-  setup_cmd.py doctor.py   toolchain bootstrap and health check
-  audit.py lexer.py diagnose.py   the auditor
-  lean/QedAudit.lean.tmpl  metaprogram that dumps kernel-level facts as JSON
-  falsify.py pylib/        counterexample search
-  search.py lit.py         Mathlib and arXiv lookup
-  workspace.py             qed init, qed ledger
-  paper.py                 manuscript assembly
-skills/                    qed-research, qed-setup, qed-paper
-templates/                 lean-project, workspace, latex-arxiv
-tests/                     unit and adversarial tests
-examples/                  real runs with their artifacts
+bin/qed, bin/qed.js            shell and npm launchers
+.claude-plugin/                Claude Code plugin and marketplace manifests
+src/qed/                       stdlib-only Python CLI
+  __main__.py, cli.py          entry point and command parsers
+  setup_cmd.py, runtime.py     setup, uninstall, persistent app and install manifest
+  harnesses.py, shell_rc.py    host detection, skill paths and shell PATH blocks
+  cache_cmd.py, doctor.py      shared Mathlib cache and toolchain checks
+  paths.py, proc.py, net.py    locations, process limits, locks and downloads
+  audit.py, lexer.py           statement locks, source checks and kernel audit
+  diagnose.py                  compiler error classification
+  lean/QedAudit.lean.tmpl      dump kernel declarations, dependencies and axioms
+  falsify.py, pylib/           Python counterexample search and script helpers
+  search.py, lit.py            Mathlib and arXiv lookup
+  workspace.py                 workspace creation, cache linking and ledger
+  paper.py                     manuscript assembly
+skills/                        qed-research, qed-setup, qed-paper
+templates/                     lean-project, workspace, latex-arxiv
+tests/                         unit, acceptance and adversarial tests
+examples/                      archived runs and audit reports
 ```
 
 ## Shared Mathlib
@@ -96,3 +102,5 @@ even on 64 GB machines. QED bounds memory usage on every host by default:
 - `qed ledger add` scopes its clean rebuild, environment dump, and `leanchecker` replay to the
   target lemma's import closure so incremental verification stays fast and preserves unrelated
   compiled modules.
+
+[Documentation index](README.md) · [Host guide](hosts.md)

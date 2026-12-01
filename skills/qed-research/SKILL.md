@@ -49,6 +49,7 @@ If the CLI is absent or `qed doctor` fails, use the `qed-setup` skill.
 | `paper/` | manuscript | `qed-paper` skill |
 
 Pass **file paths** to subagents, not file contents. Each agent opens what it needs.
+If your host cannot spawn subagents, play the roles in sequence per `references/roles.md` — re-reading files from disk at each switch — and record the reduced verifier independence in `record.md`.
 
 ## Phase 0 — set up the problem
 

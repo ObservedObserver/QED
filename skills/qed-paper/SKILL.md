@@ -24,11 +24,11 @@ machine checked.
    - `meta.json`: `title`, `authors`, `date`. Authorship is the user's call — ask; do not
      invent human authors.
    - `00-abstract.tex`: what is proved and that it is Lean-verified. No `\section`.
-   - `10-introduction.tex`: the problem as given (`../problem.md`), context and prior work
-     (`../briefings/literature.md`), the result, where the difficulty was.
+   - `10-introduction.tex`: the problem as given (`.math-research/problem.md`), context and prior work
+     (`.math-research/briefings/literature.md`), the result, where the difficulty was.
    - `20-preliminaries.tex`: notation and definitions, matching the Lean definitions.
    - `30-results.tex`: statements and rigorous natural-language proofs.
-   - `40-discussion.tex`: limits, and the routes that failed and why (`../record.md`).
+   - `40-discussion.tex`: limits, and the routes that failed and why (`.math-research/record.md`).
      Refuted conjectures logged by `qed falsify --label` are tabulated automatically.
 4. **Build:** `qed paper build` → `paper/paper.pdf` and `paper/paper.tex`.
    It re-runs the audit, then typesets. On failure it prints the stage and what to fix;

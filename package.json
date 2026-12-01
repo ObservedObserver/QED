@@ -1,6 +1,6 @@
 {
   "name": "qed-agents",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "QED: a local harness that gives coding agents Lean 4 verification, counterexample search and paper generation for mathematical research.",
   "author": "Elwynn Chen",
   "license": "Apache-2.0",

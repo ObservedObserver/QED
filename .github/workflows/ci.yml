@@ -18,6 +18,33 @@ defaults:
     shell: bash
 
 jobs:
+  python39:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Run tests without Lean or LaTeX
+        working-directory: tests
+        run: |
+          python -B -m unittest -v test_docs test_setup test_setup_clients test_iter2_onboarding \
+            test_search_lit test_diagnose.MessageClassification test_tools.Lexer test_tools.Falsify \
+            test_tools.LedgerExclusion test_tools.Link test_tools.SourceBuildGuard test_tools.MemoryGuard
+      - name: Check for Python bytecode
+        run: |
+          artifacts=$(find src tests \( -name __pycache__ -o -name '*.pyc' \) -print)
+          if [ -n "$artifacts" ]; then
+            echo "$artifacts" >&2
+            exit 1
+          fi
+
   test:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25

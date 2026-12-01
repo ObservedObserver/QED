@@ -24,9 +24,9 @@ repository into a temporary directory):
 
 ```bash
 tmp=$(mktemp -d) &&
-  curl -fsSL https://github.com/ObservedObserver/QED/archive/refs/tags/v0.2.0.tar.gz -o "$tmp/qed.tar.gz" &&
+  curl -fsSL https://github.com/ObservedObserver/QED/archive/refs/tags/v0.2.1.tar.gz -o "$tmp/qed.tar.gz" &&
   tar xzf "$tmp/qed.tar.gz" -C "$tmp" &&
-  "$tmp/QED-0.2.0/bin/qed" setup --yes --skip agents &&
+  "$tmp/QED-0.2.1/bin/qed" setup --yes --skip agents &&
   rm -rf "$tmp"
 ```
 
