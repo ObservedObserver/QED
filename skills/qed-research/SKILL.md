@@ -72,10 +72,27 @@ quantified expression. Have a verifier replay the frozen experiment with
 the claim in the verified ledger. Claim minimality with `--minimal --minimal-evidence <log>`
 only after checking that the supplied exhaustive logs cover all smaller cases.
 
-For a finite graph or exact rational inequality witness, use `qed cert emit` to
-inspect the Lean statement. Run `qed cert verify` with the same kind and witness,
-or select an entry from a falsify log with `--from-falsify-index N`. Save the audit
-with `--report-dir`. An `ACCEPTED` report certifies that witness by kernel replay.
+Give each counterexample row the fields for its certificate kind. This example tests
+`x >= 0` at `x = -1/2` and passes the first row to the kernel checker.
+
+```sh
+cat > check_sign.py <<'PY'
+from fractions import Fraction
+from qed_falsify import report
+row = {"variables": {"x": [-1, 2]}, "assumptions": [],
+       "refuted_claim": {"op": ">=", "lhs": {"var": "x"}, "rhs": {"rat": [0, 1]}}}
+report(checked=1, counterexamples=[row] if Fraction(*row["variables"]["x"]) < 0 else [])
+PY
+qed falsify check_sign.py --json > sign.json
+qed cert emit --kind rational-ineq --witness sign.json --from-falsify-index 0 --out Sign.lean
+qed cert verify --kind rational-ineq --witness sign.json --from-falsify-index 0 --project .math-research/lean
+```
+
+The search exits 1 when it finds the witness. After an `ACCEPTED` audit, import
+`Research.CertCheck` to use `Research.cert_not_forall` in a matching locked proof.
+For `graph-non-iso`, the following row distinguishes a triangle from a path.
+`{"n":3,"graph_g":[[0,1],[1,2],[0,2]],"graph_h":[[0,1],[1,2]],"invariant":{"kind":"triangle_count"}}`.
+Add `--report-dir` to the verify command to save the audit.
 
 Record the published hypotheses with `qed conjecture baseline --ref "<paper version>"
 --theorem-label "<theorem number>" --hypotheses "<conditions>" --diff "<change>"

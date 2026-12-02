@@ -419,6 +419,62 @@ class Link(unittest.TestCase):
 class SourceBuildGuard(unittest.TestCase):
     """The audit must never make Lake clone or compile a dependency such as Mathlib."""
 
+    def test_read_only_shared_dependency_cache(self):
+        from qed import audit
+        with tempfile.TemporaryDirectory() as d:
+            project = Path(d) / "project"
+            shared = Path(d) / "shared-packages"
+            dep = shared / "fake-dep"
+            (project / ".lake").mkdir(parents=True)
+            (project / ".lake/packages").symlink_to(shared, target_is_directory=True)
+            (dep / "FakeDep").mkdir(parents=True)
+            (dep / "lakefile.lean").write_text("import Lake\nopen Lake DSL\npackage fake\nlean_lib FakeDep\n")
+            (dep / "FakeDep/Basic.lean").touch()
+            (dep / "FakeDep/Missing.lean").touch()
+            olean = dep / ".lake/build/lib/lean/FakeDep/Basic.olean"
+            olean.parent.mkdir(parents=True)
+            olean.write_bytes(b"cached")
+            source = project / "Main.lean"
+            entries = [shared, *shared.rglob("*")]
+            for path in entries:
+                path.chmod(0o555 if path.is_dir() else 0o444)
+
+            def snapshot():
+                return {p: (p.stat().st_mode, p.stat().st_ctime_ns, p.stat().st_mtime_ns)
+                        for p in [shared, *shared.rglob("*")]}
+
+            try:
+                before = snapshot()
+                with patch.object(audit, "run", side_effect=AssertionError("dependency lookup invoked Lake")):
+                    source.write_text("import FakeDep.Basic\n")
+                    self.assertEqual(audit.uncached_imports(project, {"Main": source}), [])
+                    source.write_text("import FakeDep.Basic\nimport FakeDep.Missing\n")
+                    missing = audit.uncached_imports(project, {"Main": source})
+                self.assertEqual([(m["module"], m["category"]) for m in missing],
+                                 [("FakeDep.Missing", "missing_import")])
+                self.assertEqual(snapshot(), before)
+            finally:
+                for path in entries:
+                    if path.is_dir():
+                        path.chmod(0o755)
+
+    def test_toml_layout_without_lake_or_tomllib(self):
+        from qed import audit
+        with tempfile.TemporaryDirectory() as d:
+            pkg = Path(d)
+            (pkg / "lakefile.toml").write_text(
+                "srcDir = 'src'\nbuildDir=\"artifacts\" # custom layout\n"
+                "leanLibDir = 'lib#lean'\nirDir = 'intermediate'\n"
+                "[[require]]\nname = 'dep'\n[[lean_lib]] # custom roots\n"
+                "name = 'Cards'\nsrcDir = 'cards'\nroots = [\n 'Research', # main\n \"Other\",\n]\n"
+                "[[lean_lib]]\nname = 'More'\n")
+            with patch.dict(sys.modules, tomllib=None), patch.object(audit, "run", side_effect=AssertionError):
+                build = pkg / "artifacts"
+                self.assertEqual(audit._artifact_dirs(pkg), (build, build / "lib#lean", build / "intermediate"))
+                self.assertEqual(audit._dependency_lib_dir(pkg), build / "lib#lean")
+                self.assertEqual(audit.lib_roots(pkg), [("Research", pkg / "src/cards"),
+                                                        ("Other", pkg / "src/cards"), ("More", pkg / "src")])
+
     def make(self, d, with_packages: bool, cached: bool):
         import helpers
         p = Path(d) / "proj"

@@ -14,6 +14,7 @@ Exit code 0 = accepted, 1 = rejected, 2 = usage or infrastructure error.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import os
@@ -40,17 +41,89 @@ _MISSING_LEANCHECKER = re.compile(
 
 # ----------------------------------------------------------------------------- project layout
 
+# Keep strings intact so comments, newlines and table headers inside a value
+# cannot change the layout we read. Whitespace between tokens is insignificant.
+_TOML_TOKENS = re.compile(r"""
+    '''.*?''' | "{3}(?:\\.|(?!"{3})[^\\])*"{3}   # multiline strings
+  | '[^'\n]*' | "(?:\\.|[^"\\\n])*"             # single-line strings
+  | \#[^\n]* | \n | [\[\]{},=]                  # comments and delimiters
+  | [^\s\[\]{},=\#'"]+ | \S                     # bare keys and values
+""", re.X | re.S)
+
+
+def _toml_statements(text: str):
+    """Group tokens across multiline values, preserving quoted strings and dropping comments."""
+    tokens = []
+    depth = 0
+    for match in _TOML_TOKENS.finditer(text + "\n"):
+        token = match[0]
+        if token.startswith("#"):
+            continue
+        if token == "\n":
+            if tokens and depth == 0:
+                yield tokens
+                tokens = []
+            continue
+        if token in ("[", "{"):
+            depth += 1
+        elif token in ("]", "}"):
+            depth -= 1
+        tokens.append(token)
+    if tokens:
+        raise ValueError("unbalanced table or array in Lake configuration")
+
+
+def _read_layout_toml(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python 3.9 and 3.10
+        pass
+    else:
+        return tomllib.loads(text)
+
+    # Only package paths and lean_lib source roots are needed for layout discovery.
+    data = {"lean_lib": []}
+    section = data
+    for tokens in _toml_statements(text):
+        if tokens[0] == "[":
+            section = None
+            if tokens == ["[", "[", "lean_lib", "]", "]"]:
+                section = {}
+                data["lean_lib"].append(section)
+            continue
+        key = tokens[0].strip("\"'")
+        if section is None or key not in ("srcDir", "buildDir", "leanLibDir", "irDir", "name", "roots"):
+            continue
+        if tokens[1:2] != ["="]:
+            raise ValueError(f"invalid Lake layout setting: {key}")
+        # TOML single-quoted strings preserve backslashes. Basic strings and arrays
+        # of strings share Python literal syntax, including a trailing array comma.
+        parts = []
+        for token in tokens[2:]:
+            if token.startswith(("'''", '"""')):
+                raise ValueError(f"expected a single-line string for Lake {key}")
+            parts.append(repr(token[1:-1]) if token.startswith("'") else token)
+        try:
+            value = ast.literal_eval(" ".join(parts))
+        except (SyntaxError, ValueError) as exc:
+            raise ValueError(f"invalid Lake layout setting: {key}") from exc
+        if key == "roots":
+            if not isinstance(value, list) or not all(isinstance(root, str) for root in value):
+                raise ValueError("Lake roots must be an array of strings")
+        elif not isinstance(value, str):
+            raise ValueError(f"Lake {key} must be a string")
+        section[key] = value
+    return data
+
+
 def _package_config(project: Path, *, use_lake: bool = False) -> dict:
     toml = project / "lakefile.toml"
     lean = project / "lakefile.lean"
     if not (toml.is_file() or lean.is_file()):
         return {}
-    try:
-        import tomllib
-    except ModuleNotFoundError:  # Python 3.9 and 3.10
-        tomllib = None
-    if not use_lake and tomllib is not None and toml.is_file() and not lean.is_file():
-        return tomllib.loads(toml.read_text())
+    if not use_lake and toml.is_file() and not lean.is_file():
+        return _read_layout_toml(toml)
 
     # translate-config loads only this package, without building its dependencies.
     with tempfile.TemporaryDirectory(prefix="qed-layout-") as tmp:
@@ -59,28 +132,20 @@ def _package_config(project: Path, *, use_lake: bool = False) -> dict:
                      max_rss_mb=single_lean_rss_budget_mb())
         if not result.ok:
             raise ValueError(f"Lake could not resolve the package layout: {result.text.strip()}")
-        if tomllib is not None:
-            return tomllib.loads(config.read_text())
-        data = {"lean_lib": []}
-        section = data
-        for line in config.read_text().splitlines():
-            if line == "[[lean_lib]]":
-                section = {}
-                data["lean_lib"].append(section)
-            elif line.startswith("["):
-                section = None
-            elif section is not None:
-                key, _, value = line.partition(" = ")
-                if key in ("srcDir", "roots", "name", "buildDir", "leanLibDir", "irDir"):
-                    # Lake prints these strings and string arrays in JSON syntax.
-                    section[key] = json.loads(value)
-        return data
+        return _read_layout_toml(config)
 
 
 def _artifact_dirs(project: Path) -> tuple[Path, Path, Path]:
     config = _package_config(project)
     build = project / config.get("buildDir", ".lake/build")
     return build, build / config.get("leanLibDir", "lib/lean"), build / config.get("irDir", "ir")
+
+
+def _dependency_lib_dir(pkg: Path) -> Path:
+    """Read a shared dependency's artifact path without executing its Lake configuration."""
+    toml = pkg / "lakefile.toml"
+    config = _read_layout_toml(toml) if toml.is_file() else {}
+    return pkg / config.get("buildDir", ".lake/build") / config.get("leanLibDir", "lib/lean")
 
 
 def lib_roots(project: Path, *, require_config: bool = False) -> list[tuple[str, Path]]:
@@ -167,11 +232,7 @@ def uncached_imports(project: Path, mods: dict[str, Path]) -> list[dict]:
                  "message": "the project's dependencies are not installed (.lake/packages is missing); refusing to let Lake clone and build them",
                  "hint": f"Run `qed link {project}` to reuse the Mathlib installed by `qed setup`, then fetch compiled modules with "
                          "`qed cache get Mathlib.Tactic` or `qed cache get --all`."}]
-    roots = {}
-    for pkg in pkgs.iterdir():
-        if pkg.is_dir():
-            for f in pkg.glob("*.lean"):
-                roots[f.stem] = pkg
+    packages = [pkg for pkg in pkgs.iterdir() if pkg.is_dir()]
     missing = []
     lib_dirs = {}
     for mod, f in mods.items():
@@ -181,15 +242,14 @@ def uncached_imports(project: Path, mods: dict[str, Path]) -> list[dict]:
             if not m or m.group(1) in mods:
                 continue
             name = m.group(1)
-            pkg = roots.get(name.split(".")[0])
-            if pkg is None:
-                continue
             rel = Path(*name.split("."))
-            if not (pkg / rel.with_suffix(".lean")).exists():
+            source = rel.with_suffix(".lean")
+            pkg = next((pkg for pkg in packages if (pkg / source).is_file()), None)
+            if pkg is None:
                 continue
             if pkg not in lib_dirs:
                 try:
-                    _, lib_dirs[pkg], _ = _artifact_dirs(pkg)
+                    lib_dirs[pkg] = _dependency_lib_dir(pkg)
                 except (ValueError, OSError):
                     lib_dirs[pkg] = None
             if lib_dirs[pkg] is None or not (lib_dirs[pkg] / rel.with_suffix(".olean")).is_file():
