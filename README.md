@@ -1,4 +1,7 @@
-# QED
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/hero-dark.png">
+  <img alt="QED: give your coding agent a conjecture; get back a Lean 4 proof and an audit you can rerun. A real qed audit report for the shifted lonely runner theorem: ACCEPTED, six of six gates, locked SHA-256 fingerprint, leanchecker replay." src="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/hero-light.png" width="100%">
+</picture>
 
 **Give your coding agent a conjecture. With QED, it searches for counterexamples, writes a Lean 4 proof, and hands you an audit you can rerun.**
 
@@ -6,25 +9,6 @@ QED pairs a stdlib-only CLI with three Markdown skills. Its installer has eight 
 Workspaces share a precompiled Mathlib cache. Builds run with memory limits, a six-gate audit checks the proof, and the LaTeX manuscript identifies which statements Lean verified.
 
 **v0.2** · npm package `qed-agents`. The CI workflow checks Linux (`ubuntu-latest`) and macOS (Apple silicon) with Lean `v4.36.0`. Research workspaces pin Mathlib to `v4.36.0`.
-
-## See what QED delivers
-
-Four runners move around a unit circle at distinct positive integer speeds. Whatever their starting positions, is there a time when all four are at least `1/5` of a turn from zero?
-Alcántara, Criado, and Santos proved this in June 2025. The QED run formalized their result, which was absent from the pinned Mathlib. What happens if you raise the distance to `0.21`? [arXiv:2506.13379](https://arxiv.org/abs/2506.13379)
-
-- **Original bound, `1/5`.** Codex CLI reached `ACCEPTED` in 40 minutes using the partial `Mathlib.Tactic` cache. All six gates passed across a 28-module project. The locked SHA-256 fingerprint matched, the proof used only standard axioms, and `leanchecker` replayed all 27 declaration-bearing modules in a fresh kernel. [Problem](examples/shifted-lonely-runner-k4/problem.md) · [Audit](examples/shifted-lonely-runner-k4/verdicts/final/audit.md) · [JSON](examples/shifted-lonely-runner-k4/verdicts/final/audit.json)
-- **Stronger bound, `0.21`.** A Python falsification check found a counterexample in 0.03 s for speeds `(1, 2, 3, 4)` at radius `1/5 + 1/100`. The ledger records the Python result as an excluded dead end. [Falsify log](examples/shifted-lonely-runner-k4/falsify/003-stronger-radius.json) · [Ledger](examples/shifted-lonely-runner-k4/verified_ledger.md)
-- **An unfinished theorem.** On the main theorem of a 47-page edge-reconstruction paper, both a plain agent and QED stopped honestly. QED's audit returned `REJECTED`: `source_scan` and `kernel_sorry` both failed. The run left a locked target and 20 kernel-verified lemmas. [Experiment](examples/edge-reconstruction-ceiling/) · [Rejected audit](examples/edge-reconstruction-ceiling/qed-run/verdicts/final/audit.md) · [Ledger](examples/edge-reconstruction-ceiling/qed-run/verified_ledger.md)
-
-**Overhead.** On an approachable lemma with Lean already installed, QED took ~10× the plain agent's time and ~15× its tokens. [When is QED worth the overhead?](#when-is-qed-worth-the-overhead)
-
-After setup, clone the repository to get the example sources and rerun the first audit. The npm package omits `examples/`.
-
-```bash
-git clone https://github.com/ObservedObserver/QED.git && cd QED
-qed link examples/shifted-lonely-runner-k4/lean
-qed audit --project examples/shifted-lonely-runner-k4/lean
-```
 
 ## Install
 
@@ -82,9 +66,34 @@ qed paper build
 
 The first check finds failures at `n = 1` and `n = 2`. Both lie outside the proposed theorem's domain.
 
-## Why QED exists
+## See what QED delivers
 
-Four things can go wrong before anyone reads the proof.
+Given a problem statement, a full QED run leaves locked Lean targets, a ledger of kernel-verified lemmas, an independent audit report, and a LaTeX manuscript whose verification badges and Appendix A are generated directly from `qed audit`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/paper-dark.png">
+  <img alt="Three real pages of the 28-page kite-lemma manuscript: the title page with its AI disclosure, Lemma 7 with a Lean badge traced to the Lean theorem source and ledger fingerprint, and Appendix A generated from qed audit." src="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/paper-light.png" width="100%">
+</picture>
+
+Beyond the [kite-lemma manuscript](examples/kite-lemma/qed-run/paper/paper.pdf) shown above, three archived runs illustrate how QED behaves across proved, refuted, and open-ceiling targets:
+
+- **Shifted lonely runner (`k = 4`), bound `1/5`.** Four runners move around a unit circle at distinct positive integer speeds; is there a time when all four are at least `1/5` of a turn from zero? Alcántara, Criado, and Santos proved this in June 2025 ([arXiv:2506.13379](https://arxiv.org/abs/2506.13379)), absent from the pinned Mathlib. Codex CLI reached `ACCEPTED` in 40 minutes using the partial `Mathlib.Tactic` cache across a 28-module project, with `leanchecker` replaying all 27 declaration-bearing modules in a fresh kernel. [Problem](examples/shifted-lonely-runner-k4/problem.md) · [Audit](examples/shifted-lonely-runner-k4/verdicts/final/audit.md) · [JSON](examples/shifted-lonely-runner-k4/verdicts/final/audit.json)
+- **Stronger bound, `0.21`.** A Python falsification check found a counterexample in 0.03 s for speeds `(1, 2, 3, 4)` at radius `1/5 + 1/100`. The ledger records the Python result as an excluded dead end. [Falsify log](examples/shifted-lonely-runner-k4/falsify/003-stronger-radius.json) · [Ledger](examples/shifted-lonely-runner-k4/verified_ledger.md)
+- **An unfinished theorem.** On the main theorem of a 47-page edge-reconstruction paper, both a plain agent and QED stopped honestly. QED's audit returned `REJECTED`: `source_scan` and `kernel_sorry` both failed. The run left a locked target and 20 kernel-verified lemmas. [Experiment](examples/edge-reconstruction-ceiling/) · [Rejected audit](examples/edge-reconstruction-ceiling/qed-run/verdicts/final/audit.md) · [Ledger](examples/edge-reconstruction-ceiling/qed-run/verified_ledger.md)
+
+**Overhead.** On an approachable lemma with Lean already installed, QED took ~10× the plain agent's time and ~15× its tokens. [When is QED worth the overhead?](#when-is-qed-worth-the-overhead)
+
+After setup, clone the repository to get the example sources and rerun the first audit. The npm package omits `examples/`.
+
+```bash
+git clone https://github.com/ObservedObserver/QED.git && cd QED
+qed link examples/shifted-lonely-runner-k4/lean
+qed audit --project examples/shifted-lonely-runner-k4/lean
+```
+
+## How QED works
+
+Four things can go wrong before anyone reads a proof:
 
 1. A prose argument skips a case that Lean would require.
 2. A missing import starts a multi-hour Mathlib build.
@@ -92,11 +101,29 @@ Four things can go wrong before anyone reads the proof.
 4. A project compiles with a placeholder, a new axiom or a weaker statement.
 
 The CLI checks these conditions on disk and emits machine-readable reports. Three Markdown skills tell the agent when to falsify, lock, review, audit and write.
-The research loop follows *Cogentic*'s division of work among provers and adversarial reviewers. QED adds Python counterexample checks and Lean kernel verification. [Cogentic paper](https://arxiv.org/abs/2609.40324)
+The research loop follows *Cogentic*'s division of work among provers and adversarial reviewers ([Cogentic paper](https://arxiv.org/abs/2609.40324)), adding Python counterexample checks and Lean kernel verification across a hard boundary between unverified exploration and machine-checked evidence.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/architecture-dark.png">
+  <img alt="QED's research loop. Above the audit line, unverified exploration: problem.md, qed falsify, and prove and verify rounds. Below it, machine-checked evidence: qed lock, qed audit, qed ledger, qed paper. Underneath: the CLI and three skills, shared Mathlib cache, memory guard, and file lock." src="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/architecture-light.png" width="100%">
+</picture>
+
+### Memory-safe by default
+
+Workspaces symlink their Lake packages to a single Lean base. QED checks for precompiled imports before building a project.
+A workspace costs megabytes beyond the shared cache.
+
+QED sets Lean's `-M` heap limit from host RAM, bounds build concurrency and monitors process-group RSS.
+A per-project lock serializes competing builds. Ledger admission rebuilds and replays the target lemma's import closure, so unfinished siblings can stay on disk.
 
 ## An auditor your agent can't sweet-talk
 
 A clean build alone can accept `sorry`. The default audit requires all six checks.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/auditor-dark.png">
+  <img alt="A real qed audit report: REJECTED. lake build succeeded, but source_scan found sorry at Research/Main.lean:13:3 and kernel_sorry found sorryAx in the target's axiom closure. Below, the 22 adversarial cheat tests grouped by kind." src="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/auditor-light.png" width="100%">
+</picture>
 
 | Gate | What passes |
 | --- | --- |
@@ -112,31 +139,14 @@ If replay cannot finish and no check failed, the verdict is `INCOMPLETE` (exit 2
 
 The adversarial suite exercises 22 cheats, including a custom tactic hiding a placeholder and a changed definition beneath an identical theorem statement. [Audit details](docs/audit.md) · [Adversarial tests](tests/test_audit_adversarial.py)
 
-## Memory-safe by default
-
-Workspaces symlink their Lake packages to a single Lean base. QED checks for precompiled imports before building a project.
-A workspace costs megabytes beyond the shared cache.
-
-QED sets Lean's `-M` heap limit from host RAM, bounds build concurrency and monitors process-group RSS.
-A per-project lock serializes competing builds. Ledger admission rebuilds and replays the target lemma's import closure, so unfinished siblings can stay on disk.
-
-## When is QED worth the overhead?
-
-One model attempted the kite lemma three ways. Each submitted proof underwent the same audit.
-
-| Kite lemma | Single prompt, no tools | Plain agent + Lean | QED |
-| --- | --- | --- | --- |
-| Lean proof accepted | Yes, after adjusting imports to the installed cache | Yes | Yes |
-| Time | 12.8 min | 3.2 min | 32 min to acceptance, 54 min with paper |
-| Tokens | 158 k | 96 k | ≈1.47 M (subagent totals; excludes orchestrator) |
-| Independent review of locked statement | No | No | Yes |
-| Neighbouring claims refuted | 0 | 0 | 7 |
-
-The plain agent proved the stated lemma in one compiler run. The QED review found that one existence claim already followed from Nash's theorem.
-The run also proved the stronger explicit-witness version, recorded nine reusable lemmas, and produced a 28-page manuscript with an audit appendix.
-Those extra results account for what the longer run delivered. [Comparison and controls](examples/README.md) · [Manuscript](examples/kite-lemma/qed-run/paper/paper.pdf)
-
 ## Commands at a glance
+
+Commands operate on disk and return deterministic exit codes, with `--json` output for agent and script consumption.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/cli-dark.png">
+  <img alt="One real workspace, three commands: qed falsify finds five exact counterexamples to the constant 2 minus 2r in 0.6 s; qed lock fingerprints Research.welfare_cap; qed search --check confirms two Mathlib lemmas and their types." src="https://raw.githubusercontent.com/ObservedObserver/QED/main/docs/assets/cli-light.png" width="100%">
+</picture>
 
 | Example | What it does |
 | --- | --- |
@@ -156,13 +166,23 @@ Those extra results account for what the longer run delivered. [Comparison and c
 | `qed lit --id 2506.13379` | Fetch an arXiv record. |
 | `qed paper build` | Audit the project and compile the manuscript. |
 
-## Documentation and architecture
+## When is QED worth the overhead?
 
-```text
-problem → falsify → formalize and lock → prove → verify → final audit → paper
-                                          ↑        |
-                                          └─ record attempts and audited lemmas
-```
+One model attempted the kite lemma three ways. Each submitted proof underwent the same audit.
+
+| Kite lemma | Single prompt, no tools | Plain agent + Lean | QED |
+| --- | --- | --- | --- |
+| Lean proof accepted | Yes, after adjusting imports to the installed cache | Yes | Yes |
+| Time | 12.8 min | 3.2 min | 32 min to acceptance, 54 min with paper |
+| Tokens | 158 k | 96 k | ≈1.47 M (subagent totals; excludes orchestrator) |
+| Independent review of locked statement | No | No | Yes |
+| Neighbouring claims refuted | 0 | 0 | 7 |
+
+The plain agent proved the stated lemma in one compiler run. The QED review found that one existence claim already followed from Nash's theorem.
+The run also proved the stronger explicit-witness version, recorded nine reusable lemmas, and produced a 28-page manuscript with an audit appendix.
+Those extra results account for what the longer run delivered. [Comparison and controls](examples/README.md) · [Manuscript](examples/kite-lemma/qed-run/paper/paper.pdf)
+
+## Documentation
 
 [Documentation index](docs/README.md) · [Host guide](docs/hosts.md) · [Architecture](docs/architecture.md) · [Audit contract](docs/audit.md) · [Example runs](examples/README.md)
 
