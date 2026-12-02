@@ -1,0 +1,64 @@
+variable {n : Nat}
+
+private theorem perm_finRange {n : Nat} (f g : Fin n → Fin n)
+    (left : ∀ v, g (f v) = v) (right : ∀ v, f (g v) = v) :
+    ((List.finRange n).map f).Perm (List.finRange n) := by
+  have nd : ((List.finRange n).map f).Nodup :=
+    (List.nodup_finRange n).map f (fun a b hab eq => hab (by simpa [left] using congrArg g eq))
+  apply List.perm_iff_count.mpr
+  intro v
+  have mem : v ∈ (List.finRange n).map f :=
+    List.mem_map.mpr ⟨g v, List.mem_finRange _, right v⟩
+  rw [nd.count_of_mem mem, (List.nodup_finRange n).count_of_mem (List.mem_finRange v)]
+
+private theorem reindex_count {n : Nat} {G H : SimpleGraphFin n} (iso : GraphIso G H)
+    (p q : Fin n → Bool) (h : ∀ v, q (iso.toFun v) = p v) :
+    (List.finRange n).countP q = (List.finRange n).countP p := by
+  have perm := perm_finRange iso.toFun iso.invFun iso.left_inv iso.right_inv
+  simpa [List.countP_map, Function.comp_def, h] using (perm.countP_eq q).symm
+
+private theorem reindex_sum {n : Nat} {G H : SimpleGraphFin n} (iso : GraphIso G H)
+    (p q : Fin n → Nat) (h : ∀ v, q (iso.toFun v) = p v) :
+    ((List.finRange n).map q).sum = ((List.finRange n).map p).sum := by
+  have perm := perm_finRange iso.toFun iso.invFun iso.left_inv iso.right_inv
+  simpa [List.map_map, Function.comp_def, h] using (perm.map q).sum_nat.symm
+
+def deg {n : Nat} (G : SimpleGraphFin n) (u : Fin n) :=
+  (List.finRange n).countP (G.adj u)
+
+def degCount {n : Nat} (G : SimpleGraphFin n) (d : Nat) :=
+  (List.finRange n).countP fun v => deg G v == d
+
+theorem deg_eq_of_iso {G H : SimpleGraphFin n} (iso : GraphIso G H) (v : Fin n) :
+    deg H (iso.toFun v) = deg G v :=
+  reindex_count iso _ _ (iso.map_adj v)
+
+theorem degCount_eq_of_iso {G H : SimpleGraphFin n} (iso : GraphIso G H) (d : Nat) :
+    degCount H d = degCount G d :=
+  reindex_count iso _ _ (fun v => by simp [deg_eq_of_iso iso v])
+
+theorem not_iso_of_degCount_ne {G H : SimpleGraphFin n} (d : Nat)
+    (h : degCount G d ≠ degCount H d) : ¬ Nonempty (GraphIso G H) :=
+  fun ⟨iso⟩ => h (degCount_eq_of_iso iso d).symm
+
+-- Each triangle contributes six oriented walks of length three.
+def adjTriples {n : Nat} (G : SimpleGraphFin n) (u v : Fin n) :=
+  (List.finRange n).countP fun w => G.adj u v && G.adj v w && G.adj w u
+
+def vertexTri {n : Nat} (G : SimpleGraphFin n) (u : Fin n) :=
+  ((List.finRange n).map (adjTriples G u)).sum
+
+def totalTri {n : Nat} (G : SimpleGraphFin n) :=
+  ((List.finRange n).map (vertexTri G)).sum
+
+theorem totalTri_eq_of_iso {G H : SimpleGraphFin n} (iso : GraphIso G H) :
+    totalTri H = totalTri G := by
+  apply reindex_sum iso
+  intro u
+  apply reindex_sum iso
+  intro v
+  exact reindex_count iso _ _ (fun w => by simp [iso.map_adj])
+
+theorem not_iso_of_totalTri_ne {G H : SimpleGraphFin n} (h : totalTri G ≠ totalTri H) :
+    ¬ Nonempty (GraphIso G H) :=
+  fun ⟨iso⟩ => h (totalTri_eq_of_iso iso).symm

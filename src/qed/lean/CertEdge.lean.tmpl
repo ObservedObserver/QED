@@ -1,0 +1,17 @@
+abbrev Edge (n : Nat) := Fin n × Fin n
+
+def deleteEdge (G : SimpleGraphFin n) (e : Edge n) : SimpleGraphFin n where
+  adj u v := G.adj u v && !((u == e.1 && v == e.2) || (v == e.1 && u == e.2))
+  symm u v := by rw [G.symm u v, Bool.or_comm]
+  loopless u := by simp [G.loopless]
+
+abbrev IsCanonEdge (G : SimpleGraphFin n) (e : Edge n) :=
+  e.1.val < e.2.val ∧ G.adj e.1 e.2 = true
+
+def EdgeHypomorphic (G H : SimpleGraphFin n) : Prop :=
+  ∃ edgeFwd edgeInv : Edge n → Edge n,
+    (∀ e, IsCanonEdge G e → IsCanonEdge H (edgeFwd e)) ∧
+    (∀ e, IsCanonEdge H e → IsCanonEdge G (edgeInv e)) ∧
+    (∀ e, IsCanonEdge G e → edgeInv (edgeFwd e) = e) ∧
+    (∀ e, IsCanonEdge H e → edgeFwd (edgeInv e) = e) ∧
+    (∀ e, IsCanonEdge G e → Nonempty (GraphIso (deleteEdge G e) (deleteEdge H (edgeFwd e))))

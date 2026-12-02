@@ -15,6 +15,9 @@ equality or tight inequalities; floating point can both hide and invent countere
 from __future__ import annotations
 
 import json
+import os
+import random
+import sys
 
 MARK = "QED_FALSIFY_RESULT "
 DOMAIN_ERRORS = (ZeroDivisionError, OverflowError, ValueError)
@@ -34,12 +37,48 @@ def _jsonable(v):
         return repr(v)
 
 
-def report(checked, counterexamples=(), skipped=0, exhausted=True, undefined=(), errors=()):
+def get_seed() -> int | None:
+    """Read the experiment seed, if set."""
+    try:
+        return int(os.environ["QED_FALSIFY_SEED"])
+    except (KeyError, ValueError):
+        return None
+
+
+def seed_rng(default: int | None = None) -> int | None:
+    """Seed random and any already-loaded NumPy RNG with the experiment seed."""
+    seed = get_seed()
+    if seed is None:
+        seed = default
+    if seed is not None:
+        random.seed(seed)
+        if "numpy" in sys.modules:
+            sys.modules["numpy"].random.seed(seed % (2**32))
+    return seed
+
+
+def arb_strictly_positive(x) -> bool:
+    """Return whether an Arb ball certifies strict positivity."""
+    if isinstance(x, float):
+        raise TypeError("expected a flint.arb ball")
+    try:
+        from flint import arb
+    except ImportError:
+        raise TypeError("expected a flint.arb ball") from None
+    if not isinstance(x, arb):
+        raise TypeError("expected a flint.arb ball")
+    return bool(x > 0)
+
+
+def report(checked, counterexamples=(), skipped=0, exhausted=True, undefined=(), errors=(),
+           *, scope=None, seed=None, metadata=None):
     """Emit the structured result line that `qed falsify` parses."""
     print(MARK + json.dumps({"checked": checked, "skipped": skipped, "exhausted": exhausted,
                              "counterexamples": [_jsonable(c) for c in counterexamples],
                              "undefined": [_jsonable(u) for u in undefined],
-                             "errors": [_jsonable(e) for e in errors]}))
+                             "errors": [_jsonable(e) for e in errors],
+                             "scope": _jsonable(scope), "seed": _jsonable(seed),
+                             "metadata": _jsonable(metadata)}))
 
 
 def forall(domains, claim, where=None, max_counterexamples=5, env=None):

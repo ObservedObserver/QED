@@ -18,6 +18,8 @@ COMMANDS = {
     "link": ("workspace", "cmd_link", "give an existing Lake project the shared Mathlib of the QED base project"),
     "lock": ("audit", "cmd_lock", "lock the statement of a target theorem"),
     "audit": ("audit", "cmd_audit", "zero-cheating audit of a Lean project"),
+    "cert": ("cert", "cmd_cert", "emit and audit Lean 4 witness certificates from computational evidence"),
+    "conjecture": ("conjecture", "cmd_conjecture", "track conjecture variants, refutations, literature baselines and lock promotion"),
     "ledger": ("workspace", "cmd_ledger", "add audited lemmas to the verified ledger / re-verify it"),
     "falsify": ("falsify", "cmd_falsify", "search for counterexamples with Python/SymPy/NumPy"),
     "search": ("search", "cmd_search", "search Mathlib declarations (local index, #check, Loogle)"),
@@ -88,6 +90,67 @@ def build_parser() -> argparse.ArgumentParser:
             s.add_argument("--report-dir", help="write audit.json and audit.md here")
             s.add_argument("--no-clean", action="store_true", help="reuse existing build outputs (faster, weaker)")
 
+    cert = sub.add_parser("cert", help=COMMANDS["cert"][2]).add_subparsers(dest="action", required=True)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--kind", required=True,
+                        choices=("graph-iso", "graph-non-iso", "graph-edge-hypomorphic", "rational-ineq"))
+    common.add_argument("--witness", required=True, help="witness JSON or a falsify log")
+    common.add_argument("--from-falsify-index", type=int, metavar="N", help="use counterexamples[N] from the log")
+    common.add_argument("--namespace", default="Research")
+    common.add_argument("--prefix", default="cert")
+    common.add_argument("--json", action="store_true")
+    s = cert.add_parser("emit", parents=[common], help="write the certificate as a standalone Lean module")
+    s.add_argument("--out", required=True, help="output .lean file")
+    s = cert.add_parser("verify", parents=[common], help="emit the module and run the kernel audit")
+    s.add_argument("--project", help="existing Lake project (default: temporary, dependency-free project)")
+    s.add_argument("--module", help="Lean module name (default: CertCheck, or Research.CertCheck in a project)")
+    s.add_argument("--force", action="store_true", help="replace an existing certificate module")
+    s.add_argument("--report-dir", help="write audit.json and audit.md here")
+    s.add_argument("--timeout", type=int, default=300, help="audit timeout in seconds")
+
+    conjecture = sub.add_parser("conjecture", help=COMMANDS["conjecture"][2]).add_subparsers(dest="action", required=True)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--workspace", help="path to .math-research (default: discovered from cwd)")
+    common.add_argument("--json", action="store_true")
+    variant = argparse.ArgumentParser(add_help=False, parents=[common])
+    variant.add_argument("--id", required=True, help="conjecture ID")
+
+    s = conjecture.add_parser("add", parents=[variant], help="record a conjecture or a change to its hypotheses")
+    s.add_argument("--statement", required=True)
+    s.add_argument("--parent")
+    s.add_argument("--change", default="")
+    s.add_argument("--quantifiers", default="")
+    s.add_argument("--domain", default="")
+    s.add_argument("--note", default="")
+
+    s = conjecture.add_parser("refute", parents=[variant], help="record a counterexample from a falsify log")
+    s.add_argument("--evidence", required=True, metavar="LOG")
+    s.add_argument("--minimal", action="store_true", help="claim minimality over the supplied smaller scopes")
+    s.add_argument("--minimal-evidence", action="append", default=[], metavar="LOG",
+                   help="exhaustive smaller-scope falsify log (repeatable)")
+    s.add_argument("--witness-summary", default="")
+    s.add_argument("--exclude", action="store_true", help="also exclude this claim in the verified ledger")
+
+    states = ("open", "testing", "parked")
+    s = conjecture.add_parser("status", parents=[variant], help="update an unresolved conjecture")
+    s.add_argument("--state", choices=states, required=True)
+    s.add_argument("--note")
+    s = conjecture.add_parser("promote", parents=[variant], help="link a variant to a locked Lean theorem")
+    s.add_argument("--theorem", "-t", required=True)
+    s.add_argument("--project", help="Lake project directory (default: workspace lean/)")
+
+    s = conjecture.add_parser("baseline", parents=[common], help="compare variants to a published theorem")
+    s.add_argument("--id", help="baseline ID (default: next B number)")
+    s.add_argument("--ref", required=True)
+    s.add_argument("--theorem-label", required=True)
+    s.add_argument("--hypotheses", required=True)
+    s.add_argument("--diff", default="")
+    s.add_argument("--conjecture", action="append", default=[], help="linked conjecture ID (repeatable)")
+    s.add_argument("--expert-check", action="append", default=[], help="question for expert review (repeatable)")
+    s.add_argument("--note", default="")
+    s = conjecture.add_parser("list", parents=[common], help="show variants and literature baselines")
+    s.add_argument("--status", choices=(*states, "refuted", "promoted"))
+
     s = sub.add_parser("ledger", help=COMMANDS["ledger"][2])
     s.add_argument("action", choices=["add", "exclude", "verify", "list"])
     s.add_argument("--claim", help="exclude: the false claim, in one line")
@@ -107,6 +170,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--max-counterexamples", type=int, default=5)
     s.add_argument("--timeout", type=int, default=120)
     s.add_argument("--label", help="short label; when a workspace exists the result is logged under falsify/")
+    s.add_argument("--seed", type=int, help="experiment RNG seed")
+    s.add_argument("--scope", help="description of the tested domain")
+    s.add_argument("--script-arg", action="append", default=[], metavar="ARG", help="forward an argument to the script")
+    s.add_argument("--input", action="append", default=[], metavar="PATH", help="freeze an input file for replay")
+    s.add_argument("--bundle-dir", metavar="DIR", help="save a portable experiment bundle here")
+    s.add_argument("--rerun", metavar="LOG", help="verify and replay a frozen log or bundle")
+    s.add_argument("--backends", action="store_true", help="show available math packages and tools")
     s.add_argument("--json", action="store_true")
 
     s = sub.add_parser("search", help=COMMANDS["search"][2])

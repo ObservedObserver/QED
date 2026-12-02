@@ -16,7 +16,8 @@ If the CLI is absent or `qed doctor` fails, use the `qed-setup` skill.
 
 1. **Evidence and conjecture never mix.** `attempts/` holds drafts. `verified_ledger.md` holds only
    lemmas admitted by `qed ledger add`, which re-runs the audit, and claims excluded by
-   `qed ledger exclude`, which requires a counterexample on file. Never edit the ledger by hand.
+   `qed ledger exclude` or `qed conjecture refute --exclude`. Both require a counterexample
+   on file. Never edit the ledger by hand.
 2. **Exit code 0 from the compiler is not a proof.** Only `qed audit` → `ACCEPTED` is: clean build,
    no `sorryAx`, standard axioms only, statement identical to the locked one, kernel replay.
    `ACCEPTED` (exit 0) admits the result. `REJECTED` (exit 1) means a check failed.
@@ -42,8 +43,9 @@ If the CLI is absent or `qed doctor` fails, use the `qed-setup` skill.
 | `attempts/R<n>-<id>.md` | unverified drafts | provers |
 | `verdicts/R<n>-<id>.md`, `verdicts/R<n>-cross.md` | verifier reports | verifiers |
 | `falsify/*.json` | counterexample-search logs | `qed falsify --label` |
+| `conjectures.md`, `conjectures.json` | variant tree, refutations, lock fingerprints and literature baselines | `qed conjecture` |
 | `record.md` | every attempt: method, outcome, what killed it | orchestrator |
-| `verified_ledger.md` | machine-verified lemmas, excluded claims | `qed ledger add` / `exclude` only |
+| `verified_ledger.md` | machine-verified lemmas, excluded claims | `qed ledger add`, `qed ledger exclude`, `qed conjecture refute --exclude` |
 | `standing_instructions.md` | process rules learned across rounds | process advisor |
 | `lean/` | Lake project (Mathlib shared, no download) | provers |
 | `paper/` | manuscript | `qed-paper` skill |
@@ -56,16 +58,37 @@ If your host cannot spawn subagents, play the roles in sequence per `references/
 1. `qed init`, then write the statement into `problem.md` unchanged.
 2. Dispatch a **literature reviewer** (see `references/roles.md`) → `briefings/literature.md`.
    It uses `qed lit` (arXiv) and `qed search` (what Mathlib already has).
-3. **Falsify first.** Before any proof effort, test the claim and its obvious variants
-   (stronger constant, dropped hypothesis, boundary cases) with `qed falsify --label ...`.
-   Record each refuted variant so nobody revisits it:
-   `qed ledger exclude --claim "<false claim>" --evidence falsify/<log>.json`
-   (refused unless the log really contains a counterexample).
-4. **Formalize and lock.** Have a prover write the target in `lean/Research/` with proof `sorry`,
-   have a verifier compare it clause by clause against `problem.md` (quantifiers, types ℕ/ℤ/ℝ,
-   hypotheses, edge cases such as empty sets and n = 0). Then:
-   `qed lock -t <Full.Theorem.Name>` and copy the statement and fingerprint into `problem.md`.
-   Show the user the locked statement; a wrong formalization makes everything after it worthless.
+
+### Explore before locking
+
+For an open-ended question, give each candidate statement an ID with
+`qed conjecture add --id C1 --statement "<claim>"`. For a change in hypotheses,
+add a child with `--parent C1` and describe the change with `--change`.
+
+Test the claim and its boundary cases with `qed falsify --label C1` and a script or
+quantified expression. Have a verifier replay the frozen experiment with
+`qed falsify --rerun <log>`. Record a witness with
+`qed conjecture refute --id C1 --evidence <log>`. Add `--exclude` to also exclude
+the claim in the verified ledger. Claim minimality with `--minimal --minimal-evidence <log>`
+only after checking that the supplied exhaustive logs cover all smaller cases.
+
+For a finite graph or exact rational inequality witness, use `qed cert emit` to
+inspect the Lean statement. Run `qed cert verify` with the same kind and witness,
+or select an entry from a falsify log with `--from-falsify-index N`. Save the audit
+with `--report-dir`. An `ACCEPTED` report certifies that witness by kernel replay.
+
+Record the published hypotheses with `qed conjecture baseline --ref "<paper version>"
+--theorem-label "<theorem number>" --hypotheses "<conditions>" --diff "<change>"
+--conjecture C1`. Use `--expert-check` for each comparison that needs a specialist.
+
+### Formalize and lock
+
+Have a prover write the surviving target in `lean/Research/` with proof `sorry`.
+Have a verifier compare it clause by clause against `problem.md`, checking quantifiers,
+types, hypotheses and edge cases such as empty sets and n = 0. Run
+`qed lock -t <Full.Theorem.Name>`, then link the chosen variant with
+`qed conjecture promote --id <id> -t <Full.Theorem.Name>`. Copy the statement and
+fingerprint into `problem.md` and show the locked statement to the user.
 
 ## The round loop
 

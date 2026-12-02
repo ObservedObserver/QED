@@ -1,0 +1,25 @@
+structure ExactRat where
+  num : Int
+  den : Nat
+  den_pos : 0 < den
+
+namespace ExactRat
+
+abbrev le (a b : ExactRat) := a.num * Int.ofNat b.den ≤ b.num * Int.ofNat a.den
+abbrev lt (a b : ExactRat) := a.num * Int.ofNat b.den < b.num * Int.ofNat a.den
+abbrev eqv (a b : ExactRat) := a.num * Int.ofNat b.den = b.num * Int.ofNat a.den
+
+def add (a b : ExactRat) : ExactRat :=
+  ⟨a.num * Int.ofNat b.den + b.num * Int.ofNat a.den, a.den * b.den, Nat.mul_pos a.den_pos b.den_pos⟩
+
+def sub (a b : ExactRat) : ExactRat :=
+  ⟨a.num * Int.ofNat b.den - b.num * Int.ofNat a.den, a.den * b.den, Nat.mul_pos a.den_pos b.den_pos⟩
+
+def mul (a b : ExactRat) : ExactRat :=
+  ⟨a.num * b.num, a.den * b.den, Nat.mul_pos a.den_pos b.den_pos⟩
+
+def neg (a : ExactRat) : ExactRat := ⟨-a.num, a.den, a.den_pos⟩
+
+def abs (a : ExactRat) : ExactRat := ⟨Int.ofNat a.num.natAbs, a.den, a.den_pos⟩
+
+end ExactRat

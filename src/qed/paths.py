@@ -80,12 +80,15 @@ def elan_bin() -> Path:
 
 
 def tool_env(extra: dict | None = None) -> dict:
-    """Environment with elan and QED-managed tools on PATH."""
+    """Add managed tools to PATH and unset inherited variables whose override is None."""
     env = dict(os.environ)
     prefix = [str(elan_bin()), str(tools_bin())]
     env["PATH"] = os.pathsep.join(prefix + [env.get("PATH", "")])
     if extra:
         env.update(extra)
+        for key, value in extra.items():
+            if value is None:
+                env.pop(key)
     return env
 
 

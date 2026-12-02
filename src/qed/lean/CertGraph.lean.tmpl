@@ -1,0 +1,16 @@
+-- Bit v in row u records the undirected edge {u, v}.
+def adjacencyRows (n : Nat) (edges : List (Nat × Nat)) (_ : edges.Nodup) : Array Nat :=
+  edges.foldl (init := Array.replicate n 0) fun rows (u, v) =>
+    (rows.modify u (fun row => row ||| (1 <<< v))).modify v (fun row => row ||| (1 <<< u))
+
+structure SimpleGraphFin (n : Nat) where
+  adj : Fin n → Fin n → Bool
+  symm : ∀ u v, adj u v = adj v u
+  loopless : ∀ u, adj u u = false
+
+structure GraphIso {n : Nat} (G H : SimpleGraphFin n) where
+  toFun : Fin n → Fin n
+  invFun : Fin n → Fin n
+  left_inv : ∀ v, invFun (toFun v) = v
+  right_inv : ∀ v, toFun (invFun v) = v
+  map_adj : ∀ u v, H.adj (toFun u) (toFun v) = G.adj u v

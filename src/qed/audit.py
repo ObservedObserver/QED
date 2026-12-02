@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import tempfile
 import time
 from pathlib import Path
 
@@ -39,29 +40,67 @@ _MISSING_LEANCHECKER = re.compile(
 
 # ----------------------------------------------------------------------------- project layout
 
-def lib_roots(project: Path) -> list[tuple[str, Path]]:
-    """[(root module name, source dir)] for every lean_lib of the Lake project."""
-    roots: list[tuple[str, Path]] = []
+def _package_config(project: Path, *, use_lake: bool = False) -> dict:
     toml = project / "lakefile.toml"
-    if toml.exists():
-        text = toml.read_text()
-        try:
-            import tomllib
-            data = tomllib.loads(text)
-            src_default = data.get("srcDir", ".")
-            for lib in data.get("lean_lib", []):
-                src = project / lib.get("srcDir", src_default)
-                for r in lib.get("roots", [lib["name"]]):
-                    roots.append((r, src))
-        except ModuleNotFoundError:  # Python < 3.11
-            for block in text.split("[[lean_lib]]")[1:]:
-                m = re.search(r'^\s*name\s*=\s*"([^"]+)"', block, re.M)
-                if m:
-                    roots.append((m.group(1), project))
-    elif (project / "lakefile.lean").exists():
-        for m in re.finditer(r"lean_lib\s+«?([\w.]+)»?", (project / "lakefile.lean").read_text()):
-            roots.append((m.group(1), project))
-    return roots
+    lean = project / "lakefile.lean"
+    if not (toml.is_file() or lean.is_file()):
+        return {}
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python 3.9 and 3.10
+        tomllib = None
+    if not use_lake and tomllib is not None and toml.is_file() and not lean.is_file():
+        return tomllib.loads(toml.read_text())
+
+    # translate-config loads only this package, without building its dependencies.
+    with tempfile.TemporaryDirectory(prefix="qed-layout-") as tmp:
+        config = Path(tmp) / "layout.toml"
+        result = run(["lake", "translate-config", "toml", config], cwd=project, timeout=60,
+                     max_rss_mb=single_lean_rss_budget_mb())
+        if not result.ok:
+            raise ValueError(f"Lake could not resolve the package layout: {result.text.strip()}")
+        if tomllib is not None:
+            return tomllib.loads(config.read_text())
+        data = {"lean_lib": []}
+        section = data
+        for line in config.read_text().splitlines():
+            if line == "[[lean_lib]]":
+                section = {}
+                data["lean_lib"].append(section)
+            elif line.startswith("["):
+                section = None
+            elif section is not None:
+                key, _, value = line.partition(" = ")
+                if key in ("srcDir", "roots", "name", "buildDir", "leanLibDir", "irDir"):
+                    # Lake prints these strings and string arrays in JSON syntax.
+                    section[key] = json.loads(value)
+        return data
+
+
+def _artifact_dirs(project: Path) -> tuple[Path, Path, Path]:
+    config = _package_config(project)
+    build = project / config.get("buildDir", ".lake/build")
+    return build, build / config.get("leanLibDir", "lib/lean"), build / config.get("irDir", "ir")
+
+
+def lib_roots(project: Path, *, require_config: bool = False) -> list[tuple[str, Path]]:
+    """[(root module name, source dir)] for every lean_lib of the Lake project."""
+    try:
+        data = _package_config(project, use_lake=require_config)
+    except ValueError:
+        if require_config:
+            raise
+        # Offline diagnostics can still locate conventional libraries before setup.
+        toml = project / "lakefile.toml"
+        if toml.is_file():
+            blocks = toml.read_text().split("[[lean_lib]]")[1:]
+            pattern = r'^\s*name\s*=\s*"([^"]+)"'
+            return [(m[1], project) for block in blocks if (m := re.search(pattern, block, re.M))]
+        lean = project / "lakefile.lean"
+        return [(m[1], project) for m in re.finditer(r"lean_lib\s+«?([\w.]+)»?", lean.read_text())]
+    package_src = project / data.get("srcDir", ".")
+    return [(root, package_src / lib.get("srcDir", "."))
+            for lib in data.get("lean_lib", []) for root in lib.get("roots", [lib["name"]])]
 
 
 def project_modules(project: Path) -> dict[str, Path]:
@@ -134,6 +173,7 @@ def uncached_imports(project: Path, mods: dict[str, Path]) -> list[dict]:
             for f in pkg.glob("*.lean"):
                 roots[f.stem] = pkg
     missing = []
+    lib_dirs = {}
     for mod, f in mods.items():
         text = lexer.strip_comments_and_strings(f.read_text(errors="replace"))
         for ln, line in enumerate(text.splitlines(), 1):
@@ -145,7 +185,14 @@ def uncached_imports(project: Path, mods: dict[str, Path]) -> list[dict]:
             if pkg is None:
                 continue
             rel = Path(*name.split("."))
-            if (pkg / rel.with_suffix(".lean")).exists() and not (pkg / ".lake/build/lib/lean" / rel.with_suffix(".olean")).exists():
+            if not (pkg / rel.with_suffix(".lean")).exists():
+                continue
+            if pkg not in lib_dirs:
+                try:
+                    _, lib_dirs[pkg], _ = _artifact_dirs(pkg)
+                except (ValueError, OSError):
+                    lib_dirs[pkg] = None
+            if lib_dirs[pkg] is None or not (lib_dirs[pkg] / rel.with_suffix(".olean")).is_file():
                 missing.append({"file": str(f.relative_to(project)), "line": ln, "col": 0, "severity": "error",
                                 "category": "missing_import", "module": name,
                                 "message": f"import {name}: no precompiled cache for this module (building it from source is refused)",
@@ -399,20 +446,17 @@ def audit_project(project: Path, targets: list[str], **kw) -> dict:
         return _audit_project(project, targets, **kw)
 
 
-def _clean_modules(project: Path, mod_names) -> None:
-    """Remove compiled Lake artifacts only for the specified project modules."""
-    build = project / ".lake" / "build"
-    if not build.is_dir():
-        return
+def _clean_modules(lean_dir: Path, ir_dir: Path, mod_names) -> None:
+    """Invalidate Lake's module outputs and their hash and trace sidecars."""
+    outputs = ((lean_dir, {"olean", "olean.server", "olean.private", "ilean", "ir", "ir.sig", "trace"}),
+               (ir_dir, {"c", "c.o", "c.o.export", "c.o.noexport", "o", "bc", "bc.o", "ltar",
+                         "setup.json", "irsetup.json"}))
     for mod in mod_names:
         rel = Path(*mod.split("."))
-        for root in (build / "lib" / "lean", build / "ir"):
-            parent = root / rel.parent
-            if not parent.is_dir():
-                continue
-            stem = rel.name
-            for artifact in parent.glob(f"{stem}.*"):
-                if artifact.is_file():
+        for root, extensions in outputs:
+            for artifact in (root / rel.parent).glob(f"{rel.name}.*"):
+                ext = artifact.name[len(rel.name) + 1:]
+                if ext.removesuffix(".hash").removesuffix(".trace") in extensions or ext in ("hash", "trace"):
                     artifact.unlink(missing_ok=True)
 
 
@@ -484,11 +528,26 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
         for cid in ("kernel_sorry", "axioms", "statement_integrity", "kernel_replay"):
             _check(checks, cid, "skip", "not run because the project was not built")
         return _finish(report, t0)
-    if clean:
-        if scoped:
-            _clean_modules(project, active_mods)
-        else:
-            shutil.rmtree(project / ".lake" / "build", ignore_errors=True)
+    try:
+        build_dir, lean_dir, ir_dir = _artifact_dirs(project)
+        if clean:
+            clean_names = set(active_mods)
+            if not targets_only:
+                # Preserve whole-tree cleanup for Lake's dedicated default build dir.
+                # User-configured build dirs can contain sources or other projects.
+                if build_dir == project / ".lake/build" and build_dir.is_dir():
+                    shutil.rmtree(build_dir)
+                # Include stale oleans under the package's library roots. A custom
+                # output directory can overlap source or dependency directories.
+                for root, _ in lib_roots(project):
+                    clean_names.add(root)
+                    module_dir = lean_dir.joinpath(*root.split("."))
+                    clean_names.update(".".join(f.relative_to(lean_dir).with_suffix("").parts)
+                                       for f in module_dir.rglob("*.olean"))
+            _clean_modules(lean_dir, ir_dir, clean_names)
+    except (OSError, ValueError) as exc:
+        _check(checks, "build", "incomplete", f"could not prepare Lake build artifacts: {exc}")
+        return _finish(report, t0)
     b = _build_modules(project, active_mods, timeout)
     diags = diagnose.parse(b.text, b.timed_out, b.memory_exceeded)
     report["diagnostics"] = diags
@@ -594,6 +653,11 @@ def _audit_project(project: Path, targets: list[str], *, use_lock: bool | str = 
     rejected, missing = {}, False
     replay_rss_cap = single_lean_rss_budget_mb()
     for m in with_decls:
+        olean = lean_dir.joinpath(*m.split(".")).with_suffix(".olean")
+        if not olean.is_file():
+            rejected[m] = f"missing compiled module at {olean}"
+            continue
+        # Lake sets LEAN_PATH from the same package configuration for leanchecker.
         rp = run(["lake", "env", "leanchecker", m], cwd=project, timeout=timeout, max_rss_mb=replay_rss_cap)
         if rp.ok:
             passed.append(m)

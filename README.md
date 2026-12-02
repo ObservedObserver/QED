@@ -146,10 +146,12 @@ Those extra results account for what the longer run delivered. [Comparison and c
 | `qed doctor` | Check the installation and compile a smoke theorem. |
 | `qed init` | Create a research workspace. |
 | `qed link .` | Connect an existing Lake project to the shared packages. |
+| `qed conjecture list` | Track conjecture variants, refutations and literature diffs. |
 | `qed lock -t Research.main` | Fingerprint the agreed target. |
 | `qed audit` | Check the project against its lock. |
 | `qed ledger verify` | Recheck admitted lemmas. |
 | `qed falsify check.py` | Run a counterexample search. |
+| `qed cert verify --kind graph-iso --witness w.json` | Emit and audit a Lean 4 witness certificate. |
 | `qed search factorial` | Look up Mathlib declarations. |
 | `qed lit --id 2506.13379` | Fetch an arXiv record. |
 | `qed paper build` | Audit the project and compile the manuscript. |

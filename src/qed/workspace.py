@@ -21,11 +21,14 @@ import os
 import re
 import shutil
 import time
+from contextlib import ExitStack
 from pathlib import Path
 
 from . import paths
 from .audit import audit_project, fingerprint_matches, render_text, write_reports
+from .evidence import Refused, counterexample, evidence_path, portable_path, read_evidence, read_object
 from .proc import file_lock, lean_memory_mb
+from .runtime import atomic_write
 
 LEDGER = "verified_ledger.md"
 LEDGER_JSON = "verified_ledger.json"
@@ -149,7 +152,7 @@ def _workspace(args) -> Path | None:
 
 def load_ledger(ws: Path) -> dict:
     f = ws / LEDGER_JSON
-    return json.loads(f.read_text()) if f.exists() else {"version": 1, "entries": []}
+    return read_object(f) if f.exists() else {"version": 1, "entries": []}
 
 
 def cmd_ledger(args) -> int:
@@ -157,48 +160,67 @@ def cmd_ledger(args) -> int:
     if not ws:
         print("qed ledger: no .math-research workspace found (run `qed init`)")
         return 2
+    if args.action == "exclude":
+        if not args.claim or not args.evidence:
+            print("qed ledger exclude: need --claim TEXT and --evidence <falsify log .json>")
+            return 2
+        try:
+            path = evidence_path(ws, args.evidence)
+            if not path.is_file():
+                print(f"qed ledger exclude: missing evidence {path}")
+                return 2
+            entry = exclude_claim_in_ledger(ws, args.claim, path)
+        except Refused as exc:
+            print(f"REFUSED: {exc}")
+            return 1
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"qed ledger exclude: {exc}")
+            return 2
+        print(json.dumps({"ok": True, "excluded": entry}, indent=2, ensure_ascii=False) if args.json else
+              f"ledger: excluded \"{args.claim}\" ({entry['evidence']})")
+        return 0
     if args.action == "list":
         return _ledger(args, ws)
     with file_lock(ws / ".ledger.lock"):  # read-modify-write of the ledger must not interleave
         return _ledger(args, ws)
 
 
+def exclude_claim_in_ledger(ws: Path, claim: str, evidence_path: Path, *, log=None, records=None) -> dict:
+    """Publish the exclusion and optional conjecture records under the ledger lock.
+
+    The conjecture caller already holds .conjectures.lock and supplies the exact log
+    it validated, so both records describe the same witness even if the file moves.
+    """
+    with file_lock(ws / ".ledger.lock"):
+        witness = counterexample(evidence_path, read_evidence(evidence_path) if log is None else log)
+        rel = portable_path(ws, evidence_path)
+        ledger = load_ledger(ws)
+        excluded = {}
+        for previous in ledger.get("excluded", []):
+            if not isinstance(previous, dict):
+                raise ValueError(f"{LEDGER_JSON}: expected an excluded claim object")
+            excluded[(previous.get("claim"), previous.get("evidence"))] = previous
+        key = (claim, rel)
+        entry = excluded.get(key)
+        if entry is None:
+            entry = {"claim": claim, "evidence": rel, "excluded_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+            excluded[key] = entry
+        entry["counterexample"] = witness
+        ledger["excluded"] = list(excluded.values())
+        _write_ledger(ws, ledger, records)
+        return entry
+
+
 def _ledger(args, ws: Path) -> int:
     project = ws / "lean"
-    ledger = load_ledger(ws)
+    try:
+        ledger = load_ledger(ws)
+    except (OSError, ValueError) as exc:
+        print(f"qed ledger: {exc}")
+        return 2
     if args.action == "list":
         print(json.dumps(ledger, indent=2, ensure_ascii=False) if args.json else
               "\n".join(f"{e['theorem']}  ({e['module']})\n    {' '.join(e['statement'].split())}" for e in ledger["entries"]) or "(ledger is empty)")
-        return 0
-    if args.action == "exclude":
-        # A dead end enters the ledger only with a reproducible counterexample on file.
-        ev = None
-        if args.evidence:
-            cand = Path(args.evidence)
-            if cand.exists():
-                ev = cand.resolve()
-            elif not cand.is_absolute() and (ws / cand).exists():
-                ev = (ws / cand).resolve()
-        if not args.claim or not ev or not ev.exists():
-            print("qed ledger exclude: need --claim TEXT and --evidence <falsify log .json>")
-            return 2
-        log = json.loads(ev.read_text())
-        valid_cxs = [c for c in (log.get("counterexamples") or []) if not (isinstance(c, dict) and "_error" in c)]
-        if log.get("verdict") != "counterexample_found" or log.get("errors") or not valid_cxs:
-            print(f"REFUSED: {ev.name} must report counterexample_found with a clean counterexample and no errors "
-                  f"(verdict: {log.get('verdict')})")
-            return 1
-        try:
-            rel = str(ev.relative_to(ws))
-        except ValueError:
-            rel = str(ev)
-        entry = {"claim": args.claim, "evidence": rel, "counterexample": valid_cxs[0],
-                 "excluded_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
-        ledger.setdefault("excluded", [])
-        ledger["excluded"] = [e for e in ledger["excluded"] if e["evidence"] != rel] + [entry]
-        _write_ledger(ws, ledger)
-        print(json.dumps({"ok": True, "excluded": entry}, indent=2, ensure_ascii=False) if args.json else
-              f"ledger: excluded \"{args.claim}\" ({rel})")
         return 0
     if args.action == "add":
         if not args.theorem:
@@ -249,8 +271,26 @@ def _ledger(args, ws: Path) -> int:
     return 0 if ok else 1
 
 
-def _write_ledger(ws: Path, ledger: dict) -> None:
-    (ws / LEDGER_JSON).write_text(json.dumps(ledger, indent=2, ensure_ascii=False) + "\n")
+def write_records(records: dict) -> None:
+    """Publish each file atomically. Restore earlier files if a later write fails.
+
+    The caller holds the workspace lock(s) for every record in the batch.
+    """
+    with ExitStack() as rollback:
+        for path, content in records.items():
+            original = None
+            if path.exists():
+                with path.open(newline="") as previous:
+                    original = previous.read()
+            atomic_write(path, content)
+            if original is None:
+                rollback.callback(path.unlink, missing_ok=True)
+            else:
+                rollback.callback(atomic_write, path, original)
+        rollback.pop_all()
+
+
+def _write_ledger(ws: Path, ledger: dict, records=None) -> None:
     md = ws / LEDGER
     text = md.read_text() if md.exists() else "# Verified ledger\n\n"
     head = re.split(r"^## Excluded", text, flags=re.M)[0]
@@ -265,4 +305,9 @@ def _write_ledger(ws: Path, ledger: dict) -> None:
         body += [f"- Import: `import {e['module']}`", f"- Axioms: {', '.join(e['axioms']) or 'none'}",
                  f"- Fingerprint: `{e['fingerprint']}`", f"- Verified: {e['verified_at']}", "",
                  "```lean", e["statement"], "```", ""]
-    md.write_text(head + "\n".join(body))
+    # A stopped writer may leave the ledger pending, but an exclusion must
+    # never become visible before the conjecture's refuted status.
+    files = dict(records or {})
+    files[ws / LEDGER_JSON] = json.dumps(ledger, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    files[md] = head + "\n".join(body)
+    write_records(files)

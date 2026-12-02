@@ -32,6 +32,37 @@ QED has two layers that are useless apart:
         └─────────────────────┘  from the audit report
 ```
 
+## Explore before locking
+
+`qed conjecture` records each variant, its parent and the change in hypotheses in
+`conjectures.json`. It renders the tree and literature baseline diffs in `conjectures.md`.
+Each baseline names the paper version and theorem, lists its hypotheses and records
+questions for expert review.
+
+A labeled `qed falsify` run saves the log, frozen script and declared inputs in the
+workspace. Use `qed falsify --backends` to inspect available tools and
+`qed falsify --rerun LOG` to verify the hashes and replay the experiment.
+`qed conjecture refute` records a witness. A minimality claim also requires exhaustive
+logs covering the smaller cases. After reviewing the surviving variant's formal
+statement, use `qed lock` and `qed conjecture promote` to record the target's fingerprint.
+Proof verification follows in the audit.
+
+## Witness-to-Lean certificate bridge
+
+`qed cert emit` writes a self-contained Lean module from a JSON witness. Graph
+certificates check the supplied vertex permutations and use degree multiplicities or
+ordered triangle counts to prove non-isomorphism. An edge-hypomorphism certificate
+also checks the edge bijection and each deleted graph. Rational certificates use
+integer cross-products to prove that the point satisfies the assumptions and refutes
+the claim.
+
+`qed cert verify` builds the module in a temporary Lean project or a named library
+in an existing project. It audits the emitted theorems and replays the module with
+`leanchecker`. Use `--from-falsify-index 0` to check the first witness in a search log
+and `--report-dir DIR` to save the verdict. The certificate proves the witness
+properties. The SHA-256 digest identifies the selected witness as compact JSON with
+sorted keys. Exhaustiveness of the search is a separate claim.
+
 ## Relation to Cogentic
 
 The loop follows the harness described in *Cogentic: Multi-Agent Orchestration for
@@ -70,6 +101,7 @@ src/qed/                       stdlib-only Python CLI
   lean/QedAudit.lean.tmpl      dump kernel declarations, dependencies and axioms
   falsify.py, pylib/           Python counterexample search and script helpers
   search.py, lit.py            Mathlib and arXiv lookup
+  conjecture.py, evidence.py   variant tree, literature baselines and evidence checks
   workspace.py                 workspace creation, cache linking and ledger
   paper.py                     manuscript assembly
 skills/                        qed-research, qed-setup, qed-paper
